@@ -38,11 +38,13 @@
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
     .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-toast { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+    .safe-toast { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
-      .safe-page-pad { padding-bottom: 3.5rem; }
-      .safe-toast { bottom: 24px; }
+      .safe-page-pad { padding-bottom: 5.5rem; }
+      .safe-aura-fab { bottom: 24px; right: 24px; }
+      .safe-toast { bottom: 94px; }
     }
     .dore-surface { background-color: #FFFFFF; border: 1px solid #EDE6DA; box-shadow: 0 8px 28px -12px rgba(130, 102, 58, 0.09); }
     .dore-ivory { background-color: #F5EFE6; border: 1px solid #EAE0D0; }
@@ -53,14 +55,181 @@
     input[type="range"] { accent-color: #C59B57; height: 26px; }
     input[type="checkbox"] { accent-color: #9E783B; width: 18px; height: 18px; }
     #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+
+    /* Companion Avatar Aura — Cottony Warm Golden Light Orb */
+    @keyframes auraFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    @keyframes auraBreathe {
+      0%, 100% { opacity: 0.62; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes auraTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 9999px rgba(46, 37, 31, 0.56), 0 0 0 3px rgba(232, 207, 161, 0.95), 0 0 24px 4px rgba(197, 155, 87, 0.48); }
+      50% { box-shadow: 0 0 0 9999px rgba(46, 37, 31, 0.56), 0 0 0 5px rgba(244, 224, 181, 1), 0 0 34px 8px rgba(197, 155, 87, 0.65); }
+    }
+    .aura-orb-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      position: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      animation: auraFloat 4.2s ease-in-out infinite;
+    }
+    .aura-orb-btn:active { transform: scale(0.94); }
+    .aura-halo {
+      position: absolute;
+      inset: -7px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(236, 205, 146, 0.58) 0%, rgba(197, 155, 87, 0.24) 48%, rgba(197, 155, 87, 0) 74%);
+      animation: auraBreathe 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .aura-cotton {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #FFFBF2 24%, #F6E2B8 54%, #D9B06A 82%, #BA8F49 100%);
+      box-shadow: 0 10px 24px -6px rgba(158, 120, 59, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.92), inset 0 -4px 10px rgba(176, 129, 54, 0.35), 0 0 18px 2px rgba(235, 204, 146, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .aura-sparkle { animation: auraTwinkle 2.6s ease-in-out infinite; }
+    .aura-sparkle-2 { animation: auraTwinkle 3.1s ease-in-out 0.9s infinite; }
+    #tourRing {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 20px;
+      border: 2px solid #F3DEB6;
+      transition: top 0.26s ease, left 0.26s ease, width 0.26s ease, height 0.26s ease;
+      animation: tourPulse 2.4s ease-in-out infinite;
+    }
+    #tourCard {
+      position: fixed;
+      transition: top 0.24s ease, bottom 0.24s ease, left 0.24s ease;
+    }
+    .aura-msg-body ul { list-style: disc; padding-left: 1.15rem; margin-top: 0.35rem; margin-bottom: 0.35rem; }
+    .aura-msg-body li { margin-bottom: 0.2rem; }
+    .aura-msg-body p + p { margin-top: 0.45rem; }
   </style>
 </head>
 <body class="font-soft antialiased m-0 p-0">
 
   <!-- Non-blocking Bottom Toast with Optional 1-Tap Undo -->
-  <div id="toast" class="fixed safe-toast left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-50 px-4 py-3 rounded-2xl text-xs font-medium shadow-xl pointer-events-none opacity-0 translate-y-2 flex items-center justify-between gap-3" style="background:#2E251F; color:#FAF7F2; border:1px solid rgba(235,217,183,0.32);">
+  <div id="toast" class="fixed safe-toast left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-[60] px-4 py-3 rounded-2xl text-xs font-medium shadow-xl pointer-events-none opacity-0 translate-y-2 flex items-center justify-between gap-3" style="background:#2E251F; color:#FAF7F2; border:1px solid rgba(235,217,183,0.32);">
     <span id="toastMsg" class="leading-snug"></span>
     <button id="toastUndoBtn" type="button" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0" style="background:#E8CFA1; color:#29201A;">Annuler</button>
+  </div>
+
+  <!-- Visual Spotlight Guided Tour Overlay (Per-Page & Full App) -->
+  <div id="tourLayer" class="hidden fixed inset-0 z-[55]">
+    <div id="tourBackdrop" class="fixed inset-0"></div>
+    <div id="tourRing"></div>
+    <div id="tourBeacon" class="fixed pointer-events-none px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-lg" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Regarde ici ✨</div>
+    <div id="tourCard" class="dore-surface rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl w-[calc(100vw-24px)] sm:w-[370px] max-h-[46vh] sm:max-h-[70vh] overflow-y-auto" style="border-top:3px solid #C59B57;">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="tourPageBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;"></span>
+          <span id="tourStepCounter" class="text-[11px] font-medium tabular-nums" style="color:#786B5E;"></span>
+        </div>
+        <button id="btnCloseTour" type="button" aria-label="Quitter le guide visuel" class="w-8 h-8 flex items-center justify-center rounded-full text-xs cursor-pointer shrink-0" style="background:#F5EFE6; color:#786B5E;">✕</button>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px]">
+        <button id="btnTourModePage" type="button" class="px-2.5 py-1 rounded-full font-medium cursor-pointer transition">Cette page</button>
+        <button id="btnTourModeFull" type="button" class="px-2.5 py-1 rounded-full font-medium cursor-pointer transition">Tour complet</button>
+        <button id="btnTourOpenSteps" type="button" class="px-2.5 py-1 rounded-full font-medium cursor-pointer ml-auto" style="background:#F5EFE6; color:#9E783B;">5 premiers pas</button>
+      </div>
+      <div class="w-full h-1 rounded-full overflow-hidden" style="background:#EFE8DC;"><div id="tourProgressBar" class="h-full rounded-full transition-all duration-300" style="background:linear-gradient(90deg, #D9B97E, #C59B57);"></div></div>
+      <div class="space-y-1.5">
+        <h3 id="tourTitle" class="font-grace text-xl sm:text-2xl font-medium leading-tight" style="color:#2E251F;"></h3>
+        <p id="tourBody" class="text-xs leading-relaxed" style="color:#4F4339;"></p>
+        <div id="tourTip" class="dore-champagne px-3 py-2 rounded-xl text-[11px] leading-relaxed"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btnTourPrev" type="button" class="touch-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">← Préc.</button>
+        <button id="btnTourNext" type="button" class="touch-btn px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Companion AI Avatar « Aura » — Cottony Warm Golden Light Orb -->
+  <button id="auraFab" type="button" aria-label="Ouvrir Aura, ta conseillère locale hors-ligne" title="Aura · Conseillère locale & guide visuel" class="aura-orb-btn safe-aura-fab z-40">
+    <span class="aura-halo"></span>
+    <span class="aura-cotton">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="auraCoreGlow" cx="42%" cy="38%" r="58%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+            <stop offset="48%" stop-color="#FDF2DA" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#DFB874" stop-opacity="0.18"/>
+          </radialGradient>
+        </defs>
+        <circle cx="24" cy="24" r="15" fill="url(#auraCoreGlow)"/>
+        <circle cx="17" cy="22" r="8.5" fill="#FFFDF8" fill-opacity="0.72"/>
+        <circle cx="30" cy="21" r="8" fill="#FFF8E8" fill-opacity="0.65"/>
+        <circle cx="24" cy="16.5" r="8" fill="#FFFFFF" fill-opacity="0.82"/>
+        <circle cx="23.5" cy="29.5" r="7.5" fill="#F8E4BB" fill-opacity="0.58"/>
+        <path class="aura-sparkle" d="M24 14.5C24.5 19.6 28.4 23.5 33.5 24C28.4 24.5 24.5 28.4 24 33.5C23.5 28.4 19.6 24.5 14.5 24C19.6 23.5 23.5 19.6 24 14.5Z" fill="#C59B57" fill-opacity="0.88"/>
+        <circle class="aura-sparkle-2" cx="35.5" cy="13.5" r="2" fill="#FFFDF6"/>
+        <circle class="aura-sparkle" cx="12.5" cy="34" r="1.4" fill="#FFF4D8"/>
+      </svg>
+    </span>
+    <span id="auraAlertDot" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center shadow" style="background:#2E251F; color:#E8CFA1; border:1.5px solid #FAF7F2;"></span>
+  </button>
+
+  <!-- Companion AI Drawer « Aura » (100% Offline Strategic Advisor) -->
+  <div id="auraDrawer" data-backdrop-close="auraDrawer" class="hidden fixed inset-0 z-50 flex items-end sm:items-end sm:justify-end p-0 sm:p-5" style="background:rgba(46,37,31,0.42); backdrop-filter:blur(3px);">
+    <div class="dore-surface w-full sm:w-[440px] max-h-[88vh] sm:max-h-[84vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div class="p-4 pb-3 border-b border-[#EFE8DC] flex items-center justify-between gap-3 shrink-0" style="background:linear-gradient(135deg, #FBF5E9 0%, #FAF7F2 100%);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background:radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F6E2B8 58%, #D4A95F 100%); box-shadow:0 4px 14px rgba(197,155,87,0.45);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3C12.5 8 16 11.5 21 12C16 12.5 12.5 16 12 21C11.5 16 8 12.5 3 12C8 11.5 11.5 8 12 3Z" fill="#9E783B"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <strong class="font-grace text-xl font-medium leading-none" style="color:#2E251F;">Aura · Ta conseillère</strong>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54;">100 % hors-ligne</span>
+            </div>
+            <div class="text-[11px] truncate mt-0.5" style="color:#786B5E;">Connectée en direct à tes chiffres &amp; ton plan La Garde</div>
+          </div>
+        </div>
+        <button id="btnCloseAura" type="button" aria-label="Fermer Aura" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">✕</button>
+      </div>
+
+      <div id="auraPulseStrip" class="px-4 py-2.5 border-b border-[#EFE8DC] flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0" style="background:#FAF7F2;"></div>
+
+      <div id="auraMessages" class="p-4 overflow-y-auto space-y-3 flex-1 text-xs" style="background:#FCFBF8;"></div>
+
+      <div class="px-3.5 pt-2.5 pb-1.5 border-t border-[#EFE8DC] flex items-center gap-1.5 overflow-x-auto shrink-0" style="background:#FAF7F2;">
+        <button type="button" data-aura-q="Où j’en suis aujourd’hui ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Où j’en suis ?</button>
+        <button type="button" data-aura-q="Quelles sont mes prochaines étapes dans l’ordre ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">Prochaines étapes</button>
+        <button type="button" data-aura-q="Compare les alternatives : salariée, formation, location, pôle beauté" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Comparer chemins</button>
+        <button type="button" data-aura-q="Ma 1re salariée est-elle rentable ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">1re salariée</button>
+        <button type="button" data-aura-q="EURL vs SAS et arguments face à un 50/50" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">EURL / SAS &amp; 50/50</button>
+        <button type="button" data-aura-q="Comment financer mon développement dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Financement 0 %</button>
+        <button type="button" data-aura-q="Quelle rentabilité pour les formations dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Formations Var</button>
+        <button type="button" data-aura-q="Comment gérer ma liste d’attente et les annulations ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Liste d’attente</button>
+        <button type="button" data-aura-q="Quels tarifs viser à La Garde ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Tarifs La Garde</button>
+      </div>
+
+      <form id="auraForm" class="p-3 pt-2 flex items-center gap-2 shrink-0" style="background:#FAF7F2;">
+        <input id="inAuraQuestion" type="text" placeholder="Pose ta question à Aura (même sans réseau)…" class="dore-input flex-1 min-w-0 px-3.5 py-2.5 rounded-full text-xs" style="background:#FFFFFF;" />
+        <button type="submit" class="touch-btn px-4 py-2 rounded-full text-xs font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Demander</button>
+      </form>
+    </div>
   </div>
 
   <!-- Private Supabase Auth Modal -->
@@ -297,7 +466,7 @@
     </div>
 
     <section id="tab-rdv" class="tab-panel space-y-5 sm:space-y-6 min-w-0">
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
+      <div id="cardRdvQueue" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">1 clic → CA + Stocks + Clientes</span><span id="currentWeekPill" class="text-xs font-medium" style="color:#786B5E;"></span></div>
@@ -321,7 +490,7 @@
 
         <div id="pendingApptsList" class="space-y-2.5 min-w-0"></div>
 
-        <div class="p-4 rounded-2xl space-y-3.5 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+        <div id="cwSummaryBox" class="p-4 rounded-2xl space-y-3.5 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs min-w-0">
             <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">Poses validées</span><strong id="cwPoses" class="text-base tabular-nums"></strong></div>
             <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">CA validé</span><strong id="cwCa" class="text-base tabular-nums"></strong></div>
@@ -347,16 +516,50 @@
         <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="text-xs font-medium" style="color:#786B5E;">Ajout express (sans fiche cliente) :</div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
       </div>
 
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
+      <div id="cardRefusalsWaitlist" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Signal d’embauche</span><h2 class="font-grace text-2xl font-medium tracking-tight">Demandes que tu n’as pas pu prendre</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Appuie une fois sur le jour demandé quand ton planning est complet pour repérer les jours à ouvrir à ta 1re salariée.</p></div>
-          <div class="flex items-center gap-2 shrink-0"><button id="btnUndoRefusal" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler</button><button id="btnNewMonthRefusals" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">Nouveau mois</button></div>
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Signal d’embauche · Auto-compté</span>
+              <span id="waitlistCountPill" class="inline-block text-xs px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;"></span>
+            </div>
+            <h2 class="font-grace text-2xl font-medium tracking-tight">Liste d’attente &amp; demandes refusées</h2>
+            <p class="text-xs leading-relaxed" style="color:#786B5E;">Chaque cliente inscrite en <strong>liste d’attente</strong> ajoute automatiquement <strong>+1 demande refusée</strong> et reste prête à être prévenue en 1 tap dès qu’un créneau se libère.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnToggleWaitlistForm" type="button" class="touch-btn text-xs px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Liste d’attente</button>
+            <button id="btnUndoRefusal" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler</button>
+            <button id="btnNewMonthRefusals" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">Nouveau mois</button>
+          </div>
         </div>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5 min-w-0" id="refusalButtons"></div>
-        <div class="p-4 sm:p-5 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium">Demandes refusées par jour</span><span id="bestDaysBadge" class="font-medium" style="color:#9E783B;"></span></div><div id="refusalBars" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-24 pt-2 min-w-0"></div></div>
+
+        <form id="waitlistForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cliente</span><input id="inWaitName" type="text" required placeholder="Manon V." class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Tél. ou Insta</span><input id="inWaitContact" type="text" placeholder="06 12 34 56 78 / @..." class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Jour voulu</span><select id="inWaitDay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Lun">Lun</option><option value="Mar">Mar</option><option value="Mer">Mer</option><option value="Jeu">Jeu</option><option value="Ven">Ven</option><option value="Sam" selected>Sam</option></select></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation</span><select id="inWaitSvc" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"></select></label>
+          <div class="col-span-2 sm:col-span-1 flex items-center justify-end gap-2">
+            <button id="btnCancelWaitForm" type="button" class="touch-btn px-3 py-2 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">✕</button>
+            <button type="submit" class="touch-btn flex-1 px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Inscrire (+1 refus)</button>
+          </div>
+        </form>
+
+        <div id="waitlistPanel" class="p-3.5 sm:p-4 rounded-2xl space-y-3 min-w-0" style="background:#FDF7EB; border:1px solid #E8D2A6;">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold" style="color:#2E251F;">En attente d’un créneau libre :</span>
+            <div id="waitlistDayFilters" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div id="waitlistItems" class="space-y-2 min-w-0"></div>
+        </div>
+
+        <div class="space-y-2 min-w-0">
+          <div class="text-xs font-medium" style="color:#786B5E;">Refus rapide (sans coordonnées laissées) :</div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5 min-w-0" id="refusalButtons"></div>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium">Total demandes refusées par jour (liste d’attente + refus rapides)</span><span id="bestDaysBadge" class="font-medium" style="color:#9E783B;"></span></div><div id="refusalBars" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-24 pt-2 min-w-0"></div></div>
       </div>
 
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+      <div id="cardHourlyHistory" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div class="min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Historique automatique</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Courbe horaire &amp; suivi des semaines</h2></div>
           <div class="flex flex-wrap items-center gap-2"><span id="prodRatioBadge" class="text-xs px-3 py-1 rounded-full font-medium"></span><button id="btnToggleManual" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Saisir une semaine</button></div>
@@ -381,7 +584,7 @@
 
     <section id="tab-clientes" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
       <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+        <div id="clientsHeaderActions" class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">100 % propriété de Jade · Mis à jour à chaque RDV</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Mon carnet clientes</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Notes couleurs &amp; préférences, historique automatique et relance SMS directe quand une habituée n’est pas revenue depuis plus de 4 semaines.</p></div>
           <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnExportClientsCsv" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Exporter (CSV)</button><button id="btnToggleAddClient" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle cliente</button></div>
         </div>
@@ -396,7 +599,7 @@
           <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
           <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
         </form>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
+        <div id="clientsFilterRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
           <input id="inClientSearch" type="text" placeholder="Nom, teinte, téléphone…" class="dore-input w-full sm:flex-1 min-w-0 px-4 py-2.5 rounded-full" />
           <div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" data-cli-filter="all" class="cli-filter-btn touch-btn px-4 py-2 rounded-full font-medium cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" id="btnFilterRelance"></button></div>
         </div>
@@ -405,7 +608,7 @@
     </section>
 
     <section id="tab-studio" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
+      <div id="cardServices" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Rentabilité horaire &amp; doses produits</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Ma carte de prestations</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Ajuste tes prix, durées et doses produits (<code>0,5×</code> à <code>2×</code>) — ou fixe un coût matière direct. Classement automatique du plus au moins rentable en €/h.</p></div>
           <button id="btnToggleAddService" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle prestation</button>
@@ -452,7 +655,7 @@
         <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0"></div>
       </div>
 
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
+      <div id="cardFixedCosts" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Déduit automatiquement de ton net</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Répertoire des charges fixes mensuelles</h2></div>
           <div class="dore-champagne px-4 py-2 rounded-2xl text-right shrink-0"><div class="text-xs" style="color:#786B5E;">Total charges actives</div><div id="fixedTotalDisplay" class="text-lg font-semibold tabular-nums"></div></div>
@@ -469,7 +672,7 @@
     <section id="tab-feux" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
       <div id="goVerdictBanner" class="p-5 sm:p-6 rounded-3xl space-y-2 min-w-0"></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0" id="goGaugesGrid"></div>
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+      <div id="cardPubCash" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Mise à jour libre</span><h2 class="font-grace text-2xl font-medium tracking-tight">Test pub &amp; trésorerie de sécurité</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs min-w-0">
           <label class="dore-ivory p-4 rounded-2xl space-y-2 min-w-0"><span class="font-medium block">Inscrites sur le test pub à blanc</span><input id="inPubLeads" type="number" min="0" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold tabular-nums" style="background:#FFFFFF;" /><span id="pubCplHint" class="block" style="color:#786B5E;"></span></label>
@@ -477,7 +680,7 @@
           <label class="dore-ivory p-4 rounded-2xl space-y-2 min-w-0"><span class="font-medium block">Trésorerie / Apport de sécurité (€)</span><input id="inCashReserve" type="number" min="0" step="100" class="dore-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold tabular-nums" style="background:#FFFFFF;" /><span class="block" style="color:#786B5E;">Objectif Étape 1 : ≥ 4 000 € de côté</span></label>
         </div>
       </div>
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+      <div id="cardProtectionChecklist" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Protection · La Garde</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Les 4 sécurités à verrouiller avant de te lancer</h2></div><span id="checkProgress" class="text-xs font-medium px-3 py-1 rounded-full tabular-nums" style="background:#F5EFE6; color:#9E783B;"></span></div>
         <div id="checklistItems" class="space-y-2.5 text-xs"></div>
       </div>
@@ -485,7 +688,7 @@
 
     <section id="tab-simu" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
       <div class="dore-champagne px-4 sm:px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs min-w-0"><span>Teste chaque évolution sereinement <strong>avant</strong> de t’engager (relié à tes vraies charges fixes).</span><button id="btnSyncSimu" type="button" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Aligner sur mon tarif actuel</button></div>
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
+      <div id="cardSim1" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Tarifs &amp; rythme</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’ajuste mon prix et mon temps de pose ?</h2></div><span id="sim1HourlyBadge" class="text-xs font-semibold px-3 py-1 rounded-full tabular-nums"></span></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
           <div class="space-y-1.5"><div class="flex justify-between"><label for="sim1Price" style="color:#786B5E;">Prix moyen d’une pose</label><span id="vSim1Price" class="font-semibold tabular-nums"></span></div><input id="sim1Price" type="range" min="35" max="75" step="1" value="52" class="w-full cursor-pointer" /></div>
@@ -495,7 +698,7 @@
         <div id="sim1HourWarning" class="hidden px-4 py-2.5 rounded-2xl text-xs" style="background:#FBF2E1; border:1px solid #EBD3A8; color:#7A4E16;"></div>
         <div id="sim1Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
       </div>
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
+      <div id="cardSim2" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">1re embauche</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’embauche 1 salariée sur les jours vides du bureau ?</h2><p class="text-xs mt-0.5" style="color:#786B5E;">0 € de nouveau loyer · En EURL (TVA 20 % + cotisations dirigeante ~45 %).</p></div><span id="sim2Badge" class="text-xs font-semibold px-3 py-1 rounded-full"></span></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
           <div class="space-y-1.5"><label for="sim2Contract" class="block" style="color:#786B5E;">Contrat envisagé</label><select id="sim2Contract" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="20">20 h / sem (étudiante Campus · ~1 550 €/m)</option><option value="24" selected>24 h / sem (autonome · ~1 955 €/m)</option></select></div>
@@ -504,7 +707,7 @@
         </div>
         <div id="sim2Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
       </div>
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
+      <div id="cardSim3" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Formations Var · Coûts ajustables</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’ajoute des journées de formation ?</h2><p class="text-xs mt-0.5" style="color:#786B5E;">Modèles étudiantes sur le Campus + élèves du Var via l’A57. Règle librement le prix de location de la salle (0 € si chez toi / futur salon).</p></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
           <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3Days" style="color:#786B5E;">Jours / mois</label><span id="vSim3Days" class="font-semibold tabular-nums"></span></div><input id="sim3Days" type="range" min="1" max="5" step="1" value="2" class="w-full cursor-pointer" /></div>
@@ -521,11 +724,14 @@
 
     <section id="tab-reglages" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
       <div class="dore-champagne p-4 sm:p-5 rounded-3xl flex flex-wrap items-center justify-between gap-3 text-xs min-w-0">
-        <div class="space-y-0.5 min-w-0"><strong class="text-sm block">Guide complet &amp; 5 premiers pas</strong><span style="color:#5C4F43;">Revoir le tutoriel interactif (7 étapes) ou ta checklist de démarrage.</span></div>
-        <button id="btnOpenTutoSettings" type="button" class="touch-btn px-4 py-2 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Ouvrir le guide</button>
+        <div class="space-y-0.5 min-w-0"><strong class="text-sm block">Guide visuel assisté &amp; 5 premiers pas</strong><span style="color:#5C4F43;">Lance la visite visuelle avec repères lumineux (cette page ou toute l’app) ou ta checklist.</span></div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnOpenTourFullSettings" type="button" class="touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Guide visuel ✨</button>
+          <button id="btnOpenTutoSettings" type="button" class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #DFC28C;">5 premiers pas</button>
+        </div>
       </div>
 
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
+      <div id="cardCloudSync" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="min-w-0">
             <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Synchronisation temps réel · Supabase</span>
@@ -560,7 +766,7 @@
         </details>
       </div>
 
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
+      <div id="cardFiscalParams" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Paramètres</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal &amp; objectifs de Jade</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise (URSSAF ~24,6 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
@@ -569,7 +775,7 @@
         </div>
       </div>
 
-      <div class="dore-velvet p-5 sm:p-6 rounded-3xl space-y-4 min-w-0">
+      <div id="cardBackupReset" class="dore-velvet p-5 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:rgba(255,255,255,0.1); color:#E8CFA1;">Indépendance &amp; sauvegarde</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1.5" style="color:#FAF7F2;">Tes données t’appartiennent à 100 %</h2><p class="text-xs mt-1 leading-relaxed" style="color:#D7C7B2;">Exporte ton suivi comptable ou ton carnet clientes en CSV, importe un calendrier <code>.ics</code> (Calendrier iPhone / iCloud) ou sauvegarde tout en JSON.</p></div>
         <div class="flex flex-wrap gap-2 text-xs pt-1">
           <button id="btnExportCsv" type="button" class="touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#E8CFA1; color:#29201A;">Exporter semaines (CSV)</button>
@@ -623,15 +829,45 @@
       const first = String(name || '').split(' ')[0] || '';
       return `Coucou ${first} ! Ça fait un petit mois depuis ta dernière pose au Studio Doré, je t’écris au cas où tu souhaites réserver ton prochain créneau ✨ Belle journée, Jade`;
     }
+    function buildWaitlistSmsText(name, day) {
+      const first = String(name || '').split(' ')[0] || '';
+      const dMap = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi' };
+      return `Coucou ${first} ! Un créneau vient de se libérer ${dMap[day] || day} au Studio Doré, tu es prioritaire sur ma liste d’attente ✨ Dis-moi vite si tu le veux ! Jade`;
+    }
+    function getWeekdayLabelFromIso(iso) {
+      const p = String(iso || '').split('-').map(Number);
+      if (p.length !== 3) return 'Sam';
+      const d = new Date(p[0], p[1] - 1, p[2]).getDay();
+      return ['Sam', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'][d] || 'Sam';
+    }
+    function nextIsoForDay(dayLbl) {
+      const targetIdx = { Lun: 1, Mar: 2, Mer: 3, Jeu: 4, Ven: 5, Sam: 6 }[dayLbl] || 6;
+      const d = new Date();
+      for (let i = 0; i < 8; i++) {
+        const test = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+        if (test.getDay() === targetIdx) {
+          return `${test.getFullYear()}-${String(test.getMonth() + 1).padStart(2, '0')}-${String(test.getDate()).padStart(2, '0')}`;
+        }
+      }
+      return todayIso();
+    }
     function plural(n, singular, pluralWord) { return `${n} ${n <= 1 ? singular : pluralWord}`; }
 
     function defaultInventory() { return [{ id: 'p_gel', name: 'Gel Builder / Gainage (30 ml)', price: 24, posesPerUnit: 25, stockPoses: 18, alertAt: 5 }, { id: 'p_base', name: 'Base Rubber & Top Coat (duo)', price: 28, posesPerUnit: 45, stockPoses: 30, alertAt: 6 }, { id: 'p_color', name: 'Couleurs VSP / Gel', price: 14, posesPerUnit: 25, stockPoses: 20, alertAt: 5 }, { id: 'p_limes', name: 'Limes, blocs & embouts', price: 20, posesPerUnit: 30, stockPoses: 14, alertAt: 5 }, { id: 'p_hygiene', name: 'Cleaner, gants, coton, désinf.', price: 18, posesPerUnit: 40, stockPoses: 26, alertAt: 6 }, { id: 'p_chablon', name: 'Chablons / Capsules / Popits', price: 22, posesPerUnit: 25, stockPoses: 9, alertAt: 5 }, { id: 'p_art', name: 'Nail Art / Chrome / Strass', price: 18, posesPerUnit: 30, stockPoses: 16, alertAt: 5 }, { id: 'p_pieds', name: 'Soin pieds & râpe jetable', price: 21, posesPerUnit: 25, stockPoses: 4, alertAt: 5 }]; }
     function defaultServices() { return [{ id: 's_gainage', name: 'Gainage couleur', price: 45, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gainage_art', name: 'Gainage + French / Art', price: 52, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_art', qty: 1 }] }, { id: 's_remplissage', name: 'Remplissage gel', price: 45, minutes: 65, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_rallongement', name: 'Rallongement gel', price: 60, minutes: 90, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1.5 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_chablon', qty: 1 }] }, { id: 's_pieds', name: 'Beauté des pieds', price: 45, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }, { id: 's_depose', name: 'Dépose + soin', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }]; }
     function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false }]; }
     function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gainage', notes: 'Amande courte, milky pink / nude doré', visits: 8, noShows: 0, totalSpent: 375, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_rallongement', notes: 'Forme ballerine, adore les effets chrome', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pieds', notes: 'Pieds + gainage rouge bordeaux, très ponctuelle', visits: 6, noShows: 0, totalSpent: 285, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_gainage_art', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_remplissage', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
+    function defaultWaitlist() {
+      return [
+        { id: 'w_1', name: 'Manon Vidal', contact: '06 42 18 90 15', day: 'Sam', serviceId: 's_gainage_art', createdAt: isoDaysAgo(2), status: 'waiting' },
+        { id: 'w_2', name: 'Océane T.', contact: '@oceane.lagarde', day: 'Ven', serviceId: 's_gainage', createdAt: isoDaysAgo(4), status: 'waiting' },
+        { id: 'w_3', name: 'Élodie Martin', contact: '07 61 33 08 24', day: 'Mer', serviceId: 's_rallongement', createdAt: isoDaysAgo(5), status: 'waiting' }
+      ];
+    }
     function ensureStateShape(st) {
       if (!Array.isArray(st.importedHistoryUids)) st.importedHistoryUids = [];
       if (!st.onboardingDone || typeof st.onboardingDone !== 'object') st.onboardingDone = {};
+      if (!Array.isArray(st.waitlist)) st.waitlist = st.isDemo ? defaultWaitlist() : [];
       return st;
     }
     function makeDemoState() {
@@ -639,7 +875,7 @@
       const prodCostOf = (svc) => (svc.recipe || []).reduce((a, it) => { const p = inv.find((x) => x.id === it.productId); return a + (p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) * (it.qty || 1) : 0); }, 0);
       const makeEntry = (sid, idx) => { const s = svcs.find((x) => x.id === sid); return { id: 500 + idx, serviceId: s.id, name: s.name, price: s.price, minutes: s.minutes, prodCost: prodCostOf(s), recipe: (s.recipe || []).map((r) => ({ ...r })) }; };
       const cwSeed = ['s_gainage','s_gainage','s_gainage','s_gainage_art','s_gainage_art','s_remplissage','s_remplissage','s_rallongement','s_pieds','s_pieds','s_pieds','s_depose'], today = todayIso();
-      return ensureStateShape({ isDemo: true, settings: { status: 'micro', targetHours: 20, targetHourly: 52 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwSeed.map((sid, i) => makeEntry(sid, i)) }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer' }, { id: 102, day: 'Sam' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
+      return ensureStateShape({ isDemo: true, settings: { status: 'micro', targetHours: 20, targetHourly: 52 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwSeed.map((sid, i) => makeEntry(sid, i)) }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
     }
     function makeEmptyKeepConfig(prev, clearClients) {
       return ensureStateShape({
@@ -649,6 +885,7 @@
         services: prev.services.map((s) => ({ ...s, recipe: (s.recipe || []).map((r) => ({ ...r })) })),
         fixedCosts: prev.fixedCosts.map((f) => ({ ...f })),
         clients: clearClients ? [] : prev.clients.map((c) => ({ ...c })),
+        waitlist: clearClients ? [] : (prev.waitlist || []).map((w) => ({ ...w })),
         restockSpendMonth: 0,
         appointments: [],
         currentWeek: { id: Date.now(), label: 'Sem. 1 (en cours)', entries: [] },
@@ -663,7 +900,7 @@
       });
     }
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
-    let activeTab = 'rdv', clientFilter = 'all', clientSearch = '', toastTimer = null, undoSnapshot = null, restockQtyMap = {};
+    let activeTab = 'rdv', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [];
     const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const fmt = (n) => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
@@ -695,7 +932,7 @@
     function snapshotState() { return JSON.stringify(appState); }
 
     // Modal Lifecycle Helpers (Backdrop + Escape + Body Scroll Lock)
-    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal'];
+    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer'];
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'));
       document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -707,7 +944,8 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      ['importModal', 'tutoModal', 'authModal'].forEach((id) => {
+      if (typeof tourActive !== 'undefined' && tourActive) { closeVisualTour(); return; }
+      ['auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModalById(id);
       });
     });
@@ -832,6 +1070,7 @@
 
     function renderAll() {
       const m = getMetrics(), s = appState.settings;
+      // On mobile (< 640px), show overview banners & 4 KPIs ONLY on Home ('rdv') tab so secondary tabs open straight above the fold!
       const ov = document.getElementById('homeOverviewWrap');
       ov.classList.toggle('hidden', activeTab !== 'rdv');
       ov.classList.add('sm:block');
@@ -851,8 +1090,9 @@
       document.getElementById('topHourlySub').textContent = `Cible La Garde : ≥ ${s.targetHourly} €/h`;
       document.getElementById('topNet').textContent = m.nbW > 0 ? fmt(m.monthNet) : '—';
       document.getElementById('topNetSub').textContent = m.nbW > 0 ? `CA ~${fmt(m.monthCa)}/m · ${m.occPct} %` : 'Valide ton 1er RDV';
+      const activeWaitlist = (appState.waitlist || []).filter((w) => w.status === 'waiting');
       const refEl = document.getElementById('topRefusals'); refEl.textContent = `${m.refusalsCount} / 15`; refEl.style.color = m.g2 ? '#2F6B54' : '#2E251F';
-      document.getElementById('topRefusalsSub').textContent = m.topDays.length ? `Top : ${m.topDays.join(' · ')}` : 'Note chaque refus (+1)';
+      document.getElementById('topRefusalsSub').textContent = activeWaitlist.length > 0 ? `${plural(activeWaitlist.length, 'en attente', 'en attente')} · ${m.topDays.slice(0, 2).join(', ') || 'prêt'}` : (m.topDays.length ? `Top : ${m.topDays.join(' · ')}` : 'Note chaque refus (+1)');
       const goEl = document.getElementById('topGoScore'); goEl.textContent = `${m.goCount} / 4`; goEl.style.color = m.goCount === 4 ? '#E8CFA1' : '#FAF7F2';
       document.getElementById('topGoSub').textContent = m.goCount === 4 ? 'Prête 1re salariée' : 'Avant 1re salariée 24 h';
 
@@ -890,6 +1130,23 @@
       }
 
       document.getElementById('serviceTapGrid').innerHTML = appState.services.map((sv) => `<button type="button" data-walkin-svc="${sv.id}" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F; border:1px solid #E5D9C5;">+1 ${esc(sv.name)} (${fmt(sv.price)})</button>`).join('');
+
+      const waitSvcSel = document.getElementById('inWaitSvc'), prevWaitSvc = waitSvcSel.value; waitSvcSel.innerHTML = svcOpts; if (prevWaitSvc && appState.services.some((x) => x.id === prevWaitSvc)) waitSvcSel.value = prevWaitSvc;
+      document.getElementById('waitlistCountPill').textContent = `${plural(activeWaitlist.length, 'personne', 'personnes')} en attente`;
+      const wlByDay = Object.fromEntries(DAYS.map((d) => [d, activeWaitlist.filter((w) => w.day === d).length]));
+      if (waitlistDayFilter !== 'ALL' && !wlByDay[waitlistDayFilter]) waitlistDayFilter = 'ALL';
+      const wlDaysWithItems = DAYS.filter((d) => wlByDay[d] > 0);
+      document.getElementById('waitlistDayFilters').innerHTML = [`<button type="button" data-wl-filter="ALL" class="px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:${waitlistDayFilter === 'ALL' ? '#2E251F' : '#FFFFFF'}; color:${waitlistDayFilter === 'ALL' ? '#FAF7F2' : '#786B5E'}; border:1px solid ${waitlistDayFilter === 'ALL' ? '#2E251F' : '#E5CFA8'};">Toutes (${activeWaitlist.length})</button>`].concat(wlDaysWithItems.map((d) => `<button type="button" data-wl-filter="${d}" class="px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:${waitlistDayFilter === d ? '#2E251F' : '#FFFFFF'}; color:${waitlistDayFilter === d ? '#FAF7F2' : '#8A6225'}; border:1px solid ${waitlistDayFilter === d ? '#2E251F' : '#E5CFA8'};">${d} (${wlByDay[d]})</button>`)).join('');
+      const visibleWl = waitlistDayFilter === 'ALL' ? activeWaitlist : activeWaitlist.filter((w) => w.day === waitlistDayFilter);
+      document.getElementById('waitlistItems').innerHTML = visibleWl.length === 0
+        ? `<div class="text-xs py-2 text-center" style="color:#8A6225;">Personne en liste d’attente pour le moment. Clique sur <strong>+ Liste d’attente</strong> dès qu’une cliente cherche un créneau complet !</div>`
+        : visibleWl.map((w) => {
+            const svc = appState.services.find((x) => x.id === w.serviceId);
+            const phone = extractPhoneDigits(w.contact);
+            const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildWaitlistSmsText(w.name, w.day))}` : '';
+            const contactDisp = phone ? `<a href="tel:${esc(phone)}" class="underline" style="color:#786B5E;">${esc(w.contact)}</a>` : esc(w.contact || 'Sans contact');
+            return `<div class="p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background:#2E251F; color:#E8CFA1;">${esc(w.day)}</span><strong class="truncate">${esc(w.name)}</strong>${svc ? `<span style="color:#9E783B;">· ${esc(svc.name)}</span>` : ''}</div><div class="text-[11px]" style="color:#786B5E;">${contactDisp}</div></div><div class="flex flex-wrap items-center gap-1.5 shrink-0">${smsHref ? `<a href="${smsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">SMS créneau</a>` : `<button type="button" data-wl-copy="${w.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier SMS</button>`}<button type="button" data-wl-book="${w.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">Passer en RDV</button><button type="button" data-wl-del="${w.id}" aria-label="Retirer de la liste d’attente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto sm:ml-0" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`;
+          }).join('');
 
       document.getElementById('refusalButtons').innerHTML = DAYS.map((d) => `<button type="button" data-add-day="${d}" class="p-3 rounded-2xl transition cursor-pointer flex flex-col items-center gap-0.5 active:scale-95 min-w-0" style="background:#FAF7F2; border:1px solid #EAE0D0;"><span class="text-xs font-semibold">+1 ${d}</span><span class="text-[11px] sm:text-xs tabular-nums" style="color:#9E783B;">${m.dayCounts[d]} refus</span></button>`).join('');
       document.getElementById('bestDaysBadge').textContent = m.topDays.length ? `Jours prioritaires : ${m.topDays.join(' · ')}` : 'Aucune demande notée';
@@ -968,6 +1225,7 @@
       renderSimulators(m);
       setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
       bindDynamicEvents();
+      if (typeof updateAuraBadgeAndPulse === 'function') updateAuraBadgeAndPulse();
     }
 
     function bindDynamicEvents() {
@@ -976,7 +1234,38 @@
       document.querySelectorAll('[data-appt-svc]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptSvc); if (a) { a.serviceId = sel.value; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-art]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptArt); if (a) { a.extraArt = !a.extraArt; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-ok]').forEach((b) => b.addEventListener('click', () => validateAppointment(b.dataset.apptOk, false)));
-      document.querySelectorAll('[data-appt-noshow]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptNoshow); if (!a) return; const snap = snapshotState(); a.status = 'noshow'; const cli = appState.clients.find((c) => norm(c.name) === norm(a.clientName)); if (cli) cli.noShows = Number(cli.noShows || 0) + 1; saveState(); renderAll(); showToast(`${a.clientName} marquée annulée`, snap); }));
+      document.querySelectorAll('[data-appt-noshow]').forEach((b) => b.addEventListener('click', () => {
+        const a = appState.appointments.find((x) => x.id === b.dataset.apptNoshow); if (!a) return;
+        const snap = snapshotState(); a.status = 'noshow';
+        const cli = appState.clients.find((c) => norm(c.name) === norm(a.clientName)); if (cli) cli.noShows = Number(cli.noShows || 0) + 1;
+        const dayLbl = getWeekdayLabelFromIso(a.date);
+        const waitingAll = (appState.waitlist || []).filter((w) => w.status === 'waiting');
+        const waitingSame = waitingAll.filter((w) => w.day === dayLbl);
+        saveState(); renderAll();
+        if (waitingAll.length > 0) {
+          showToast(`Créneau libéré (${dayLbl}) · ${plural(waitingAll.length, 'personne', 'personnes')} en liste d’attente${waitingSame.length ? ` (${waitingSame.length} pour ${dayLbl} !)` : ''}`, snap);
+        } else {
+          showToast(`${a.clientName} marquée annulée`, snap);
+        }
+      }));
+      document.querySelectorAll('[data-wl-filter]').forEach((b) => b.addEventListener('click', () => { waitlistDayFilter = b.dataset.wlFilter; renderAll(); }));
+      document.querySelectorAll('[data-wl-copy]').forEach((b) => b.addEventListener('click', () => { const w = (appState.waitlist || []).find((x) => x.id === b.dataset.wlCopy); if (w) copyTextSafe(buildWaitlistSmsText(w.name, w.day), `Message créneau libre copié pour ${w.name.split(' ')[0]}`); }));
+      document.querySelectorAll('[data-wl-book]').forEach((b) => b.addEventListener('click', () => {
+        const w = (appState.waitlist || []).find((x) => x.id === b.dataset.wlBook); if (!w) return;
+        const snap = snapshotState();
+        w.status = 'booked';
+        appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName: w.name, serviceId: w.serviceId || (appState.services[0] ? appState.services[0].id : ''), date: nextIsoForDay(w.day), time: '14:00', extraArt: false, status: 'pending' });
+        appState.isDemo = false; saveState(); renderAll();
+        document.getElementById('cardRdvQueue').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(`${w.name} passée en RDV (${w.day}) ✓`, snap);
+      }));
+      document.querySelectorAll('[data-wl-del]').forEach((b) => b.addEventListener('click', () => {
+        const w = (appState.waitlist || []).find((x) => x.id === b.dataset.wlDel); if (!w) return;
+        const snap = snapshotState();
+        appState.waitlist = appState.waitlist.filter((x) => x.id !== b.dataset.wlDel);
+        saveState(); renderAll();
+        showToast(`${w.name} retirée de la liste d’attente`, snap);
+      }));
       document.querySelectorAll('[data-appt-del]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptDel); if (!a) return; const snap = snapshotState(); appState.appointments = appState.appointments.filter((x) => x.id !== b.dataset.apptDel); saveState(); renderAll(); showToast(`RDV de ${a.clientName} supprimé`, snap); }));
       document.querySelectorAll('[data-del-pose]').forEach((b) => b.addEventListener('click', () => removeSpecificPose(b.dataset.delPose)));
       document.querySelectorAll('[data-walkin-svc]').forEach((b) => b.addEventListener('click', () => tapWalkInService(b.dataset.walkinSvc)));
@@ -1084,13 +1373,478 @@
       document.getElementById('btnTutoPrev').style.visibility = tutoStepIdx === 0 ? 'hidden' : 'visible';
       document.getElementById('btnTutoNext').textContent = tutoStepIdx === TUTO_STEPS.length - 1 ? '5 premiers pas →' : 'Suivant →';
     }
-    ['btnOpenTutoDesktop', 'btnOpenTutoMobile', 'btnBannerTuto', 'btnOpenTutoSettings'].forEach((id) => document.getElementById(id).addEventListener('click', () => openTuto('guide')));
+    ['btnOpenTutoDesktop', 'btnOpenTutoMobile', 'btnBannerTuto'].forEach((id) => document.getElementById(id).addEventListener('click', () => startVisualTour('page')));
+    document.getElementById('btnOpenTourFullSettings').addEventListener('click', () => startVisualTour('full'));
+    document.getElementById('btnOpenTutoSettings').addEventListener('click', () => openTuto('steps'));
     document.getElementById('btnCloseTuto').addEventListener('click', closeTuto);
     document.getElementById('btnTutoTabGuide').addEventListener('click', () => { tutoTab = 'guide'; renderTuto(); });
     document.getElementById('btnTutoTabSteps').addEventListener('click', () => { tutoTab = 'steps'; renderTuto(); });
     document.getElementById('btnTutoPrev').addEventListener('click', () => { if (tutoStepIdx > 0) { tutoStepIdx--; renderTuto(); } });
     document.getElementById('btnTutoNext').addEventListener('click', () => { if (tutoStepIdx < TUTO_STEPS.length - 1) { tutoStepIdx++; renderTuto(); } else { tutoTab = 'steps'; renderTuto(); } });
     document.getElementById('btnTutoJump').addEventListener('click', () => { const st = TUTO_STEPS[tutoStepIdx]; closeTuto(); switchTab(st.tab); });
+
+    // ==================== VISUAL SPOTLIGHT GUIDED TOUR (PER-PAGE + FULL APP) ====================
+    const TOUR_PAGE_LABELS = { rdv: 'Rendez-vous', clientes: 'Clientes', studio: 'Mon studio', feux: 'Feux verts', simu: 'Simulateur', reglages: 'Réglages' };
+    const TOUR_STEPS_BY_PAGE = {
+      rdv: [
+        { tab: 'rdv', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil, suis ton vrai tarif horaire (cible ≥ 52 €/h), ton net mensuel après charges, tes demandes refusées (avec le nombre en liste d’attente) et tes Feux verts d’embauche.', tip: 'Tout se recalcule en direct dès que tu valides un RDV ou inscris une cliente en liste d’attente.' },
+        { tab: 'rdv', selector: '#cardRdvQueue', title: 'File de RDV & Synchro iPhone', body: 'Importe tes RDV déjà notés ou ton historique via « Synchro & Historique ». Le soir, ajuste un éventuel « + Nail Art » ou « Annulé », puis touche « Tout valider » en 1 clic.', tip: '1 validation met à jour en même temps ton CA, tes heures, tes stocks de flacons et la fiche cliente.' },
+        { tab: 'rdv', selector: '#cwSummaryBox', title: 'Résumé de ta semaine & Détail', body: 'Vérifie tes poses, heures, coût produits et net estimé de la semaine en cours. Touche « Détail » pour retirer une pose précise, ou « Clôturer semaine » le dimanche soir.', tip: 'Retirer une pose restaure automatiquement les doses produits dans ton stock.' },
+        { tab: 'rdv', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet : ça compte automatiquement +1 refus pour ton Feu vert embauche ET ça la garde prête à recevoir un SMS en 1 tap si un RDV s’annule.', tip: 'Quand tu cliques « Annulé » sur un RDV, l’app t’alerte tout de suite du nombre de clientes en attente pour ce jour !' },
+        { tab: 'rdv', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne pointillée verte (52 €/h). La pastille verte vérifie que tes produits restent maîtrisés (≤ 10 % du CA).', tip: 'Tu peux aussi saisir ou modifier une semaine passée manuellement si besoin.' }
+      ],
+      clientes: [
+        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Tu peux ajouter une fiche manuellement ou exporter tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé met automatiquement à jour le nombre de visites, le CA cumulé et la dernière date.' },
+        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique sur « À relancer » pour isoler toutes tes habituées qui ne sont pas revenues depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes derniers trous sans pub payante !' },
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté & SMS en 1 tap', body: 'Sur chaque fiche : forme, teintes préférées, sensibilités, appel direct en touchant le numéro et bouton « Envoyer SMS » avec un petit message chaleureux déjà prêt.', tip: 'Clique « + RDV » sur une fiche pour pré-remplir son prochain rendez-vous.' }
+      ],
+      studio: [
+        { tab: 'studio', selector: '#cardServices', title: 'Ta carte classée par rentabilité €/h', body: 'Règle tes prix, durées et doses produits (0,5× à 2×) — ou un coût fixe. Le tableau classe automatiquement tes prestations de la plus rentable à la moins rentable en €/h.', tip: 'Gagner 10 à 15 min sur une pose augmente ton €/h réel autant qu’une hausse de prix !' },
+        { tab: 'studio', selector: '#stockSection', title: 'Inventaire, alertes & commande', body: 'Chaque flacon baisse tout seul quand tu valides tes RDV. Sous ton seuil d’alerte, la carte passe en doré et prépare ta liste de commande fournisseur à copier en 1 clic.', tip: 'Utilise les boutons − / + puis « + Réassort » dès que tu reçois une commande.' },
+        { tab: 'studio', selector: '#cardFixedCosts', title: 'Tes charges fixes mensuelles', body: 'Coche/décoche et ajuste ton loyer (420 €), RC Pro, téléphone ou futur comptable. Ce total est automatiquement déduit de ton net estimé et de tes simulateurs.', tip: 'Tu peux activer/désactiver « Expert-comptable » ou « Planity » pour voir leur impact réel.' }
+      ],
+      feux: [
+        { tab: 'feux', selector: '#goVerdictBanner', title: 'Verdict clair avant d’embaucher', body: 'Ce bandeau te dit sans ambiguïté si tes 4 conditions objectives sont réunies pour recruter ta 1re salariée (24 h) sur les jours vides du bureau — ou exactement ce qu’il reste à verrouiller.', tip: 'On ne recrute jamais à l’instinct : on attend 4/4 Feux verts pour embaucher sans stress.' },
+        { tab: 'feux', selector: '#goGaugesGrid', title: 'Les 4 jauges Feux verts', body: '1) Tarif réel ≥ 52 €/h · 2) ≥ 15 refus/mois · 3) ≥ 35 inscrites au test pub à blanc · 4) ≥ 4 000 € de trésorerie de sécurité.', tip: 'Les jauges 1 et 2 avancent toutes seules grâce à tes RDV validés et ta liste d’attente.' },
+        { tab: 'feux', selector: '#cardProtectionChecklist', title: 'Les 4 sécurités à cocher', body: 'Avant tout grand pas : sauvegarde du fichier clientes, accord écrit du bailleur (bureau 420 €), RDV comptable indépendant (Micro vs EURL) et préparation caisse NF525.', tip: 'Demande à Aura (la petite lumière dorée) si tu veux le détail d’une de ces 4 démarches !' }
+      ],
+      simu: [
+        { tab: 'simu', selector: '#cardSim1', title: 'Simulateur 1 : Prix, durée & rythme', body: 'Fais glisser les curseurs pour voir immédiatement combien rapporte en net mensuel et annuel une hausse de +3 € ou 10 min gagnées par pose.', tip: 'En micro-entreprise, le simulateur t’avertit aussi si tu dépasses le seuil TVA de 37 500 €/an.' },
+        { tab: 'simu', selector: '#cardSim2', title: 'Simulateur 2 : Ta 1re salariée (0 € loyer)', body: 'Teste 20 h (étudiante Campus ~1 550 €/m) ou 24 h (autonome ~1 955 €/m) dans ton bureau actuel : vois son seuil sans perte (~70 %) et ton net en plus en EURL.', tip: 'Clique « Aligner sur mon tarif actuel » en haut pour tester avec tes vrais chiffres.' },
+        { tab: 'simu', selector: '#cardSim3', title: 'Simulateur 3 : Journées de formation Var', body: 'Ajuste le nombre de jours/mois, d’élèves, le tarif et surtout le coût de salle (0 € si chez toi) pour voir en combien de mois tu finances tes 4 000 € d’apport.', tip: 'Les formations sont un super accélérateur de trésorerie avant le grand salon !' }
+      ],
+      reglages: [
+        { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & iCloud', body: 'Connecte-toi ici avec ton email privé pour synchroniser en temps réel ton téléphone et l’ordinateur, et enregistre ton lien public Calendrier iPhone.', tip: 'Une fois le lien iCloud enregistré, tes RDV s’importent en 1 clic.' },
+        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & objectifs', body: 'Bascule librement entre Micro-entreprise (~24,6 %) et EURL (TVA 20 % + ~45 % TNS) et ajuste tes objectifs d’heures et de tarif horaire.', tip: 'Le changement de statut met à jour instantanément ton net dans toute l’application.' },
+        { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte tes semaines en CSV, fais une sauvegarde complète JSON ou vide les exemples de découverte pour démarrer avec ton vrai planning.', tip: 'Tes données t’appartiennent à 100 % et fonctionnent même sans connexion internet.' }
+      ]
+    };
+    const TOUR_FULL_ORDER = ['rdv', 'clientes', 'studio', 'feux', 'simu', 'reglages'];
+    let tourActive = false, tourMode = 'page', tourQueue = [], tourIdx = 0, tourRepositionTimer = null;
+
+    function buildTourQueue(mode, pageKey) {
+      if (mode === 'full') return TOUR_FULL_ORDER.flatMap((k) => TOUR_STEPS_BY_PAGE[k] || []);
+      return (TOUR_STEPS_BY_PAGE[pageKey] || TOUR_STEPS_BY_PAGE.rdv).slice();
+    }
+    function startVisualTour(mode) {
+      closeModalById('auraDrawer');
+      closeModalById('tutoModal');
+      tourMode = mode === 'full' ? 'full' : 'page';
+      tourQueue = buildTourQueue(tourMode, activeTab);
+      tourIdx = 0;
+      tourActive = true;
+      document.getElementById('auraFab').classList.add('hidden');
+      document.getElementById('tourLayer').classList.remove('hidden');
+      showCurrentTourStep();
+    }
+    function closeVisualTour() {
+      tourActive = false;
+      clearTimeout(tourRepositionTimer);
+      document.getElementById('tourLayer').classList.add('hidden');
+      document.getElementById('auraFab').classList.remove('hidden');
+    }
+    function positionTourSpotlight() {
+      if (!tourActive || !tourQueue[tourIdx]) return;
+      const step = tourQueue[tourIdx];
+      const target = document.querySelector(step.selector);
+      const ring = document.getElementById('tourRing');
+      const beacon = document.getElementById('tourBeacon');
+      const card = document.getElementById('tourCard');
+      const vw = window.innerWidth, vh = window.innerHeight;
+      if (!target) {
+        ring.style.display = 'none'; beacon.style.display = 'none';
+        card.style.left = vw < 640 ? '12px' : Math.max(16, (vw - 370) / 2) + 'px';
+        card.style.top = 'auto'; card.style.bottom = '20px';
+        return;
+      }
+      const r = target.getBoundingClientRect();
+      const pad = 6;
+      const rLeft = Math.max(6, r.left - pad);
+      const rWidth = Math.min(vw - 12, r.width + pad * 2);
+      const maxRingH = vw < 640 ? Math.min(r.height + pad * 2, Math.max(130, vh * 0.44)) : Math.min(r.height + pad * 2, vh - 120);
+      const rTop = Math.max(8, Math.min(vh - maxRingH - 12, r.top - pad));
+      ring.style.display = 'block';
+      ring.style.left = rLeft + 'px';
+      ring.style.top = rTop + 'px';
+      ring.style.width = rWidth + 'px';
+      ring.style.height = maxRingH + 'px';
+
+      beacon.style.display = 'block';
+      const beaconTop = rTop > 38 ? (rTop - 30) : (rTop + 8);
+      beacon.style.top = Math.max(8, beaconTop) + 'px';
+      beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + 8)) + 'px';
+
+      const cardH = card.offsetHeight || 220;
+      const cardW = card.offsetWidth || Math.min(vw - 24, 370);
+      if (vw < 640) {
+        card.style.left = '12px';
+        const spaceBelow = vh - (rTop + maxRingH);
+        const spaceAbove = rTop;
+        if (spaceBelow >= cardH + 14 || spaceBelow >= spaceAbove) {
+          card.style.top = 'auto';
+          card.style.bottom = '14px';
+        } else {
+          card.style.bottom = 'auto';
+          card.style.top = '12px';
+        }
+      } else {
+        const spaceBelow = vh - (rTop + maxRingH);
+        const spaceAbove = rTop;
+        let cTop = (spaceBelow >= cardH + 16) ? (rTop + maxRingH + 14) : (spaceAbove >= cardH + 16 ? (rTop - cardH - 14) : Math.max(14, vh - cardH - 18));
+        cTop = Math.max(12, Math.min(vh - cardH - 12, cTop));
+        const cLeft = Math.max(12, Math.min(vw - cardW - 12, rLeft));
+        card.style.bottom = 'auto';
+        card.style.top = cTop + 'px';
+        card.style.left = cLeft + 'px';
+      }
+    }
+    function showCurrentTourStep() {
+      const step = tourQueue[tourIdx];
+      if (!step) { closeVisualTour(); return; }
+      const tabChanged = activeTab !== step.tab;
+      if (tabChanged) { activeTab = step.tab; renderAll(); }
+      document.getElementById('tourPageBadge').textContent = TOUR_PAGE_LABELS[step.tab] || step.tab;
+      document.getElementById('tourStepCounter').textContent = `Étape ${tourIdx + 1} / ${tourQueue.length}`;
+      document.getElementById('tourProgressBar').style.width = `${Math.round(((tourIdx + 1) / tourQueue.length) * 100)}%`;
+      document.getElementById('tourTitle').textContent = step.title;
+      document.getElementById('tourBody').textContent = step.body;
+      document.getElementById('tourTip').innerHTML = `<strong>Repère :</strong> ${esc(step.tip)}`;
+      const bPage = document.getElementById('btnTourModePage'), bFull = document.getElementById('btnTourModeFull');
+      bPage.style.background = tourMode === 'page' ? '#2E251F' : '#F5EFE6'; bPage.style.color = tourMode === 'page' ? '#FAF7F2' : '#786B5E';
+      bFull.style.background = tourMode === 'full' ? '#2E251F' : '#F5EFE6'; bFull.style.color = tourMode === 'full' ? '#FAF7F2' : '#786B5E';
+      document.getElementById('btnTourPrev').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+      document.getElementById('btnTourNext').textContent = tourIdx === tourQueue.length - 1 ? 'Terminer ✓' : 'Suivant →';
+
+      const target = document.querySelector(step.selector);
+      if (target) {
+        const blockPos = window.innerWidth < 640 ? 'start' : 'center';
+        target.scrollIntoView({ behavior: tabChanged ? 'instant' : 'smooth', block: blockPos });
+      }
+      requestAnimationFrame(positionTourSpotlight);
+      clearTimeout(tourRepositionTimer);
+      tourRepositionTimer = setTimeout(positionTourSpotlight, 340);
+    }
+    document.getElementById('btnCloseTour').addEventListener('click', closeVisualTour);
+    document.getElementById('tourBackdrop').addEventListener('click', closeVisualTour);
+    document.getElementById('btnTourPrev').addEventListener('click', () => { if (tourIdx > 0) { tourIdx--; showCurrentTourStep(); } });
+    document.getElementById('btnTourNext').addEventListener('click', () => { if (tourIdx < tourQueue.length - 1) { tourIdx++; showCurrentTourStep(); } else closeVisualTour(); });
+    document.getElementById('btnTourModePage').addEventListener('click', () => { tourMode = 'page'; tourQueue = buildTourQueue('page', activeTab); tourIdx = 0; showCurrentTourStep(); });
+    document.getElementById('btnTourModeFull').addEventListener('click', () => { tourMode = 'full'; tourQueue = buildTourQueue('full', activeTab); tourIdx = 0; showCurrentTourStep(); });
+    document.getElementById('btnTourOpenSteps').addEventListener('click', () => { closeVisualTour(); openTuto('steps'); });
+    window.addEventListener('resize', () => { if (tourActive) positionTourSpotlight(); });
+    window.addEventListener('scroll', () => { if (tourActive) positionTourSpotlight(); }, { passive: true });
+
+    // ==================== COMPANION AI « AURA » (100% OFFLINE LOCAL ADVISOR) ====================
+    function getJadeLiveStatus() {
+      const m = getMetrics(), s = appState.settings;
+      const activeWl = (appState.waitlist || []).filter((w) => w.status === 'waiting');
+      const lowItems = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5));
+      const relanceList = appState.clients.filter((c) => c.lastVisit && daysSince(c.lastVisit) >= 28);
+      const doneChecks = appState.checklist.filter((c) => c.done);
+      const todoChecks = appState.checklist.filter((c) => !c.done);
+      const rankedSvcs = [...appState.services].map((sv) => { const pc = getServiceProdCost(sv); return { ...sv, pc, hrNet: sv.minutes > 0 ? (sv.price - pc) / (sv.minutes / 60) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
+
+      let phase = 'Étape 0 · Consolider tes bases à La Garde';
+      let nextStep = '';
+      if (!m.g1) nextStep = `Monter ton tarif horaire réel vers ${s.targetHourly} €/h (actuellement ${m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : 'à mesurer'})`;
+      else if (!m.g2) nextStep = `Atteindre 15 demandes refusées / mois (${m.refusalsCount}/15) via ta liste d’attente`;
+      else if (!m.g3) nextStep = `Valider le test pub à blanc de 250 € sur 15 jours (≥ 35 inscrites, actuellement ${appState.pubLeads})`;
+      else if (!m.g4) nextStep = `Sécuriser 4 000 € de trésorerie (${fmt(appState.cashReserve)}/4 000 € — 2 j/m de formation y arrivent en 3-4 mois)`;
+      else if (todoChecks.length > 0) { phase = 'Étape 1 · Prête à verrouiller avant 1re salariée'; nextStep = todoChecks[0].label; }
+      else { phase = 'Étape 1 · Feu vert total pour ta 1re salariée 24 h !'; nextStep = `Recruter 1 salariée sur tes jours de pics (${m.topDays.join(', ') || 'Mer, Ven, Sam'}) dans ton bureau à 420 € (0 € nouveau loyer)`; }
+
+      return { m, s, activeWl, lowItems, relanceList, doneChecks, todoChecks, rankedSvcs, phase, nextStep };
+    }
+
+    function updateAuraBadgeAndPulse() {
+      const st = getJadeLiveStatus();
+      const dot = document.getElementById('auraAlertDot');
+      if (st.m.goCount === 4) { dot.textContent = 'GO'; dot.classList.remove('hidden'); }
+      else if (st.activeWl.length > 0) { dot.textContent = String(st.activeWl.length); dot.classList.remove('hidden'); }
+      else { dot.classList.add('hidden'); }
+
+      const strip = document.getElementById('auraPulseStrip');
+      if (!strip) return;
+      strip.innerHTML = `<div class="min-w-0 flex-1"><div class="font-semibold truncate" style="color:#2E251F;">${esc(st.phase)}</div><div class="truncate" style="color:#786B5E;">Feux verts ${st.m.goCount}/4 · Sécurités ${st.doneChecks.length}/4 · ${plural(st.activeWl.length, 'en attente', 'en attente')}</div></div><button type="button" id="btnAuraGuidePage" class="px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer shrink-0" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Guider « ${esc(TOUR_PAGE_LABELS[activeTab] || 'cette page')} » ✨</button>`;
+      document.getElementById('btnAuraGuidePage').addEventListener('click', () => startVisualTour('page'));
+    }
+
+    function buildAuraReply(rawQuestion) {
+      const q = norm(rawQuestion);
+      const st = getJadeLiveStatus();
+      const { m, s, activeWl, lowItems, relanceList, doneChecks, todoChecks, rankedSvcs } = st;
+      const score = (words) => words.reduce((acc, w) => acc + (q.includes(w) ? (w.length > 5 ? 3 : 2) : 0), 0);
+
+      const intents = [
+        {
+          id: 'status',
+          sc: score(['ou j en suis', 'ou en suis', 'bilan', 'statut', 'aujourd hui', 'ce que j ai fait', 'resume', 'point', 'avance', 'synthese']),
+          build: () => {
+            const doneHtml = [
+              m.nbW > 0 ? `${plural(m.nbW, 'semaine suivie', 'semaines suivies')} · tarif réel <strong>${m.avgHourly.toFixed(1).replace('.', ',')} €/h</strong> (${m.g1 ? 'cible atteinte ✓' : `cible ${s.targetHourly} €/h`})` : 'Aucune semaine validée pour le moment',
+              `Net estimé : <strong>${m.nbW > 0 ? fmt(m.monthNet) + '/mois' : 'à calculer'}</strong> (CA ~${fmt(m.monthCa)}/m · charges fixes ${fmt(m.monthFixed)}/m)`,
+              `Demandes refusées : <strong>${m.refusalsCount} / 15</strong> (${plural(activeWl.length, 'cliente', 'clientes')} en liste d’attente · jours pics : ${m.topDays.join(', ') || 'aucun'})`,
+              `Test pub : <strong>${appState.pubLeads} / 35 inscrites</strong> · Trésorerie : <strong>${fmt(appState.cashReserve)} / 4 000 €</strong>`,
+              `Sécurités verrouillées : <strong>${doneChecks.length} / ${appState.checklist.length}</strong>${doneChecks.length ? ` (${doneChecks.map((c) => c.label.slice(0, 34) + '…').join(', ')})` : ''}`
+            ].map((x) => `<li>${x}</li>`).join('');
+            const alerts = [];
+            if (lowItems.length) alerts.push(`⚠️ <strong>${plural(lowItems.length, 'produit', 'produits')} en stock bas</strong> (${lowItems.map((p) => esc(p.name)).join(', ')}).`);
+            if (relanceList.length) alerts.push(`💌 <strong>${plural(relanceList.length, 'cliente', 'clientes')} à relancer</strong> (> 4 sem. sans visite).`);
+            if (s.status === 'micro' && m.annualProjected > 37500) alerts.push(`📌 Tu dépasses le seuil TVA de 37 500 €/an (~${fmt(m.annualProjected)}/an) : prépare la bascule <strong>EURL</strong> avec un comptable indépendant.`);
+            return {
+              title: `Ton point en direct · ${st.phase}`,
+              html: `<p>Voici exactement où tu en es avec tes chiffres actuels :</p><ul>${doneHtml}</ul>${alerts.length ? `<p>${alerts.join('<br/>')}</p>` : ''}<p><strong>Ta priorité n° 1 maintenant :</strong> ${esc(st.nextStep)}.</p>`,
+              actions: [{ label: 'Voir Feux verts', tab: 'feux' }, { label: 'Guider cette page ✨', tour: 'page' }]
+            };
+          }
+        },
+        {
+          id: 'roadmap',
+          sc: score(['etape', 'prochaine', 'ordre', 'plan', 'roadmap', 'calendrier', 'demarche', 'quand', 'suite', 'commencer', 'developper', 'grandir']),
+          build: () => ({
+            title: 'Ton plan de croissance dans l’ordre (La Garde)',
+            html: `<p>Chaque étape ne s’ouvre que lorsque les conditions précédentes sont validées — zéro prise de risque inutile :</p>
+              <ul>
+                <li><strong>Étape 0 (Mois 1–2 · Socle) :</strong> passer ton vrai tarif à <strong>≥ ${s.targetHourly} €/h</strong>, exporter ton fichier clientes, compter <strong>≥ 15 refus/mois</strong> via ta liste d’attente, obtenir l’accord écrit du bailleur du bureau 420 €, voir un comptable indépendant et réussir un test pub de 250 € (≥ 35–40 inscrites).</li>
+                <li><strong>Étape 1 (Mois 3–6 · 1re salariée à 0 € de loyer) :</strong> embaucher 1 salariée (20 h étudiante Campus ~1 550 €/m ou 24 h autonome ~1 955 €/m) <strong>sur les jours vides du bureau actuel</strong> (${m.topDays.join(', ') || 'Mer, Ven, Sam'}). Bonus : 2 j/m de formation Var pour constituer tes <strong>4 000 € d’apport</strong> en 3–4 mois.</li>
+                <li><strong>Étape 2 (Mois 6–12 · EURL & consolidation) :</strong> bascule sereine en <strong>EURL</strong> (TVA 20 % + cotisations TNS ~45 % + caisse NF525), remplir la 1re salariée à ≥ 85 % et accumuler la demande pour un 2e lot de 20–30 clientes/sem.</li>
+                <li><strong>Étape 3 (Mois 12–18 · Grand salon 4–5 postes) :</strong> ouvrir ton propre salon à La Garde (apport + prêt d’honneur 0 % Initiative Var + prêt pro). La 1re salariée passe à 35 h, tu recrutes la 2e salariée, et les postes encore libres sont immédiatement rentabilisés par un <strong>Pôle Beauté complémentaire</strong> (cils/brow/soins en loyer fixe pur).</li>
+                <li><strong>Étape 4 (Mois 18–36 · Duplication) :</strong> plafonner à <strong>4–5 postes</strong> par salon (~300–450 clientes) ; au-delà, ouvrir un 2e salon de 4 postes dans une ville voisine (Hyères, La Valette, Toulon).</li>
+              </ul>
+              <p><strong>En ce moment :</strong> tu es à <strong>${m.goCount}/4 Feux verts</strong> → prochaine action : <em>${esc(st.nextStep)}</em>.</p>`,
+            actions: [{ label: 'Ouvrir Feux verts', tab: 'feux' }, { label: 'Ouvrir Simulateur', tab: 'simu' }]
+          })
+        },
+        {
+          id: 'alternatives',
+          sc: score(['alternative', 'compar', 'chemin', 'option', 'modele', 'meilleur', 'choisir', 'rentabilite', 'hybride', 'arbre']),
+          build: () => ({
+            title: 'Comparatif chiffré des 4 leviers de croissance',
+            html: `<p>Voici la vraie rentabilité nette de chaque option étudiée pour La Garde :</p>
+              <ul>
+                <li><strong>1. Salariée onglerie (moteur principal) :</strong> à ≥ 52–55 €/h et 80–85 % remplie, chaque salariée dégage <strong>+700 à +1 180 € HT/mois</strong> (en plus de ton revenu à toi !). Cumulable par lots de 20–30 clientes/sem : 1 salariée = ~2 330 € net/m, 2 salariées = ~3 150 €, 3 salariées = ~3 960 €.</li>
+                <li><strong>2. Formations perfectionnement Var (accélérateur cash) :</strong> <strong>+700 à +950 € HT par journée</strong> (~1 100–1 500 € net/m pour 2 j/m). Idéal pour bâtir 4 000 € d’apport sans toucher à ton épargne et repérer des talents, mais lié à ton temps personnel.</li>
+                <li><strong>3. Pôle Beauté complémentaire (cils, brow, soins en loyer fixe pur) :</strong> <strong>+450 à +550 € HT/m par poste</strong>, <strong>zéro risque URSSAF</strong> (métiers différents, clientes différentes), amortit le bail du futur grand salon dès le 1er mois + synergie clientes gratuite.</li>
+                <li><strong>4. Location de fauteuil onglerie pure (à éviter hors Paris) :</strong> au-delà de 350–450 €/m, une indépendante onglerie préfère louer son propre studio (à 650 € de loyer il ne lui reste que ~750 € net !). Et lui imposer produits + clientes crée un <strong>risque URSSAF de salariat déguisé</strong>.</li>
+              </ul>
+              <p><strong>Combinaison gagnante :</strong> <em>Salariée(s) onglerie (1 par 1) + Bonus formations Var + Pôle Beauté complémentaire quand tu prends le grand local.</em></p>`,
+            actions: [{ label: 'Tester dans Simulateur', tab: 'simu' }]
+          })
+        },
+        {
+          id: 'eurl_sas_5050',
+          sc: score(['sas', 'eurl', 'sarl', 'associe', 'association', '50 50', '50/50', 'part', 'dividende', 'argument', 'contre argument', 'question', 'statut', 'juridique', 'tva', '37500', '37 500', 'piege']),
+          build: () => ({
+            title: 'EURL vs SAS & points de vigilance face à un 50/50',
+            html: `<p><strong>1. Pourquoi l’EURL protège Jade (vs SAS) :</strong></p>
+              <ul>
+                <li><strong>En EURL / SARL (gérante majoritaire) :</strong> tu paies <strong>~45 % de charges sociales</strong> sur ta rémunération mensuelle. C’est la forme la moins chère pour celle qui travaille au salon tous les jours.</li>
+                <li><strong>En SAS :</strong> un salaire coûte <strong>~80 % de charges</strong> (presque le double !), mais les dividendes sont moins taxés (flat tax 30 %). La SAS avantage donc surtout un associé qui vit d’une autre entreprise et prend des dividendes, pas celle qui vit du salon !</li>
+                <li><strong>Seuil TVA Micro (37 500 €/an) :</strong> au-delà (ton rythme projeté est à <strong>${fmt(m.annualProjected)}/an</strong>), tu passes à la TVA 20 % ; viser ≥ 52–55 €/h permet de l’absorber sans baisser ton net.</li>
+              </ul>
+              <p><strong>2. Les 4 points factuels face à une offre d’association 50/50 :</strong></p>
+              <ul>
+                <li><strong>Le 50/50 bloque toute décision</strong> en cas de désaccord, et cède 50 % de tes profits à vie pour du marketing qu’on peut payer en prestation mensuelle sans céder son entreprise.</li>
+                <li><strong>Budget réel d’un grand salon 4–5 postes + 3 salariées d’un coup :</strong> plutôt <strong>32 000 à 38 000 €</strong> (dépôt/loyers ~5 400 €, travaux ~10 000 €, 4 postes équipés ~6 000 €, stock + caisse NF525 ~3 000 €, 3 mois de salaires de sécurité ~10 000 €).</li>
+                <li><strong>Propriété :</strong> le bail, la marque, le compte Instagram et le fichier clientes doivent appartenir à <strong>100 % à ta société</strong>.</li>
+              </ul>
+              <p><strong>5 questions calmes à poser en rendez-vous :</strong> 1) Budget complet ligne par ligne ? 2) Chiffres prouvés en pub locale beauté (coût/cliente) ? 3) Pourquoi SAS (~80 % charges) vs EURL (~45 %) ? 4) Qui tranche en cas de désaccord à 50/50 ? 5) Qui détient légalement la marque, le bail et le fichier clientes ?</p>`,
+            actions: [{ label: 'Voir statut dans Réglages', tab: 'reglages' }]
+          })
+        },
+        {
+          id: 'employee',
+          sc: score(['salarie', 'employe', 'embauch', 'recrut', '24h', '20h', 'seuil', 'fidelis', 'horaire', 'partir', 'depart', 'equipe', '3 salarie']),
+          build: () => ({
+            title: 'Réussir sa 1re salariée (sans risque ni perte)',
+            html: `<p>La clé d’une embauche rentable repose sur 4 règles simples :</p>
+              <ul>
+                <li><strong>Zéro nouveau loyer au début :</strong> elle travaille sur les <strong>jours vides de ton bureau à 420 €</strong> (${m.topDays.join(', ') || 'Mer, Ven, Sam'}).</li>
+                <li><strong>2 formats testés :</strong> <strong>20 h/sem</strong> (étudiante Campus ~1 550 €/m charges incluses) ou <strong>24 h/sem</strong> (autonome ~1 955 €/m). Horaires fixes définis par toi sur les jours de forte demande.</li>
+                <li><strong>Seuil sans perte ≈ 68–72 % rempli :</strong> ne jamais embaucher sur promesse floue. On verrouille d’abord <strong>4/4 Feux verts</strong> (tu es à <strong>${m.goCount}/4</strong>) + ta liste d’attente (<strong>${plural(activeWl.length, 'cliente prête', 'clientes prêtes')}</strong>) + le test pub (≥ 35–40 inscrites).</li>
+                <li><strong>1 par 1 (jamais 3 d’un coup) :</strong> même si une pub attire 150 curieuses, on recrute par <strong>lot de 20 à 30 clientes régulières/semaine</strong>. Pour éviter qu’une salariée parte avec les clientes : primes au CA motivantes, rotation douce des clientes et excellente ambiance !</li>
+              </ul>`,
+            actions: [{ label: 'Simuler 1re salariée', tab: 'simu' }, { label: 'Voir Feux verts', tab: 'feux' }]
+          })
+        },
+        {
+          id: 'financing',
+          sc: score(['financ', 'budget', 'banque', 'pret', 'apport', 'argent', 'cout', 'lancement', 'ouvrir', 'initiative', 'honneur', 'investissement', '35000', '35 000', 'tresorerie']),
+          build: () => ({
+            title: 'Budget réaliste & financement à 0 % dans le Var',
+            html: `<p>Tu n’as pas besoin d’un associé à 50 % pour financer ta croissance :</p>
+              <ul>
+                <li><strong>Étape 1 (1re salariée dans le bureau actuel à 420 €) :</strong> besoin de seulement <strong>4 000 € de matelas de sécurité</strong> (tu as actuellement <strong>${fmt(appState.cashReserve)}</strong>). 0 € de travaux, 0 € de nouveau loyer ! 2 jours/mois de formation financent cet apport en 3–4 mois.</li>
+                <li><strong>Étape 3 (Grand salon 4–5 postes à La Garde) :</strong> enveloppe réaliste de <strong>22 000 à 35 000 €</strong> selon travaux (dépôt de garantie, aménagements, 4 tables aspirantes, stock, caisse NF525, trésorerie).</li>
+                <li><strong>Le montage gagnant sans céder de parts :</strong> ton apport personnel (4 000–6 000 €) + <strong>Prêt d’honneur à 0 % (Initiative Var / Réseau Entreprendre)</strong> de 8 000–15 000 € sans intérêt ni caution personnelle (compté comme fonds propres par les banques !) + <strong>Prêt bancaire pro</strong> garanti Bpifrance jusqu’à 70 % + aides CMA Var / Région Sud.</li>
+              </ul>`,
+            actions: [{ label: 'Mettre à jour trésorerie', tab: 'feux' }]
+          })
+        },
+        {
+          id: 'formations',
+          sc: score(['formation', 'eleve', 'formatrice', 'salle', 'modele', 'stage', 'perfectionnement', 'cours', 'campus']),
+          build: () => ({
+            title: 'Formations perfectionnement dans le Var',
+            html: `<p>Ton emplacement à <strong>La Garde (à côté du Campus + accès direct A57)</strong> est une mine d’or pour les formations :</p>
+              <ul>
+                <li><strong>Modèles gratuites faciles :</strong> les étudiantes du Campus à 2 minutes adorent servir de modèles.</li>
+                <li><strong>Rentabilité réelle :</strong> 3 élèves × 350 € HT + kits (+75 €) − location de salle (0 à 200 €) − livrets/produits (~130 €) = <strong>~750 à 950 € HT nets par journée</strong>.</li>
+                <li><strong>Le bon rôle dans ton plan :</strong> c’est un <strong>super bonus accélérateur de trésorerie</strong> (2 journées/mois = tes 4 000 € d’apport en 3–4 mois) et un vivier pour repérer une future salariée, sans jamais détourner ton focus de la fidélisation clientes.</li>
+              </ul>`,
+            actions: [{ label: 'Simuler mes formations', tab: 'simu' }]
+          })
+        },
+        {
+          id: 'rental_beauty',
+          sc: score(['location', 'sous lou', 'fauteuil', 'independant', 'pole beaute', 'cil', 'sourcil', 'brow', 'urssaf', 'grand salon', 'grand local', '7 8', '8 poste', 'taille', 'ville', 'plafond']),
+          build: () => ({
+            title: 'Grand salon (4–5 postes), Pôle Beauté & règle URSSAF',
+            html: `<p>Trois vérités chiffrées qui t’évitent les pièges classiques :</p>
+              <ul>
+                <li><strong>Pourquoi éviter la location de poste onglerie :</strong> à 650 €/m de loyer, une prothésiste ongulaire indépendante ne garde que ~750 € net et préfère louer son propre bureau. En plus, si tu lui fournis clientes + produits sur le même métier, l’<strong>URSSAF peut requalifier en salariat déguisé</strong>.</li>
+                <li><strong>Pourquoi le Pôle Beauté complémentaire fonctionne :</strong> louer 1 ou 2 postes en <strong>loyer fixe pur</strong> (~450–550 €/m) à une technicienne cils, brow artist ou soins visage = métiers différents, clientes différentes, <strong>zéro risque URSSAF</strong> + loyer du grand salon immédiatement amorti + échange gratuit de clientes !</li>
+                <li><strong>Taille optimale à La Garde = 4 à 5 postes max :</strong> un salon de 7–8 salariées onglerie demande 700–800 clientes/mois dans un rayon de 15 min (plafond local dépassé). Mieux vaut un <strong>salon rentable de 4–5 postes</strong>, puis ouvrir un 2e salon de 4 postes dans une ville voisine (Hyères, La Valette, Toulon).</li>
+              </ul>`,
+            actions: [{ label: 'Voir simulateur', tab: 'simu' }]
+          })
+        },
+        {
+          id: 'pricing_lagarde',
+          sc: score(['tarif', 'prix', 'cher', 'premium', 'horaire', 'la garde', 'augment', 'duree', 'vitesse', 'heure', 'prestation']),
+          build: () => {
+            const best = rankedSvcs[0], worst = rankedSvcs[rankedSvcs.length - 1];
+            return {
+              title: 'Stratégie tarifs à La Garde & ton vrai €/h',
+              html: `<p>Aujourd’hui ton tarif horaire réel est de <strong>${m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : 'non mesuré'}</strong> (cible La Garde : <strong>≥ ${s.targetHourly} €/h</strong>).</p>
+                <ul>
+                  <li><strong>Pas besoin d’être 2× plus chère que les indépendantes :</strong> à La Garde, la clé est de combiner un prix juste (45–52 € gainage/remplissage) avec une <strong>vitesse maîtrisée</strong> (60 min au lieu de 90 min = +50 % de €/h !).</li>
+                  <li><strong>Double offre gagnante :</strong> prestations rapides & rentables (ex. <em>${best ? esc(best.name) : 'Beauté des pieds'}</em> à <strong>${best ? best.hrNet.toFixed(1).replace('.', ',') : '55'} €/h net matière</strong>) + <strong>prestations Premium Jade</strong> (architecture parfaite, baby-boomer, nail art fin, manucure russe) à 55–68 €.</li>
+                  ${worst && best && worst.id !== best.id ? `<li><strong>Point d’attention sur ta carte :</strong> <em>${esc(worst.name)}</em> est actuellement ta prestation la moins rentable (${worst.hrNet.toFixed(1).replace('.', ',')} €/h) — regarde si tu peux réduire sa durée de 10 min ou ajuster son tarif de +3 à +5 €.</li>` : ''}
+                </ul>`,
+              actions: [{ label: 'Ajuster ma carte', tab: 'studio' }, { label: 'Simuler mes prix', tab: 'simu' }]
+            };
+          }
+        },
+        {
+          id: 'waitlist_refusal',
+          sc: score(['attente', 'refus', 'annul', 'creneau', 'trou', 'complet', 'overbook', 'plein', 'sms']),
+          build: () => {
+            const summaryDays = DAYS.map((d) => { const c = activeWl.filter((w) => w.day === d).length; return c ? `${d} (${c})` : ''; }).filter(Boolean).join(' · ');
+            return {
+              title: `Liste d’attente & refus (${activeWl.length} en attente · ${m.refusalsCount}/15 refus)`,
+              html: `<p>Ton système compte désormais les deux en une seule action :</p>
+                <ul>
+                  <li><strong>En ce moment :</strong> tu as <strong>${plural(activeWl.length, 'personne', 'personnes')} en liste d’attente</strong>${summaryDays ? ` (${summaryDays})` : ''} et <strong>${m.refusalsCount} / 15 demandes refusées</strong> ce mois-ci.</li>
+                  <li><strong>Automatique :</strong> dès que tu inscris une cliente via <strong>+ Liste d’attente</strong>, ça ajoute automatiquement <strong>+1 refus</strong> sur le bon jour (pour ton Feu vert #2 et tes jours pics).</li>
+                  <li><strong>Dès qu’un RDV s’annule :</strong> clique <strong>Annulé</strong> sur le RDV → une alerte te dit aussitôt combien de clientes attendent pour ce jour → 1 tap sur <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li>
+                </ul>`,
+              actions: [{ label: 'Aller à la liste d’attente', tab: 'rdv', scroll: '#cardRefusalsWaitlist' }]
+            };
+          }
+        },
+        {
+          id: 'stocks_clients',
+          sc: score(['stock', 'produit', 'flacon', 'reassort', 'fournisseur', 'marge', 'ratio', 'charge', 'loyer', 'relance', 'cliente']),
+          build: () => ({
+            title: 'Santé de tes stocks, produits & relances clientes',
+            html: `<ul>
+              <li><strong>Ratio produits :</strong> ${m.nbW > 0 ? `<strong>${m.prodRatio.toFixed(1).replace('.', ',')} % du CA</strong> (${m.prodRatio <= 11 ? 'parfait, cible ≤ 10 % ✓' : 'un peu élevé, vérifie tes doses dans Mon studio'})` : 'valide tes 1ers RDV pour le mesurer (cible ≤ 10 %)'}.</li>
+              <li><strong>Alertes stock :</strong> ${lowItems.length ? `<strong>${plural(lowItems.length, 'produit bas', 'produits bas')}</strong> : ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} p.)`).join(', ')}.` : 'Tous tes flacons sont au-dessus de leur seuil d’alerte ✓'}</li>
+              <li><strong>Charges fixes actives :</strong> <strong>${fmt(m.monthFixed)}/mois</strong> (déduites automatiquement de ton net).</li>
+              <li><strong>Relances clientes (> 4 sem.) :</strong> ${relanceList.length ? `<strong>${plural(relanceList.length, 'habituée', 'habituées')} à relancer</strong> (${relanceList.slice(0, 3).map((c) => esc(c.name.split(' ')[0])).join(', ')}…) en 1 tap SMS dans Clientes.` : 'Toutes tes clientes régulières sont à jour ✓'}</li>
+            </ul>`,
+            actions: [{ label: 'Voir Mon studio', tab: 'studio' }, { label: 'Voir Clientes', tab: 'clientes' }]
+          })
+        },
+        {
+          id: 'app_help',
+          sc: score(['app', 'application', 'tuto', 'aide', 'comment utiliser', 'iphone', 'icloud', 'calendrier', 'historique', 'synchro', 'fonctionn']),
+          build: () => ({
+            title: 'Utiliser l’appli facilement & guide visuel',
+            html: `<p>Je peux te guider visuellement avec un <strong>cadre lumineux</strong> qui pointe chaque zone de l’écran où tu te trouves !</p>
+              <ul>
+                <li><strong>Zéro double saisie :</strong> clique <em>Synchro &amp; Historique</em> dans Rendez-vous pour charger ton Calendrier iPhone (iCloud), un fichier <code>.ics</code> ou un tableau <code>.csv</code>.</li>
+                <li><strong>Routine du soir (10 sec) :</strong> clique <em>Tout valider</em> → CA, heures, stocks et fiches clientes se mettent à jour ensemble.</li>
+                <li><strong>Mode hors-ligne :</strong> même en mode avion, toutes tes données et mes conseils restent disponibles.</li>
+              </ul>`,
+            actions: [{ label: 'Lancer le guide visuel ici ✨', tour: 'page' }, { label: 'Tour complet de l’app', tour: 'full' }]
+          })
+        }
+      ];
+
+      intents.sort((a, b) => b.sc - a.sc);
+      if (intents[0].sc > 0) return intents[0].build();
+
+      return {
+        title: 'Je suis là pour t’aider hors-ligne ✨',
+        html: `<p>Je n’ai pas encore repéré de thème précis dans ta question, mais je connais tes chiffres en direct (<strong>${m.goCount}/4 Feux verts</strong>, <strong>${plural(activeWl.length, 'cliente', 'clientes')} en liste d’attente</strong>) et tout notre plan pour La Garde.</p>
+          <p>Tu peux me demander par exemple : <em>« Où j’en suis ? »</em>, <em>« Prochaines étapes »</em>, <em>« Comparer salariée / formation / location »</em>, <em>« EURL vs SAS & 50/50 »</em>, <em>« Financement 0 % »</em> ou <em>« Tarifs La Garde »</em> — ou toucher un raccourci juste en dessous !</p>`,
+        actions: [{ label: 'Bilan « Où j’en suis ? »', ask: 'Où j’en suis aujourd’hui ?' }, { label: 'Guider cette page ✨', tour: 'page' }]
+      };
+    }
+
+    function renderAuraMessages() {
+      const box = document.getElementById('auraMessages');
+      box.innerHTML = auraMessages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-md leading-relaxed" style="background:#2E251F; color:#FAF7F2;">${esc(msg.text)}</div></div>`;
+        }
+        const actsHtml = (msg.actions && msg.actions.length)
+          ? `<div class="flex flex-wrap gap-1.5 pt-2">${msg.actions.map((a, ai) => `<button type="button" data-aura-mi="${idx}" data-aura-ai="${ai}" class="px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">${esc(a.label)}</button>`).join('')}</div>`
+          : '';
+        return `<div class="flex items-start gap-2"><div class="w-6 h-6 rounded-full shrink-0 mt-1 flex items-center justify-center" style="background:radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F6E2B8 60%, #D4A95F 100%); box-shadow:0 2px 8px rgba(197,155,87,0.4);"><span class="text-[10px]" style="color:#8A6225;">✦</span></div><div class="max-w-[90%] p-3.5 rounded-2xl rounded-tl-md space-y-1.5 leading-relaxed" style="background:#FFFFFF; border:1px solid #EAE0D0; color:#3B3028;">${msg.title ? `<div class="font-semibold text-[13px]" style="color:#2E251F;">${esc(msg.title)}</div>` : ''}<div class="aura-msg-body">${msg.html}</div>${actsHtml}</div></div>`;
+      }).join('');
+      box.querySelectorAll('[data-aura-mi]').forEach((btn) => btn.addEventListener('click', () => {
+        const msg = auraMessages[Number(btn.dataset.auraMi)];
+        const act = msg && msg.actions ? msg.actions[Number(btn.dataset.auraAi)] : null;
+        if (!act) return;
+        if (act.tour) { startVisualTour(act.tour); return; }
+        if (act.ask) { askAura(act.ask); return; }
+        if (act.tab) {
+          closeModalById('auraDrawer');
+          switchTab(act.tab);
+          if (act.scroll) setTimeout(() => { const el = document.querySelector(act.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+        }
+      }));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askAura(questionText) {
+      const clean = String(questionText || '').trim();
+      if (!clean) return;
+      auraMessages.push({ role: 'user', text: clean });
+      const rep = buildAuraReply(clean);
+      auraMessages.push({ role: 'aura', title: rep.title, html: rep.html, actions: rep.actions });
+      renderAuraMessages();
+    }
+
+    function openAuraDrawer() {
+      if (tourActive) closeVisualTour();
+      updateAuraBadgeAndPulse();
+      if (auraMessages.length === 0) {
+        const st = getJadeLiveStatus();
+        auraMessages.push({
+          role: 'aura',
+          title: 'Coucou Jade, je suis Aura ✨',
+          html: `<p>Je t’accompagne sur chaque page, <strong>même 100 % hors-ligne</strong>. Je connais tes chiffres en direct et tout notre plan pour La Garde.</p><p><strong>À l’instant :</strong> tu es à <strong>${st.m.goCount}/4 Feux verts</strong>${st.activeWl.length ? ` avec <strong>${plural(st.activeWl.length, 'cliente', 'clientes')} en liste d’attente</strong>` : ''}. Ta priorité n° 1 : <em>${esc(st.nextStep)}</em>.</p>`,
+          actions: [{ label: `Guider « ${TOUR_PAGE_LABELS[activeTab] || 'cette page'} » ✨`, tour: 'page' }, { label: 'Mon bilan complet', ask: 'Où j’en suis aujourd’hui ?' }, { label: 'Prochaines étapes', ask: 'Quelles sont mes prochaines étapes dans l’ordre ?' }]
+        });
+      }
+      renderAuraMessages();
+      openModalById('auraDrawer');
+    }
+
+    document.getElementById('auraFab').addEventListener('click', openAuraDrawer);
+    document.getElementById('btnCloseAura').addEventListener('click', () => closeModalById('auraDrawer'));
+    document.querySelectorAll('[data-aura-q]').forEach((b) => b.addEventListener('click', () => askAura(b.dataset.auraQ)));
+    document.getElementById('auraForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('inAuraQuestion');
+      const val = inp.value.trim(); if (!val) return;
+      inp.value = '';
+      askAura(val);
+    });
 
     // ==================== SMART CALENDAR SYNC & FULL HISTORY IMPORTER ====================
     let impMode = 'upcoming', impRawEvents = [], impFiltered = [], impSearchQ = '';
@@ -1285,6 +2039,24 @@
     document.getElementById('btnCloseWeek').addEventListener('click', () => { const cw = appState.currentWeek, t = getWeekTotals(cw); if (t.posesCount === 0) return; const snap = snapshotState(); const num = appState.weeks.length + 1; appState.weeks.push({ id: Date.now(), label: cw.label.replace(' (en cours)', ''), ca: Math.round(t.ca), hours: Number(t.hours.toFixed(1)), prod: Number(t.prod.toFixed(1)) }); appState.currentWeek = { id: Date.now() + 1, label: `Sem. ${num + 1} (en cours)`, entries: [] }; appState.isDemo = false; saveState(); renderAll(); showToast('Semaine clôturée et archivée', snap); });
     document.getElementById('btnToggleManual').addEventListener('click', () => { const f = document.getElementById('weekForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden') && !document.getElementById('inEditId').value) clearEditMode(); });
     document.getElementById('btnCancelEdit').addEventListener('click', () => { clearEditMode(); document.getElementById('weekForm').classList.add('hidden'); showToast('Modification annulée'); });
+    document.getElementById('btnToggleWaitlistForm').addEventListener('click', () => { const f = document.getElementById('waitlistForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) document.getElementById('inWaitName').focus(); });
+    document.getElementById('btnCancelWaitForm').addEventListener('click', () => document.getElementById('waitlistForm').classList.add('hidden'));
+    document.getElementById('waitlistForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('inWaitName').value.trim();
+      const contact = document.getElementById('inWaitContact').value.trim();
+      const day = document.getElementById('inWaitDay').value || 'Sam';
+      const serviceId = document.getElementById('inWaitSvc').value || '';
+      if (!name) return;
+      const wlId = 'w_' + Date.now();
+      appState.waitlist.unshift({ id: wlId, name, contact, day, serviceId, createdAt: todayIso(), status: 'waiting' });
+      appState.refusals.push({ id: Date.now() + Math.random(), day, waitlistId: wlId });
+      appState.isDemo = false;
+      e.target.reset();
+      document.getElementById('waitlistForm').classList.add('hidden');
+      saveState(); renderAll();
+      showToast(`${name} ajoutée en liste d’attente (${day}) · +1 refus compté auto ✓`);
+    });
     document.getElementById('btnUndoRefusal').addEventListener('click', () => { if (!appState.refusals.length) return; const rem = appState.refusals.pop(); saveState(); renderAll(); showToast(`Dernier refus (${rem.day}) annulé`); });
     document.getElementById('btnNewMonthRefusals').addEventListener('click', () => { if (!appState.refusals.length) return; const snap = snapshotState(); appState.refusals = []; saveState(); renderAll(); showToast('Compteur refus remis à 0', snap); });
     document.getElementById('weekForm').addEventListener('submit', (e) => { e.preventDefault(); const editId = document.getElementById('inEditId').value, label = document.getElementById('inWeekLabel').value.trim(), ca = Number(document.getElementById('inWeekCa').value), hours = Number(document.getElementById('inWeekHours').value), prod = Number(document.getElementById('inWeekProd').value) || 0; if (!label || hours <= 0) return; if (editId) { const w = appState.weeks.find((x) => String(x.id) === editId); if (w) { w.label = label; w.ca = ca; w.hours = hours; w.prod = prod; } showToast(`${label} mise à jour`); } else { appState.weeks.push({ id: Date.now(), label, ca, hours, prod }); showToast(`${label} ajoutée`); } appState.isDemo = false; saveState(); clearEditMode(); document.getElementById('weekForm').classList.add('hidden'); renderAll(); });

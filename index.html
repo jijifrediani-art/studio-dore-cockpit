@@ -38,9 +38,9 @@
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
     .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-aura-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 14px; }
-    .safe-toast { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+    .safe-toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(158px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
       .safe-page-pad { padding-bottom: 5.5rem; }
       .safe-aura-fab { bottom: 24px; right: 24px; }
@@ -1570,7 +1570,7 @@
     }
 
     function buildAuraReply(rawQuestion) {
-      const q = norm(rawQuestion);
+      const q = norm(rawQuestion).replace(/['’\-_/.,!?;:()]+/g, ' ').replace(/\s+/g, ' ').trim();
       const st = getJadeLiveStatus();
       const { m, s, activeWl, lowItems, relanceList, doneChecks, todoChecks, rankedSvcs } = st;
       const score = (words) => words.reduce((acc, w) => acc + (q.includes(w) ? (w.length > 5 ? 3 : 2) : 0), 0);
@@ -1578,7 +1578,7 @@
       const intents = [
         {
           id: 'status',
-          sc: score(['ou j en suis', 'ou en suis', 'bilan', 'statut', 'aujourd hui', 'ce que j ai fait', 'resume', 'point', 'avance', 'synthese']),
+          sc: score(['ou j en suis', 'j en suis', 'ou en suis', 'bilan', 'statut', 'aujourd hui', 'ce que j ai fait', 'resume', 'point', 'avance', 'synthese', 'situation', 'diagnostic']),
           build: () => {
             const doneHtml = [
               m.nbW > 0 ? `${plural(m.nbW, 'semaine suivie', 'semaines suivies')} · tarif réel <strong>${m.avgHourly.toFixed(1).replace('.', ',')} €/h</strong> (${m.g1 ? 'cible atteinte ✓' : `cible ${s.targetHourly} €/h`})` : 'Aucune semaine validée pour le moment',

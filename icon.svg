@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="55%" stop-color="#FAF4E9"/>
+      <stop offset="100%" stop-color="#F2E7D3"/>
+    </radialGradient>
+    <linearGradient id="goldSat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC186"/>
+      <stop offset="50%" stop-color="#C59B57"/>
+      <stop offset="100%" stop-color="#9A7336"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGlow)"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#goldSat)" stroke-width="5" opacity="0.88"/>
+  <circle cx="256" cy="256" r="164" fill="none" stroke="url(#goldSat)" stroke-width="2" opacity="0.55"/>
+  <path d="M256 126 C264 198 314 248 386 256 C314 264 264 314 256 386 C248 314 198 264 126 256 C198 248 248 198 256 126 Z" fill="url(#goldSat)"/>
+  <circle cx="256" cy="256" r="10" fill="#FAF7F2"/>
+</svg>

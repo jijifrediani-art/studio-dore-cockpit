@@ -1,0 +1,10 @@
+{
+  "name": "Le Studio Doré — Espace Dirigeante",
+  "short_name": "Studio Doré",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "lang": "fr",
+  "description": "Espace privé de pilotage « Zéro calcul » pour Le Studio Doré à La Garde : saisie 1-tap par prestation, inventaire produits, charges fixes, feux verts d'embauche et simulateurs."
+}

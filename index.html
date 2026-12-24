@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Le Studio Doré — Espace Dirigeante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    .font-grace { font-family: "Cormorant Garamond", Georgia, serif; }
+    .font-soft { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      background-color: #FAF7F2;
+      background-image: radial-gradient(ellipse 85% 36% at 90% 0%, rgba(235, 217, 183, 0.36), transparent 65%),
+                        radial-gradient(ellipse 55% 28% at 8% 6%, rgba(244, 232, 208, 0.32), transparent 60%);
+      color: #2E251F;
+    }
+    .dore-surface { background-color: #FFFFFF; border: 1px solid #EDE6DA; box-shadow: 0 8px 28px -12px rgba(130, 102, 58, 0.09); }
+    .dore-ivory { background-color: #F5EFE6; border: 1px solid #EAE0D0; }
+    .dore-velvet { background: linear-gradient(140deg, #3D3128 0%, #29201A 100%); color: #FAF7F2; box-shadow: 0 12px 28px -12px rgba(46, 37, 31, 0.32); }
+    .dore-champagne { background: linear-gradient(135deg, #FBF5E9 0%, #F3E6CC 100%); border: 1px solid #E5CFA8; color: #2E251F; }
+    .dore-input { background-color: #FCFBF8; border: 1px solid #E6DCCB; color: #2E251F; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .dore-input:focus { outline: none; border-color: #C59B57; box-shadow: 0 0 0 3px rgba(197, 155, 87, 0.16); }
+    input[type="range"] { accent-color: #C59B57; }
+    input[type="checkbox"] { accent-color: #9E783B; }
+    #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+  </style>
+</head>
+<body class="font-soft antialiased m-0 p-0">
+
+  <div id="toast" class="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-full text-xs font-medium shadow-lg pointer-events-none opacity-0 translate-y-[-8px]" style="background:#2E251F; color:#FAF7F2; border:1px solid rgba(235,217,183,0.28);"></div>
+
+  <!-- Private Supabase Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(46,37,31,0.48); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full max-w-sm p-6 rounded-3xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-medium" style="color:#9E783B;">Accès privé · Le Studio Doré</span>
+          <h2 class="font-grace text-2xl font-medium mt-0.5">Connexion synchronisée</h2>
+        </div>
+        <button id="btnCloseAuthModal" type="button" class="text-xs px-2.5 py-1 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">✕</button>
+      </div>
+      <p class="text-xs leading-relaxed" style="color:#786B5E;">Connecte-toi avec ton accès privé (Jade ou frère) pour synchroniser en temps réel ton téléphone et ton ordinateur.</p>
+      <form id="authForm" class="space-y-3 text-xs">
+        <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Email</span><input id="inAuthEmail" type="email" required autocomplete="email" placeholder="jade@exemple.fr" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+        <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Mot de passe</span><input id="inAuthPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+        <div id="authErrorBox" class="hidden px-3 py-2 rounded-xl text-xs" style="background:#F9ECEB; color:#863535;"></div>
+        <button id="btnAuthSubmit" type="submit" class="w-full py-2.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Se connecter</button>
+        <button id="btnForgotPass" type="button" class="w-full py-1 text-xs underline cursor-pointer" style="color:#9E783B;">Mot de passe oublié / première connexion ?</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invite / Set Password Modal -->
+  <div id="setPassModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(46,37,31,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full max-w-sm p-6 rounded-3xl space-y-4">
+      <div>
+        <span class="text-xs font-medium" style="color:#9E783B;">Bienvenue · Le Studio Doré</span>
+        <h2 class="font-grace text-2xl font-medium mt-0.5">Choisis ton mot de passe</h2>
+      </div>
+      <p class="text-xs leading-relaxed" style="color:#786B5E;">Définis ton mot de passe privé (au moins 6 caractères) pour accéder à ton espace synchronisé depuis ton téléphone et ton ordinateur.</p>
+      <form id="setPassForm" class="space-y-3 text-xs">
+        <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Nouveau mot de passe</span><input id="inNewPass" type="password" minlength="6" required autocomplete="new-password" placeholder="Au moins 6 caractères" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+        <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Confirmer le mot de passe</span><input id="inNewPass2" type="password" minlength="6" required autocomplete="new-password" placeholder="Répète le mot de passe" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+        <div id="setPassErr" class="hidden px-3 py-2 rounded-xl text-xs" style="background:#F9ECEB; color:#863535;"></div>
+        <button id="btnSetPassSubmit" type="submit" class="w-full py-2.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer et ouvrir mon studio</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="pt-5 pb-2 sm:pt-7">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#EAE2D5]">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium" style="color:#9E783B;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#C59B57" stroke-width="1.5"/></svg>
+                Le Studio Doré · La Garde
+              </span>
+              <span id="statusModePill" class="text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#786B5E;"></span>
+              <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-medium cursor-pointer transition" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
+            </div>
+            <h1 class="font-grace text-3xl sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
+              Ton espace <em class="italic font-normal" style="color:#9E783B;">dirigeante</em>
+            </h1>
+          </div>
+          <button type="button" data-tab="reglages" class="nav-btn sm:hidden px-3 py-1.5 text-xs font-medium rounded-full cursor-pointer border border-[#E6DCCB]" style="background:#FFFFFF; color:#786B5E;">Réglages</button>
+        </div>
+
+        <nav class="hidden sm:flex items-center gap-1 p-1.5 rounded-full dore-surface">
+          <button type="button" data-tab="rdv" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Rendez-vous</button>
+          <button type="button" data-tab="clientes" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Clientes</button>
+          <button type="button" data-tab="studio" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mon studio</button>
+          <button type="button" data-tab="feux" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Feux verts</button>
+          <button type="button" data-tab="simu" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Simulateur</button>
+          <button type="button" data-tab="reglages" class="nav-btn px-3 py-2 text-xs font-medium rounded-full cursor-pointer transition">Réglages</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-28 sm:px-8 sm:pb-14 space-y-6">
+
+    <div id="demoBanner" class="hidden dore-champagne px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-0.5 rounded-full font-semibold" style="background:#FFFFFF; color:#9E783B;">Mode découverte</span><span>Des RDV, clientes et semaines réalistes à La Garde sont pré-remplis. Ta carte, ton stock et tes charges fixes restent prêts quand tu passes à tes vrais chiffres.</span></div>
+      <button id="btnClearToReal" type="button" class="px-4 py-1.5 text-xs font-medium rounded-full cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Démarrer avec mes vrais chiffres</button>
+    </div>
+
+    <div id="vatAlertBanner" class="hidden px-5 py-3.5 rounded-2xl text-xs leading-relaxed" style="background:#FBF2E1; border:1px solid #EBD3A8; color:#7A4E16;"></div>
+
+    <div id="lowStockBanner" class="hidden px-5 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:#FDF7EB; border:1px solid #E8D2A6; color:#7B581E;">
+      <span id="lowStockText"></span>
+      <button id="btnGoStock" type="button" class="px-3 py-1 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E6D2AD;">Liste de commande</button>
+    </div>
+
+    <div id="resetConfirmBar" class="hidden px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs" style="background:#F9ECEB; border:1px solid #E6C1BE; color:#863535;">
+      <span><strong>Vider les chiffres de démonstration ?</strong> Les RDV, semaines et refus seront remis à zéro. Ta carte de prestations, ton stock, tes clientes et tes charges fixes sont conservés.</span>
+      <div class="flex items-center gap-2"><button id="btnConfirmResetYes" type="button" class="px-3.5 py-1.5 font-medium rounded-full cursor-pointer" style="background:#A04444; color:#FFFFFF;">Oui, repartir à zéro</button><button id="btnConfirmResetNo" type="button" class="px-3.5 py-1.5 font-medium rounded-full cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E3D6C9;">Annuler</button></div>
+    </div>
+
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+      <div class="dore-surface p-4 sm:p-5 rounded-2xl space-y-1"><div class="text-xs font-medium" style="color:#786B5E;">Tarif horaire réel</div><div id="topHourly" class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topHourlySub" class="text-xs" style="color:#8F8173;"></div></div>
+      <div class="dore-surface p-4 sm:p-5 rounded-2xl space-y-1"><div class="text-xs font-medium" style="color:#786B5E;">Net estimé / mois</div><div id="topNet" class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums" style="color:#2E251F;"></div><div id="topNetSub" class="text-xs" style="color:#8F8173;"></div></div>
+      <div class="dore-ivory p-4 sm:p-5 rounded-2xl space-y-1"><div class="text-xs font-medium" style="color:#786B5E;">Demandes refusées</div><div id="topRefusals" class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topRefusalsSub" class="text-xs" style="color:#9E783B;"></div></div>
+      <div class="dore-velvet p-4 sm:p-5 rounded-2xl space-y-1"><div class="text-xs font-medium" style="color:#E8CFA1;">Feux verts embauche</div><div id="topGoScore" class="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topGoSub" class="text-xs" style="color:#D7C7B2;"></div></div>
+    </section>
+
+    <section id="tab-rdv" class="tab-panel space-y-6">
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Validation en 1 clic → CA + Stocks + Clientes</span><span id="currentWeekPill" class="text-xs font-medium" style="color:#786B5E;"></span></div>
+            <h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Rendez-vous à valider</h2>
+            <p class="text-xs leading-relaxed" style="color:#786B5E;">Importe ton <strong>Calendrier iPhone (.ics)</strong> ou ajoute un RDV : le soir, un clic sur <strong>Tout valider</strong> encaisse la journée, décrémente ton stock et met à jour tes fiches clientes.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnSyncIcloud" type="button" class="text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer transition" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchro iPhone (iCloud)</button>
+            <label class="text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer transition" style="background:#F5EFE6; color:#2E251F; border:1px solid #E5D9C5;">Importer .ics<input id="inImportIcs" type="file" accept=".ics,text/calendar" class="hidden" /></label>
+            <button id="btnToggleNewAppt" type="button" class="text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">+ Nouveau RDV</button>
+            <button id="btnValidateAll" type="button" class="text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;"></button>
+          </div>
+        </div>
+
+        <form id="apptForm" class="hidden p-4 sm:p-5 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <label class="col-span-2 sm:col-span-1 space-y-1"><span class="font-medium block" style="color:#786B5E;">Cliente</span><input id="inApptClient" list="clientsDatalist" type="text" required placeholder="Camille L." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /><datalist id="clientsDatalist"></datalist></label>
+          <label class="col-span-2 sm:col-span-2 space-y-1"><span class="font-medium block" style="color:#786B5E;">Motif (prestation)</span><select id="inApptService" class="dore-input w-full px-3 py-2 rounded-xl font-medium" style="background:#FFFFFF;"></select></label>
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Date</span><input id="inApptDate" type="date" required class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Heure</span><input id="inApptTime" type="time" value="10:00" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2 pt-1"><button id="btnCancelApptForm" type="button" class="px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="px-5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Ajouter à la file</button></div>
+        </form>
+
+        <div id="pendingApptsList" class="space-y-2.5"></div>
+
+        <div class="p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+          <div class="flex flex-wrap items-center gap-5 text-xs">
+            <div><span class="block" style="color:#786B5E;">Poses validées (sem.)</span><strong id="cwPoses" class="text-base tabular-nums"></strong></div>
+            <div><span class="block" style="color:#786B5E;">CA validé</span><strong id="cwCa" class="text-base tabular-nums"></strong></div>
+            <div><span class="block" style="color:#786B5E;">Temps réel</span><strong id="cwHours" class="text-base tabular-nums"></strong></div>
+            <div><span class="block" style="color:#786B5E;">Produits consommés</span><strong id="cwProd" class="text-base tabular-nums" style="color:#9E783B;"></strong></div>
+            <div><span class="block" style="color:#786B5E;">Net estimé (sem.)</span><strong id="cwNet" class="text-base tabular-nums" style="color:#2F6B54;"></strong></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button id="btnToggleQuickPose" type="button" class="px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">+ Pose sans RDV</button>
+            <button id="btnUndoPose" type="button" class="px-3 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler dernière</button>
+            <button id="btnCloseWeek" type="button" class="px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Clôturer semaine</button>
+          </div>
+        </div>
+
+        <div id="quickPoseDrawer" class="hidden space-y-2"><div class="text-xs font-medium" style="color:#786B5E;">Ajout express (sans fiche cliente) :</div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
+      </div>
+
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Signal d’embauche</span><h2 class="font-grace text-2xl font-medium tracking-tight">Demandes que tu n’as pas pu prendre</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Appuie une fois sur le jour demandé quand ton planning est complet pour repérer les jours à ouvrir à ta 1re salariée.</p></div>
+          <div class="flex items-center gap-2 shrink-0"><button id="btnUndoRefusal" type="button" class="text-xs px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler</button><button id="btnNewMonthRefusals" type="button" class="text-xs px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">Nouveau mois</button></div>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5" id="refusalButtons"></div>
+        <div class="p-4 sm:p-5 rounded-2xl space-y-3" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium">Demandes refusées par jour</span><span id="bestDaysBadge" class="font-medium" style="color:#9E783B;"></span></div><div id="refusalBars" class="grid grid-cols-6 gap-3 items-end h-24 pt-2"></div></div>
+      </div>
+
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Historique automatique</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Courbe horaire &amp; suivi des semaines</h2></div>
+          <div class="flex flex-wrap items-center gap-2"><span id="prodRatioBadge" class="text-xs px-3 py-1 rounded-full font-medium"></span><button id="btnToggleManual" type="button" class="text-xs underline cursor-pointer" style="color:#9E783B;">Saisir une semaine à la main</button></div>
+        </div>
+        <form id="weekForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs" style="background:#F5EFE6; border:1px solid #EAE0D0;">
+          <input id="inEditId" type="hidden" value="" />
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Semaine</span><input id="inWeekLabel" type="text" required class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Coût produits (€)</span><input id="inWeekProd" type="number" min="0" step="1" value="75" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">CA encaissé (€)</span><input id="inWeekCa" type="number" min="0" step="10" placeholder="980" required class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Heures de poses (h)</span><input id="inWeekHours" type="number" min="1" max="60" step="0.5" placeholder="19" required class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <div class="col-span-2 sm:col-span-1 flex items-center gap-1.5"><button id="btnSubmitWeek" type="submit" class="w-full py-2 px-3 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer</button><button id="btnCancelEdit" type="button" class="hidden py-2 px-3 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E3D8C6;">✕</button></div>
+        </form>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-5 p-4 rounded-2xl space-y-2" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex items-center justify-between text-xs"><span class="font-medium">Évolution €/h réel</span><span id="targetLineHint" class="font-medium tabular-nums" style="color:#2F6B54;"></span></div><div id="hourlyChart" class="w-full"></div></div>
+          <div class="md:col-span-7 overflow-x-auto rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><table class="w-full min-w-[480px] text-left border-collapse text-xs"><thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-3 px-3.5 font-medium">Semaine</th><th class="py-3 px-2 text-right font-medium">CA</th><th class="py-3 px-2 text-right font-medium">Heures</th><th class="py-3 px-2 text-right font-medium">€/h réel</th><th class="py-3 px-2 text-right font-medium">Net estimé</th><th class="py-3 px-3 text-right font-medium">Actions</th></tr></thead><tbody id="weeksTableBody" class="divide-y divide-[#EDE6DA] tabular-nums"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-clientes" class="tab-panel hidden space-y-6">
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">100 % propriété de Jade · Mis à jour à chaque RDV validé</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Mon carnet clientes</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Notes couleurs &amp; préférences, historique automatique et alerte douce quand une cliente habituelle n’est pas revenue depuis plus de 4 semaines.</p></div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnExportClientsCsv" type="button" class="text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Exporter (CSV)</button><button id="btnToggleAddClient" type="button" class="text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle cliente</button></div>
+        </div>
+        <form id="clientForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <input id="inCliId" type="hidden" value="" />
+          <div class="flex items-center justify-between"><strong id="cliFormTitle" class="text-sm">Ajouter une cliente</strong><button id="btnCloseCliForm" type="button" class="text-xs px-2.5 py-1 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Fermer ✕</button></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Prénom &amp; Nom</span><input id="inCliName" type="text" required placeholder="Camille Laurent" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Téléphone ou Instagram</span><input id="inCliContact" type="text" placeholder="06 12 34 56 78 / @camille" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;"></select></label>
+          </div>
+          <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes préférées, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Ex. Amande courte, milky pink, sensible cuticules" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
+        </form>
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <input id="inClientSearch" type="text" placeholder="Rechercher une cliente, une teinte, un numéro..." class="dore-input flex-1 min-w-[200px] px-3.5 py-2 rounded-full" />
+          <div class="flex items-center gap-1.5"><button type="button" data-cli-filter="all" class="cli-filter-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" id="btnFilterRelance"></button></div>
+        </div>
+        <div id="clientsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <section id="tab-studio" class="tab-panel hidden space-y-6">
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Rentabilité horaire &amp; doses produits</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Ma carte de prestations</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Ajuste tes prix, durées et doses produits (<code>0,5×</code> à <code>2×</code>) — ou fixe un coût matière direct. Classement automatique du plus au moins rentable en €/h.</p></div>
+          <button id="btnToggleAddService" type="button" class="text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle prestation</button>
+        </div>
+        <form id="serviceForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-4 text-xs" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <input id="inSvcId" type="hidden" value="" />
+          <div class="flex items-center justify-between"><strong id="svcFormTitle" class="text-sm">Ajouter une prestation</strong><button id="btnCloseSvcForm" type="button" class="text-xs px-2.5 py-1 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Fermer ✕</button></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="col-span-2 sm:col-span-1 space-y-1"><span class="font-medium block" style="color:#786B5E;">Nom</span><input id="inSvcName" type="text" required placeholder="Baby-boomer gel" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Prix TTC (€)</span><input id="inSvcPrice" type="number" min="1" step="1" required placeholder="52" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Durée (min)</span><input id="inSvcMin" type="number" min="5" max="240" step="5" required placeholder="65" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Coût fixe (€, opt.)</span><input id="inSvcManualProd" type="number" min="0" step="0.1" placeholder="Auto" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          </div>
+          <div class="space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-medium" style="color:#786B5E;">Recette produits &amp; doses consommées :</span><span id="svcPreviewCost" class="font-semibold tabular-nums" style="color:#9E783B;"></span></div><div id="svcProductsCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la prestation</button></div>
+        </form>
+        <div class="overflow-x-auto rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><table class="w-full min-w-[540px] text-left border-collapse text-xs"><thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-3 px-3.5 font-medium">Prestation</th><th class="py-3 px-2 text-right font-medium">Prix TTC</th><th class="py-3 px-2 text-right font-medium">Durée</th><th class="py-3 px-2 text-right font-medium">Coût produits</th><th class="py-3 px-2 text-right font-medium">Rentabilité €/h</th><th class="py-3 px-3 text-right font-medium">Actions</th></tr></thead><tbody id="servicesTableBody" class="divide-y divide-[#EDE6DA] tabular-nums"></tbody></table></div>
+      </div>
+
+      <div id="stockSection" class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Alertes automatiques &amp; réassorts sur mesure</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Inventaire produits &amp; commande fournisseur</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Modifie librement chaque produit (prix, poses/pot, stock réel, seuil d’alerte) et choisis la quantité exacte lors d’un réassort.</p></div>
+          <div class="flex flex-wrap items-center gap-2"><span id="restockSpendPill" class="text-xs px-3 py-1.5 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#786B5E;"></span><button id="btnToggleAddProd" type="button" class="text-xs px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouveau produit</button></div>
+        </div>
+        <div id="supplierOrderBox" class="hidden dore-champagne p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-1"><strong style="color:#2E251F;">Liste de réassort conseillée :</strong><div id="supplierOrderItems" style="color:#5C4F43;"></div></div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnCopyOrderList" type="button" class="px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #DFC597;">Copier la liste</button><button id="btnRestockAllLow" type="button" class="px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Tout réassortir (×1)</button></div>
+        </div>
+        <form id="prodForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <input id="inProdId" type="hidden" value="" />
+          <div class="flex items-center justify-between"><strong id="prodFormTitle" class="text-sm">Ajouter un produit au stock</strong><button id="btnCloseProdForm" type="button" class="text-xs px-2.5 py-1 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Fermer ✕</button></div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <label class="col-span-2 sm:col-span-2 space-y-1"><span class="font-medium block" style="color:#786B5E;">Nom du produit</span><input id="inProdName" type="text" required placeholder="Gel Builder 30 ml" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Prix achat (€)</span><input id="inProdPrice" type="number" min="0.5" step="0.5" required placeholder="24" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Poses / unité</span><input id="inProdPoses" type="number" min="1" step="1" required placeholder="25" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Stock actuel (poses)</span><input id="inProdStock" type="number" min="0" step="0.5" placeholder="25" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1"><label class="flex items-center gap-2"><span class="font-medium" style="color:#786B5E;">M’alerter quand il reste ≤</span><input id="inProdAlert" type="number" min="1" step="1" value="5" class="dore-input w-16 px-2 py-1 rounded-lg text-center tabular-nums" style="background:#FFFFFF;" /><span style="color:#786B5E;">poses</span></label><button type="submit" class="px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer le produit</button></div>
+        </form>
+        <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Déduit automatiquement de ton net</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Répertoire des charges fixes mensuelles</h2></div>
+          <div class="dore-champagne px-4 py-2 rounded-2xl text-right"><div class="text-xs" style="color:#786B5E;">Total charges actives</div><div id="fixedTotalDisplay" class="text-lg font-semibold tabular-nums"></div></div>
+        </div>
+        <div id="fixedCostsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        <form id="fixedForm" class="flex flex-wrap items-end gap-2.5 pt-1 text-xs">
+          <label class="flex-1 min-w-[180px] space-y-1"><span class="font-medium block" style="color:#786B5E;">Ajouter une charge mensuelle</span><input id="inFixedName" type="text" required placeholder="Mutuelle, Parking, Pub locale..." class="dore-input w-full px-3.5 py-2 rounded-xl" /></label>
+          <label class="w-32 space-y-1"><span class="font-medium block" style="color:#786B5E;">Montant (€/m)</span><input id="inFixedAmount" type="number" min="0" step="5" required placeholder="40" class="dore-input w-full px-3.5 py-2 rounded-xl tabular-nums" /></label>
+          <button type="submit" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Ajouter</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-feux" class="tab-panel hidden space-y-6">
+      <div id="goVerdictBanner" class="p-6 rounded-3xl space-y-2"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="goGaugesGrid"></div>
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="space-y-1"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Mise à jour libre</span><h2 class="font-grace text-2xl font-medium tracking-tight">Test pub &amp; trésorerie de sécurité</h2></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <label class="dore-ivory p-4 rounded-2xl space-y-2"><span class="font-medium block">Inscrites sur le test pub à blanc</span><input id="inPubLeads" type="number" min="0" step="1" class="dore-input w-full px-3.5 py-2 rounded-xl text-sm font-semibold tabular-nums" style="background:#FFFFFF;" /><span id="pubCplHint" class="block" style="color:#786B5E;"></span></label>
+          <label class="dore-ivory p-4 rounded-2xl space-y-2"><span class="font-medium block">Budget dépensé sur le test pub (€)</span><input id="inPubSpend" type="number" min="0" step="10" class="dore-input w-full px-3.5 py-2 rounded-xl text-sm font-semibold tabular-nums" style="background:#FFFFFF;" /><span class="block" style="color:#786B5E;">Repère conseillé : 250 € sur 15 jours</span></label>
+          <label class="dore-ivory p-4 rounded-2xl space-y-2"><span class="font-medium block">Trésorerie / Apport de sécurité (€)</span><input id="inCashReserve" type="number" min="0" step="100" class="dore-input w-full px-3.5 py-2 rounded-xl text-sm font-semibold tabular-nums" style="background:#FFFFFF;" /><span class="block" style="color:#786B5E;">Objectif Étape 1 : ≥ 4 000 € de côté</span></label>
+        </div>
+      </div>
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Protection · La Garde</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Les 4 sécurités à verrouiller avant de te lancer</h2></div><span id="checkProgress" class="text-xs font-medium px-3 py-1 rounded-full tabular-nums" style="background:#F5EFE6; color:#9E783B;"></span></div>
+        <div id="checklistItems" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <section id="tab-simu" class="tab-panel hidden space-y-6">
+      <div class="dore-champagne px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs"><span>Teste chaque évolution sereinement <strong>avant</strong> de t’engager (relié à tes vraies charges fixes).</span><button id="btnSyncSimu" type="button" class="px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Aligner sur mon tarif actuel</button></div>
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Tarifs &amp; rythme</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’ajuste mon prix et mon temps de pose ?</h2></div><span id="sim1HourlyBadge" class="text-xs font-semibold px-3 py-1 rounded-full tabular-nums"></span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim1Price" style="color:#786B5E;">Prix moyen d’une pose</label><span id="vSim1Price" class="font-semibold tabular-nums"></span></div><input id="sim1Price" type="range" min="35" max="75" step="1" value="52" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim1Min" style="color:#786B5E;">Durée moyenne</label><span id="vSim1Min" class="font-semibold tabular-nums"></span></div><input id="sim1Min" type="range" min="45" max="105" step="5" value="60" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim1Poses" style="color:#786B5E;">Poses / semaine</label><span id="vSim1Poses" class="font-semibold tabular-nums"></span></div><input id="sim1Poses" type="range" min="10" max="28" step="1" value="18" class="w-full cursor-pointer" /></div>
+        </div>
+        <div id="sim1HourWarning" class="hidden px-4 py-2.5 rounded-2xl text-xs" style="background:#FBF2E1; border:1px solid #EBD3A8; color:#7A4E16;"></div>
+        <div id="sim1Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
+      </div>
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">1re embauche</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’embauche 1 salariée sur les jours vides du bureau ?</h2><p class="text-xs mt-0.5" style="color:#786B5E;">0 € de nouveau loyer · En EURL avec TVA 20 % et cotisations TNS (~45 %).</p></div><span id="sim2Badge" class="text-xs font-semibold px-3 py-1 rounded-full"></span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+          <div class="space-y-1.5"><label for="sim2Contract" class="block" style="color:#786B5E;">Contrat envisagé</label><select id="sim2Contract" class="dore-input w-full px-3.5 py-2 rounded-xl font-medium"><option value="20">20 h / sem (étudiante Campus · ~1 550 €/m)</option><option value="24" selected>24 h / sem (autonome · ~1 955 €/m)</option></select></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim2Price" style="color:#786B5E;">Tarif horaire TTC</label><span id="vSim2Price" class="font-semibold tabular-nums"></span></div><input id="sim2Price" type="range" min="36" max="65" step="1" value="52" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim2Occ" style="color:#786B5E;">Taux de remplissage</label><span id="vSim2Occ" class="font-semibold tabular-nums"></span></div><input id="sim2Occ" type="range" min="45" max="95" step="5" value="80" class="w-full cursor-pointer" /></div>
+        </div>
+        <div id="sim2Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
+      </div>
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Formations Var · Coûts ajustables</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’ajoute des journées de formation ?</h2><p class="text-xs mt-0.5" style="color:#786B5E;">Modèles étudiantes sur le Campus + élèves de tout le Var via l’A57. Règle librement le prix de location de la salle (0 € si chez toi / futur salon).</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3Days" style="color:#786B5E;">Jours / mois</label><span id="vSim3Days" class="font-semibold tabular-nums"></span></div><input id="sim3Days" type="range" min="1" max="5" step="1" value="2" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3Pupils" style="color:#786B5E;">Élèves / journée</label><span id="vSim3Pupils" class="font-semibold tabular-nums"></span></div><input id="sim3Pupils" type="range" min="2" max="6" step="1" value="3" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3Fee" style="color:#786B5E;">Tarif journée / élève (HT)</label><span id="vSim3Fee" class="font-semibold tabular-nums"></span></div><input id="sim3Fee" type="range" min="250" max="480" step="10" value="350" class="w-full cursor-pointer" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs pt-1 border-t border-[#EFE8DC]">
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3RoomCost" style="color:#786B5E;">Location de salle (€ / jour)</label><span id="vSim3RoomCost" class="font-semibold tabular-nums"></span></div><input id="sim3RoomCost" type="range" min="0" max="400" step="10" value="200" class="w-full cursor-pointer" /></div>
+          <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3MatCost" style="color:#786B5E;">Produits, livrets &amp; accueil (€ / jour)</label><span id="vSim3MatCost" class="font-semibold tabular-nums"></span></div><input id="sim3MatCost" type="range" min="0" max="250" step="10" value="130" class="w-full cursor-pointer" /></div>
+        </div>
+        <div id="sim3Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
+      </div>
+    </section>
+
+    <section id="tab-reglages" class="tab-panel hidden space-y-6">
+      <!-- Cloud & iPhone iCloud Auto-Sync -->
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Synchronisation temps réel · Supabase</span>
+            <h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Synchro iPhone de Jade ↔ PC &amp; Calendrier iCloud</h2>
+            <p id="cloudStatusDesc" class="text-xs mt-1 leading-relaxed" style="color:#786B5E;"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <button id="btnOpenAuthModal" type="button" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Se connecter</button>
+            <button id="btnForceSync" type="button" class="hidden px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Synchroniser</button>
+            <button id="btnSignOut" type="button" class="hidden px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F9ECEB; color:#A04444;">Déconnexion</button>
+          </div>
+        </div>
+
+        <form id="icalUrlForm" class="p-4 rounded-2xl flex flex-wrap items-end gap-2.5 text-xs" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+          <label class="flex-1 min-w-[220px] space-y-1">
+            <span class="font-medium block" style="color:#2E251F;">Lien public Calendrier iPhone (iCloud <code>webcal://...</code>)</span>
+            <input id="inIcalUrl" type="text" placeholder="webcal://p123-caldav.icloud.com/published/2/..." class="dore-input w-full px-3.5 py-2 rounded-xl" style="background:#FFFFFF;" />
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer le lien</button>
+        </form>
+
+        <details class="text-xs">
+          <summary class="cursor-pointer font-medium" style="color:#9E783B;">Configurer les clés Supabase manuellement (si <code>config.js</code> est vide)</summary>
+          <form id="sbConfigForm" class="mt-3 p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Project URL</span><input id="inSbUrl" type="url" placeholder="https://xxxx.supabase.co" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="font-medium block" style="color:#786B5E;">Publishable key (<code>sb_publishable_...</code>)</span><input id="inSbKey" type="text" placeholder="sb_publishable_..." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+            <div class="sm:col-span-2 flex justify-end"><button type="submit" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Activer Supabase sur cet appareil</button></div>
+          </form>
+        </details>
+      </div>
+
+      <div class="dore-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Paramètres</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal &amp; objectifs de Jade</h2></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <label class="space-y-1.5"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise (URSSAF ~24,6 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
+          <label class="space-y-1.5"><span class="font-medium block" style="color:#786B5E;">Objectif heures de poses / semaine</span><input id="setTargetHours" type="number" min="5" max="45" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
+          <label class="space-y-1.5"><span class="font-medium block" style="color:#786B5E;">Objectif tarif horaire (Feu vert · €/h)</span><input id="setTargetHourly" type="number" min="35" max="75" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
+        </div>
+      </div>
+      <div class="dore-velvet p-6 rounded-3xl space-y-4">
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:rgba(255,255,255,0.1); color:#E8CFA1;">Indépendance &amp; sauvegarde</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1.5" style="color:#FAF7F2;">Tes données t’appartiennent à 100 %</h2><p class="text-xs mt-1 leading-relaxed" style="color:#D7C7B2;">Exporte ton suivi comptable ou ton carnet clientes en CSV, importe un calendrier <code>.ics</code> (Calendrier iPhone / iCloud) ou sauvegarde tout en JSON.</p></div>
+        <div class="flex flex-wrap gap-2.5 text-xs pt-1">
+          <button id="btnExportCsv" type="button" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#E8CFA1; color:#29201A;">Exporter semaines (CSV)</button>
+          <label class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:rgba(255,255,255,0.12); color:#FAF7F2;">Importer semaines (CSV)<input id="inImportCsv" type="file" accept=".csv,text/csv" class="hidden" /></label>
+          <button id="btnExportJson" type="button" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:rgba(255,255,255,0.12); color:#FAF7F2;">Sauvegarde complète (JSON)</button>
+          <label class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:rgba(255,255,255,0.12); color:#FAF7F2;">Restaurer (JSON)<input id="inImportJson" type="file" accept="application/json" class="hidden" /></label>
+          <button id="btnLoadDemo" type="button" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:transparent; color:#D7C7B2; border:1px solid rgba(255,255,255,0.2);">Recharger la démo</button>
+          <button id="btnResetEmpty" type="button" class="px-4 py-2 rounded-full font-medium cursor-pointer" style="background:rgba(160,68,68,0.32); color:#FAD8D8; border:1px solid rgba(242,163,163,0.35);">Vider les chiffres</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="sm:hidden fixed bottom-3 left-2.5 right-2.5 grid grid-cols-5 gap-1 p-1.5 rounded-full z-30 shadow-lg" style="background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border:1px solid #E8DFD1;">
+    <button type="button" data-tab="rdv" class="nav-btn py-2 text-xs font-medium rounded-full text-center cursor-pointer transition">RDV</button>
+    <button type="button" data-tab="clientes" class="nav-btn py-2 text-xs font-medium rounded-full text-center cursor-pointer transition">Clientes</button>
+    <button type="button" data-tab="studio" class="nav-btn py-2 text-xs font-medium rounded-full text-center cursor-pointer transition">Studio</button>
+    <button type="button" data-tab="feux" class="nav-btn py-2 text-xs font-medium rounded-full text-center cursor-pointer transition">Feux GO</button>
+    <button type="button" data-tab="simu" class="nav-btn py-2 text-xs font-medium rounded-full text-center cursor-pointer transition">Simu</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'studio_dore_cockpit_v4';
+    const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    const DEFAULT_CHECKLIST = [
+      { id: 'backup_clients', label: 'Exporter une copie de sauvegarde indépendante du fichier clientes', done: false },
+      { id: 'bail_420', label: 'Obtenir l’accord écrit du bailleur du bureau 420 € pour salariée sur les jours vides', done: false },
+      { id: 'comptable', label: 'Faire un 1er rendez-vous avec un expert-comptable indépendant (Micro vs EURL)', done: false },
+      { id: 'planity', label: 'Préparer la fiche Google 5★ + Planity / caisse certifiée NF525 (obligatoire en TVA)', done: false },
+    ];
+    function isoDaysAgo(days) { const d = new Date(); d.setDate(d.getDate() - days); return d.toISOString().slice(0, 10); }
+    function todayIso() { return new Date().toISOString().slice(0, 10); }
+    function daysSince(iso) { if (!iso) return 999; const diff = (new Date(todayIso()) - new Date(iso)) / 86400000; return Math.max(0, Math.round(diff)); }
+    function defaultInventory() { return [{ id: 'p_gel', name: 'Gel Builder / Gainage (30 ml)', price: 24, posesPerUnit: 25, stockPoses: 18, alertAt: 5 }, { id: 'p_base', name: 'Base Rubber & Top Coat (duo)', price: 28, posesPerUnit: 45, stockPoses: 30, alertAt: 6 }, { id: 'p_color', name: 'Couleurs VSP / Gel', price: 14, posesPerUnit: 25, stockPoses: 20, alertAt: 5 }, { id: 'p_limes', name: 'Limes, blocs & embouts', price: 20, posesPerUnit: 30, stockPoses: 14, alertAt: 5 }, { id: 'p_hygiene', name: 'Cleaner, gants, coton, désinf.', price: 18, posesPerUnit: 40, stockPoses: 26, alertAt: 6 }, { id: 'p_chablon', name: 'Chablons / Capsules / Popits', price: 22, posesPerUnit: 25, stockPoses: 9, alertAt: 5 }, { id: 'p_art', name: 'Nail Art / Chrome / Strass', price: 18, posesPerUnit: 30, stockPoses: 16, alertAt: 5 }, { id: 'p_pieds', name: 'Soin pieds & râpe jetable', price: 21, posesPerUnit: 25, stockPoses: 4, alertAt: 5 }]; }
+    function defaultServices() { return [{ id: 's_gainage', name: 'Gainage couleur', price: 45, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gainage_art', name: 'Gainage + French / Art', price: 52, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_art', qty: 1 }] }, { id: 's_remplissage', name: 'Remplissage gel', price: 45, minutes: 65, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_rallongement', name: 'Rallongement gel', price: 60, minutes: 90, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1.5 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_chablon', qty: 1 }] }, { id: 's_pieds', name: 'Beauté des pieds', price: 45, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }, { id: 's_depose', name: 'Dépose + soin', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }]; }
+    function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false }]; }
+    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gainage', notes: 'Amande courte, milky pink / nude doré', visits: 8, noShows: 0, totalSpent: 375, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_rallongement', notes: 'Forme ballerine, adore les effets chrome', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pieds', notes: 'Pieds + gainage rouge bordeaux, très ponctuelle', visits: 6, noShows: 0, totalSpent: 285, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_gainage_art', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_remplissage', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
+    function makeDemoState() {
+      const inv = defaultInventory(), svcs = defaultServices(), clients = defaultClients();
+      const prodCostOf = (svc) => (svc.recipe || []).reduce((a, it) => { const p = inv.find((x) => x.id === it.productId); return a + (p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) * (it.qty || 1) : 0); }, 0);
+      const makeEntry = (sid, idx) => { const s = svcs.find((x) => x.id === sid); return { id: 500 + idx, serviceId: s.id, name: s.name, price: s.price, minutes: s.minutes, prodCost: prodCostOf(s), recipe: (s.recipe || []).map((r) => ({ ...r })) }; };
+      const cwSeed = ['s_gainage','s_gainage','s_gainage','s_gainage_art','s_gainage_art','s_remplissage','s_remplissage','s_rallongement','s_pieds','s_pieds','s_pieds','s_depose'], today = todayIso();
+      return { isDemo: true, settings: { status: 'micro', targetHours: 20, targetHourly: 52 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwSeed.map((sid, i) => makeEntry(sid, i)) }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer' }, { id: 102, day: 'Sam' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) };
+    }
+    function makeEmptyKeepConfig(prev) { return { isDemo: false, settings: { ...prev.settings }, inventory: prev.inventory.map((p) => ({ ...p })), services: prev.services.map((s) => ({ ...s, recipe: (s.recipe || []).map((r) => ({ ...r })) })), fixedCosts: prev.fixedCosts.map((f) => ({ ...f })), clients: prev.clients.map((c) => ({ ...c })), restockSpendMonth: 0, appointments: [], currentWeek: { id: Date.now(), label: 'Sem. 1 (en cours)', entries: [] }, weeks: [], refusals: [], pubLeads: 0, pubSpend: 250, cashReserve: 0, checklist: prev.checklist.map((c) => ({ ...c })) }; }
+    let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return p; } } catch (e) {} return makeDemoState(); })();
+    let activeTab = 'rdv', clientFilter = 'all', clientSearch = '', toastTimer = null;
+    const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const fmt = (n) => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
+    const fmtDec = (n) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2).replace('.', ',') + ' €';
+    const fmtSign = (n) => (n >= 0 ? '+' : '−') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
+    const fmtDateFr = (iso) => { if (!iso) return '—'; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : iso; };
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1'; el.style.transform = 'translateY(0)'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; }, 2400); }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} if (typeof scheduleCloudPush === 'function') scheduleCloudPush(); }
+    function setInputIfNotFocused(id, val) { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; }
+    function getProductUnitCost(p) { return p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) : 0; }
+    function getServiceProdCost(svc) { if (!svc) return 0; if (svc.manualProdCost !== null && svc.manualProdCost !== '' && svc.manualProdCost !== undefined && !isNaN(Number(svc.manualProdCost))) return Number(svc.manualProdCost); return (svc.recipe || []).reduce((sum, it) => { const p = appState.inventory.find((x) => x.id === it.productId); return sum + getProductUnitCost(p) * (Number(it.qty) || 1); }, 0); }
+    function getMonthlyFixedCosts() { return appState.fixedCosts.reduce((sum, f) => sum + (f.enabled ? Number(f.amount || 0) : 0), 0); }
+    function calcPeriodNet(ca, prod, fixedCost, status) { if (status === 'micro') return ca * (1 - 0.246) - prod - fixedCost; const avail = (ca / 1.2) - prod - fixedCost; return avail > 0 ? avail / 1.45 : avail; }
+    function calcWeekNet(ca, prod, status) { return calcPeriodNet(ca, prod, getMonthlyFixedCosts() / 4.0, status); }
+    function getWeekTotals(w) { if (w.entries && w.entries.length > 0) return { ca: w.entries.reduce((a, e) => a + e.price, 0), hours: w.entries.reduce((a, e) => a + e.minutes, 0) / 60, prod: w.entries.reduce((a, e) => a + e.prodCost, 0), posesCount: w.entries.length, isEntries: true }; return { ca: Number(w.ca || 0), hours: Number(w.hours || 0), prod: Number(w.prod || 0), posesCount: 0, isEntries: false }; }
+    function getAllActiveWeeks() { const list = [...appState.weeks]; const cw = appState.currentWeek; if (cw && cw.entries && cw.entries.length > 0) list.push({ ...cw, isCurrent: true }); return list; }
+    function getMetrics() {
+
+      const s = appState.settings, allW = getAllActiveWeeks(), nbW = allW.length, totals = allW.map(getWeekTotals);
+      const totCa = totals.reduce((a, t) => a + t.ca, 0), totH = totals.reduce((a, t) => a + t.hours, 0), totProd = totals.reduce((a, t) => a + t.prod, 0);
+      const avgHourly = totH > 0 ? totCa / totH : 0, prodRatio = totCa > 0 ? (totProd / totCa) * 100 : 0, avgWeekHours = nbW > 0 ? totH / nbW : 0;
+      const occPct = s.targetHours > 0 ? Math.min(100, Math.round((avgWeekHours / s.targetHours) * 100)) : 0;
+      const monthCa = nbW > 0 ? (totCa / nbW) * 4.0 : 0, monthProd = nbW > 0 ? (totProd / nbW) * 4.0 : 0, monthFixed = getMonthlyFixedCosts();
+      const monthNet = nbW > 0 ? calcPeriodNet(monthCa, monthProd, monthFixed, s.status) : 0, monthNetIfEurl = nbW > 0 ? calcPeriodNet(monthCa, monthProd, monthFixed + 140, 'eurl') : 0, annualProjected = monthCa * 11;
+      const refusalsCount = appState.refusals.length, dayCounts = Object.fromEntries(DAYS.map((d) => [d, 0]));
+      appState.refusals.forEach((r) => { if (dayCounts[r.day] !== undefined) dayCounts[r.day]++; });
+      const topDays = [...DAYS].sort((a, b) => dayCounts[b] - dayCounts[a]).filter((d) => dayCounts[d] > 0).slice(0, 3);
+      const g1 = avgHourly >= s.targetHourly, g2 = refusalsCount >= 15, g3 = appState.pubLeads >= 35, g4 = appState.cashReserve >= 4000;
+      return { allW, nbW, avgHourly, prodRatio, occPct, monthCa, monthProd, monthFixed, monthNet, monthNetIfEurl, annualProjected, refusalsCount, dayCounts, topDays, g1, g2, g3, g4, goCount: [g1, g2, g3, g4].filter(Boolean).length };
+    }
+    function consumeRecipe(recipe) { (recipe || []).forEach((it) => { const p = appState.inventory.find((x) => x.id === it.productId); if (p) p.stockPoses = Math.max(0, Number((Number(p.stockPoses || 0) - (Number(it.qty) || 1)).toFixed(1))); }); }
+    function restoreRecipe(recipe) { (recipe || []).forEach((it) => { const p = appState.inventory.find((x) => x.id === it.productId); if (p) p.stockPoses = Number((Number(p.stockPoses || 0) + (Number(it.qty) || 1)).toFixed(1)); }); }
+    function recordClientVisit(clientName, serviceId, amount, dateIso) {
+      if (!clientName || !clientName.trim()) return;
+      const target = norm(clientName);
+      let cli = appState.clients.find((c) => norm(c.name) === target);
+      if (cli) { cli.visits = Number(cli.visits || 0) + 1; cli.totalSpent = Number(cli.totalSpent || 0) + Number(amount || 0); if (!cli.lastVisit || dateIso >= cli.lastVisit) cli.lastVisit = dateIso; if (!cli.favoriteServiceId) cli.favoriteServiceId = serviceId; }
+      else appState.clients.push({ id: 'c_' + Date.now() + Math.random(), name: clientName.trim(), contact: '', favoriteServiceId: serviceId, notes: '', visits: 1, noShows: 0, totalSpent: Number(amount || 0), lastVisit: dateIso || todayIso() });
+    }
+    function validateAppointment(apptId, silent) {
+      const a = appState.appointments.find((x) => x.id === apptId && x.status === 'pending'); if (!a) return false;
+      const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0]; if (!svc) return false;
+      const artSvc = appState.services.find((x) => x.id === 's_art') || { price: 10, minutes: 15, recipe: [{ productId: 'p_art', qty: 1 }] };
+      const finalPrice = Number(svc.price) + (a.extraArt ? Number(artSvc.price || 10) : 0), finalMin = Number(svc.minutes) + (a.extraArt ? Number(artSvc.minutes || 15) : 0);
+      const recipe = [...(svc.recipe || []).map((r) => ({ ...r }))]; if (a.extraArt) recipe.push({ productId: 'p_art', qty: 1 });
+      const prodCost = getServiceProdCost(svc) + (a.extraArt ? getServiceProdCost(artSvc) : 0);
+      appState.currentWeek.entries.push({ id: Date.now() + Math.random(), serviceId: svc.id, name: svc.name + (a.extraArt ? ' + Art' : ''), clientName: a.clientName, price: finalPrice, minutes: finalMin, prodCost, recipe });
+      consumeRecipe(recipe); recordClientVisit(a.clientName, svc.id, finalPrice, a.date || todayIso());
+      a.status = 'validated'; appState.isDemo = false;
+      if (!silent) { saveState(); renderAll(); showToast(`${a.clientName} validée (${fmt(finalPrice)}) · Stock & fiche mis à jour`); }
+      return true;
+    }
+    function tapWalkInService(serviceId) { const svc = appState.services.find((x) => x.id === serviceId); if (!svc) return; const recipe = (svc.recipe || []).map((r) => ({ ...r })); appState.currentWeek.entries.push({ id: Date.now() + Math.random(), serviceId: svc.id, name: svc.name, price: Number(svc.price), minutes: Number(svc.minutes), prodCost: getServiceProdCost(svc), recipe }); consumeRecipe(recipe); appState.isDemo = false; saveState(); renderAll(); showToast(`+1 ${svc.name} ajoutée`); }
+    function undoLastPose() { const entries = appState.currentWeek.entries; if (!entries.length) { showToast('Aucune pose à annuler'); return; } const rem = entries.pop(); restoreRecipe(rem.recipe); saveState(); renderAll(); showToast(`${rem.name} annulée (stock restauré)`); }
+    function matchServiceFromText(summary) {
+      const clean = norm(summary); let best = null, bestScore = 0;
+      const keywords = [{ id: 's_rallongement', words: ['rallongement', 'chablon', 'capsule', 'popit', 'extension', 'pose complete', 'pose americaine'] }, { id: 's_gainage_art', words: ['french', 'baby', 'boomer', 'nail art', 'decor', 'chrome'] }, { id: 's_remplissage', words: ['remplissage', 'rempli', 'retouche'] }, { id: 's_pieds', words: ['pied', 'pedicure', 'callosite'] }, { id: 's_depose', words: ['depose', 'retrait'] }, { id: 's_gainage', words: ['gainage', 'manucure', 'semi', 'vsp', 'gel', 'ongle'] }];
+      appState.services.forEach((svc) => { let sc = 0; norm(svc.name).split(/[^a-z0-9]+/).filter((w) => w.length > 2).forEach((w) => { if (clean.includes(w)) sc += 3; }); const kw = keywords.find((k) => k.id === svc.id); if (kw) kw.words.forEach((w) => { if (clean.includes(w)) sc += 2; }); if (sc > bestScore) { bestScore = sc; best = svc; } });
+      return best || appState.services[0];
+    }
+    function extractClientFromSummary(summary) {
+      const parts = summary.split(/\s*[-–—:|\/]\s*/);
+      if (parts.length >= 2) { const s0 = norm(parts[0]), s1 = norm(parts[1]), st = ['gainage', 'remplissage', 'rallongement', 'pied', 'depose', 'french', 'nail', 'ongle', 'rdv', 'pose', 'semi', 'gel', 'manucure']; if (st.some((t) => s0.includes(t)) && !st.some((t) => s1.includes(t))) return parts[1].trim(); return parts[0].trim(); }
+      return summary.replace(/\b(gainage|remplissage|rallongement|pieds|beaute des pieds|depose|french|nail art|rdv|ongles|pose)\b/gi, '').replace(/[()]/g, '').trim() || 'Cliente Calendrier';
+    }
+    function parseIcsContent(text) {
+      const unfolded = String(text || '').replace(/\r?\n[ \t]/g, ''), blocks = unfolded.split('BEGIN:VEVENT').slice(1), imported = [];
+      blocks.forEach((blk) => {
+        const body = blk.split('END:VEVENT')[0], getField = (name) => { const m = body.match(new RegExp(`(?:^|\\r?\\n)${name}(?:;[^:]*)?:([^\\r\\n]+)`)); return m ? m[1].replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/g, ' ').trim() : ''; };
+        const summary = getField('SUMMARY'), dtstart = getField('DTSTART'), uid = getField('UID'); if (!summary || !dtstart) return;
+        const dm = dtstart.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/); if (!dm) return;
+        let date = `${dm[1]}-${dm[2]}-${dm[3]}`, time = dm[4] ? `${dm[4]}:${dm[5]}` : '10:00';
+        if (dtstart.endsWith('Z') && dm[4]) { const dObj = new Date(Date.UTC(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Number(dm[4]), Number(dm[5]))); date = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`; time = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`; }
+        const svc = matchServiceFromText(summary);
+        imported.push({ uid: uid || `${date}_${time}_${summary}`, clientName: extractClientFromSummary(summary), serviceId: svc ? svc.id : '', date, time, extraArt: false, status: 'pending' });
+      });
+      return imported;
+    }
+    function clearEditMode() { document.getElementById('inEditId').value = ''; document.getElementById('btnSubmitWeek').textContent = 'Enregistrer'; document.getElementById('btnCancelEdit').classList.add('hidden'); document.getElementById('inWeekLabel').value = `Sem. ${appState.weeks.length + 1}`; document.getElementById('inWeekCa').value = ''; document.getElementById('inWeekHours').value = ''; document.getElementById('inWeekProd').value = '75'; }
+    function copyTextSafe(text, okMsg) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => showToast(okMsg)); else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(okMsg); } catch (e) {} document.body.removeChild(ta); } }
+
+    function renderAll() {
+      const m = getMetrics(), s = appState.settings;
+      document.getElementById('demoBanner').classList.toggle('hidden', !appState.isDemo);
+      document.getElementById('statusModePill').textContent = (s.status === 'micro' ? 'Micro-entreprise' : 'EURL · TVA 20 %') + ' · Charges ' + fmt(m.monthFixed) + '/m';
+      const vatBanner = document.getElementById('vatAlertBanner');
+      if (s.status === 'micro' && m.annualProjected > 37500) { vatBanner.classList.remove('hidden'); vatBanner.innerHTML = `<strong>Repère seuil TVA (37 500 €/an) :</strong> sur ton rythme actuel (~${fmt(m.annualProjected)}/an sur 11 mois), tu dépasses la franchise TVA. En passant en <strong>EURL (TVA 20 % + comptable)</strong> à ce même tarif, ton net estimé passerait à <strong>${fmt(m.monthNetIfEurl)}/mois</strong>.`; } else vatBanner.classList.add('hidden');
+      const lowItems = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5));
+      const lowBanner = document.getElementById('lowStockBanner');
+      if (lowItems.length > 0) { lowBanner.classList.remove('hidden'); document.getElementById('lowStockText').innerHTML = `<strong>Alerte réassort (${lowItems.length}) :</strong> ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} poses)`).join(' · ')}`; } else lowBanner.classList.add('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2E251F' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FAF7F2' : '#786B5E'; });
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
+
+      const hrEl = document.getElementById('topHourly'); hrEl.textContent = m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : '—'; hrEl.style.color = m.avgHourly >= s.targetHourly ? '#2F6B54' : (m.avgHourly >= 45 ? '#9B641E' : (m.avgHourly > 0 ? '#A04444' : '#2E251F'));
+      document.getElementById('topHourlySub').textContent = `Cible La Garde : ≥ ${s.targetHourly} €/h`;
+      document.getElementById('topNet').textContent = m.nbW > 0 ? fmt(m.monthNet) : '—';
+      document.getElementById('topNetSub').textContent = m.nbW > 0 ? `CA ~${fmt(m.monthCa)}/m · ${m.occPct} % rempli` : 'Valide ton 1er RDV';
+      const refEl = document.getElementById('topRefusals'); refEl.textContent = `${m.refusalsCount} / 15`; refEl.style.color = m.g2 ? '#2F6B54' : '#2E251F';
+      document.getElementById('topRefusalsSub').textContent = m.topDays.length ? `Top : ${m.topDays.join(' · ')}` : 'Appuie sur +1 ci-dessous';
+      const goEl = document.getElementById('topGoScore'); goEl.textContent = `${m.goCount} / 4`; goEl.style.color = m.goCount === 4 ? '#E8CFA1' : '#FAF7F2';
+      document.getElementById('topGoSub').textContent = m.goCount === 4 ? 'Prête pour la 1re salariée' : 'Avant 1re salariée 24 h';
+
+      const cw = appState.currentWeek, cwTot = getWeekTotals(cw);
+      document.getElementById('currentWeekPill').textContent = cw.label;
+      const pending = appState.appointments.filter((a) => a.status === 'pending').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const valAllBtn = document.getElementById('btnValidateAll'); valAllBtn.textContent = pending.length > 0 ? `Tout valider (${pending.length} RDV)` : 'Tout est à jour ✓'; valAllBtn.disabled = pending.length === 0; valAllBtn.style.opacity = pending.length === 0 ? '0.55' : '1';
+
+      document.getElementById('clientsDatalist').innerHTML = appState.clients.map((c) => `<option value="${esc(c.name)}"></option>`).join('');
+      const svcOpts = appState.services.map((sv) => `<option value="${sv.id}">${esc(sv.name)} (${fmt(sv.price)} · ${sv.minutes} min)</option>`).join('');
+      const apptSvcSel = document.getElementById('inApptService'), prevApptSvc = apptSvcSel.value; apptSvcSel.innerHTML = svcOpts; if (prevApptSvc && appState.services.some((x) => x.id === prevApptSvc)) apptSvcSel.value = prevApptSvc;
+      if (!document.getElementById('inApptDate').value) document.getElementById('inApptDate').value = todayIso();
+
+      const artSvcRef = appState.services.find((x) => x.id === 's_art') || { price: 10, minutes: 15, recipe: [{ productId: 'p_art', qty: 1 }] };
+      document.getElementById('pendingApptsList').innerHTML = pending.length === 0
+        ? `<div class="p-5 rounded-2xl text-center text-xs" style="background:#FAF7F2; border:1px dashed #DFD2BE; color:#786B5E;">Aucun rendez-vous en attente. Importe ton <strong>Calendrier iPhone (.ics)</strong> ou clique sur <strong>+ Nouveau RDV</strong>.</div>`
+        : pending.map((a) => {
+            const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], pCost = getServiceProdCost(svc) + (a.extraArt ? getServiceProdCost(artSvcRef) : 0), totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (svc ? Number(svc.minutes) : 0) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0);
+            return `<div class="p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs" style="background:#FAF7F2; border:1px solid #EAE0D0;"><div class="flex items-start gap-3 min-w-0"><div class="px-2.5 py-1.5 rounded-xl text-center shrink-0 tabular-nums" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="font-semibold">${esc(a.time || '—')}</div><div style="color:#9E783B;">${fmtDateFr(a.date)}</div></div><div class="min-w-0 space-y-0.5"><div class="font-semibold text-sm truncate">${esc(a.clientName)}</div><div class="flex flex-wrap items-center gap-1.5" style="color:#786B5E;"><select data-appt-svc="${a.id}" class="dore-input px-2 py-0.5 rounded-lg text-xs font-medium" style="background:#FFFFFF;">${appState.services.map((sv) => `<option value="${sv.id}" ${sv.id === a.serviceId ? 'selected' : ''}>${esc(sv.name)}</option>`).join('')}</select><span class="tabular-nums font-semibold" style="color:#2E251F;">${fmt(totPrice)}</span><span class="tabular-nums">· ${totMin} min · prod. ~${fmtDec(pCost)}</span>${a.extraArt ? `<span class="px-2 py-0.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Nail Art</span>` : ''}</div></div></div><div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" data-appt-art="${a.id}" class="px-2.5 py-1.5 rounded-full cursor-pointer font-medium" style="background:${a.extraArt ? '#FDF7EB' : '#FFFFFF'}; color:${a.extraArt ? '#9E783B' : '#786B5E'}; border:1px solid ${a.extraArt ? '#DFC28C' : '#E6DCCB'};">${a.extraArt ? '✓ Nail Art' : '+ Nail Art'}</button><button type="button" data-appt-noshow="${a.id}" class="px-2.5 py-1.5 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">Annulé</button><button type="button" data-appt-ok="${a.id}" class="px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">Valider</button><button type="button" data-appt-del="${a.id}" class="px-1.5 py-1.5 cursor-pointer" style="color:#A69A8E;">✕</button></div></div>`;
+          }).join('');
+
+      document.getElementById('cwPoses').textContent = cwTot.posesCount; document.getElementById('cwCa').textContent = fmt(cwTot.ca); document.getElementById('cwHours').textContent = cwTot.hours.toFixed(1).replace('.', ',') + ' h'; document.getElementById('cwProd').textContent = fmtDec(cwTot.prod); document.getElementById('cwNet').textContent = cwTot.hours > 0 ? fmt(calcWeekNet(cwTot.ca, cwTot.prod, s.status)) : '—';
+      document.getElementById('serviceTapGrid').innerHTML = appState.services.map((sv) => `<button type="button" data-walkin-svc="${sv.id}" class="px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F; border:1px solid #E5D9C5;">+1 ${esc(sv.name)} (${fmt(sv.price)})</button>`).join('');
+
+      document.getElementById('refusalButtons').innerHTML = DAYS.map((d) => `<button type="button" data-add-day="${d}" class="p-3 rounded-2xl transition cursor-pointer flex flex-col items-center gap-0.5 hover:scale-[1.02]" style="background:#FAF7F2; border:1px solid #EAE0D0;"><span class="text-xs font-semibold">+1 ${d}</span><span class="text-xs tabular-nums" style="color:#9E783B;">${m.dayCounts[d]} refus</span></button>`).join('');
+      document.getElementById('bestDaysBadge').textContent = m.topDays.length ? `Jours prioritaires : ${m.topDays.join(' · ')}` : 'Aucune demande notée';
+      const maxDay = Math.max(1, ...DAYS.map((d) => m.dayCounts[d]));
+      document.getElementById('refusalBars').innerHTML = DAYS.map((d) => { const c = m.dayCounts[d], hPct = c > 0 ? Math.max(18, Math.round((c / maxDay) * 100)) : 8, isTop = m.topDays.includes(d) && c > 0; return `<div class="flex flex-col items-center justify-end h-full gap-1.5"><span class="text-xs font-semibold tabular-nums" style="color:${isTop ? '#2E251F' : '#A69A8E'};">${c}</span><div class="w-full max-w-[34px] rounded-full transition-all duration-300" style="height:${hPct}%; background:${isTop ? 'linear-gradient(180deg, #C59B57 0%, #2E251F 100%)' : '#E7DEC9'};"></div><span class="text-xs" style="color:#786B5E;">${d}</span></div>`; }).join('');
+      const pBadge = document.getElementById('prodRatioBadge');
+      if (m.nbW === 0) { pBadge.textContent = 'Repère produits : ≤ 10 % du CA'; pBadge.style.background = '#F5EFE6'; pBadge.style.color = '#786B5E'; }
+      else if (m.prodRatio <= 11) { pBadge.textContent = `Produits : ${m.prodRatio.toFixed(1).replace('.', ',')} % du CA · Maîtrisé`; pBadge.style.background = '#EAF3EE'; pBadge.style.color = '#2F6B54'; }
+      else { pBadge.textContent = `Produits : ${m.prodRatio.toFixed(1).replace('.', ',')} % du CA · Élevé`; pBadge.style.background = '#FBF2E1'; pBadge.style.color = '#9B641E'; }
+      document.getElementById('targetLineHint').textContent = `Cible : ${s.targetHourly} €/h`;
+      const chartEl = document.getElementById('hourlyChart');
+      if (m.nbW === 0) chartEl.innerHTML = `<div class="h-28 flex items-center justify-center text-xs" style="color:#786B5E;">Valide tes 1ers RDV pour voir la courbe.</div>`;
+      else {
+        const recent = m.allW.slice(-8), vals = recent.map((w) => { const t = getWeekTotals(w); return t.hours > 0 ? t.ca / t.hours : 0; });
+        const maxV = Math.max(s.targetHourly + 8, ...vals, 60), minV = Math.max(0, Math.min(...vals, 30) - 5), W = 280, H = 122, pad = 20;
+        const yOf = (v) => H - pad - ((v - minV) / (maxV - minV || 1)) * (H - pad * 2), xOf = (i) => recent.length === 1 ? W / 2 : pad + (i / (recent.length - 1)) * (W - pad * 2);
+        const pts = vals.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' '), areaPts = recent.length > 1 ? `${xOf(0).toFixed(1)},${H - pad} ${pts} ${xOf(vals.length - 1).toFixed(1)},${H - pad}` : '';
+        chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-32"><defs><linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C59B57" stop-opacity="0.25"/><stop offset="100%" stop-color="#C59B57" stop-opacity="0.01"/></linearGradient></defs><line x1="${pad}" y1="${yOf(s.targetHourly).toFixed(1)}" x2="${W - pad}" y2="${yOf(s.targetHourly).toFixed(1)}" stroke="#2F6B54" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.7" />${areaPts ? `<polygon points="${areaPts}" fill="url(#goldArea)" />` : ''}<polyline fill="none" stroke="#C59B57" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />${vals.map((v, i) => `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="4.5" fill="${v >= s.targetHourly ? '#2F6B54' : '#2E251F'}" stroke="#FAF7F2" stroke-width="2" /><text x="${xOf(i).toFixed(1)}" y="${(yOf(v) - 10).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#2E251F">${Math.round(v)}€</text>`).join('')}</svg>`;
+      }
+      document.getElementById('weeksTableBody').innerHTML = m.nbW === 0
+        ? `<tr><td colspan="6" class="py-6 text-center" style="color:#786B5E;">Aucune semaine enregistrée.</td></tr>`
+        : [...m.allW].reverse().map((w) => { const t = getWeekTotals(w), hr = t.hours > 0 ? t.ca / t.hours : 0, wNet = calcWeekNet(t.ca, t.prod, s.status), col = hr >= s.targetHourly ? '#2F6B54' : (hr >= 45 ? '#9B641E' : '#A04444'), badge = w.isCurrent ? `<span class="ml-1.5 text-xs px-2 py-0.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">en cours</span>` : '', acts = w.isCurrent ? `<span class="text-xs" style="color:#8F8173;">auto (${t.posesCount})</span>` : `<button type="button" data-edit-week="${w.id}" class="text-xs px-1.5 cursor-pointer underline" style="color:#9E783B;">Modifier</button><button type="button" data-del-week="${w.id}" class="text-xs px-1.5 cursor-pointer" style="color:#A04444;">✕</button>`; return `<tr><td class="py-2.5 px-3.5 font-medium">${esc(w.label)}${badge}</td><td class="py-2.5 px-2 text-right">${fmt(t.ca)}</td><td class="py-2.5 px-2 text-right" style="color:#786B5E;">${t.hours.toFixed(1).replace('.', ',')} h</td><td class="py-2.5 px-2 text-right font-semibold" style="color:${col};">${hr.toFixed(1).replace('.', ',')} €</td><td class="py-2.5 px-2 text-right">${fmt(wNet)}</td><td class="py-2.5 px-3 text-right whitespace-nowrap">${acts}</td></tr>`; }).join('');
+
+      const relanceCount = appState.clients.filter((c) => c.lastVisit && daysSince(c.lastVisit) >= 28).length;
+      document.getElementById('btnFilterRelance').textContent = `À relancer (> 4 sem. · ${relanceCount})`;
+      document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2E251F' : '#F5EFE6'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
+      const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => { if (clientFilter === 'relance' && (!c.lastVisit || daysSince(c.lastVisit) < 28)) return false; if (!q) return true; return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q); }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
+      document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente trouvée.</div>` : filteredClients.map((c) => { const dAgo = c.lastVisit ? daysSince(c.lastVisit) : null, needsRelance = dAgo !== null && dAgo >= 28, statusLabel = dAgo === null ? 'Nouvelle' : (needsRelance ? `À relancer (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`)), fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `<div class="p-4 rounded-2xl space-y-3 text-xs" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2"><div><div class="font-semibold text-sm">${esc(c.name)}</div><div style="color:#786B5E;">${esc(c.contact || 'Contact non renseigné')}${fav ? ` · <strong>${esc(fav.name)}</strong>` : ''}</div></div><span class="px-2.5 py-0.5 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#EAE0D0]"><span class="tabular-nums" style="color:#786B5E;"><strong>${c.visits}</strong> visites · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</span><div class="flex flex-wrap items-center gap-1.5">${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="px-2 py-1 underline cursor-pointer" style="color:#786B5E;">Modifier</button><button type="button" data-cli-del="${c.id}" class="px-1 cursor-pointer" style="color:#A69A8E;">✕</button></div></div></div>`; }).join('');
+
+      const rankedServices = [...appState.services].map((svc) => { const pCost = getServiceProdCost(svc); return { ...svc, pCost, hrNet: svc.minutes > 0 ? ((svc.price - pCost) / (svc.minutes / 60)) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
+      document.getElementById('servicesTableBody').innerHTML = rankedServices.map((svc, idx) => { const topBadge = idx === 0 ? `<span class="ml-2 text-xs px-2 py-0.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">La plus rentable</span>` : '', modeTag = svc.manualProdCost !== null && svc.manualProdCost !== '' && svc.manualProdCost !== undefined ? ' (fixe)' : '', col = svc.hrNet >= 48 ? '#2F6B54' : (svc.hrNet >= 40 ? '#9B641E' : '#A04444'); return `<tr><td class="py-3 px-3.5 font-medium">${esc(svc.name)}${topBadge}</td><td class="py-3 px-2 text-right font-semibold">${fmt(svc.price)}</td><td class="py-3 px-2 text-right" style="color:#786B5E;">${svc.minutes} min</td><td class="py-3 px-2 text-right" style="color:#9E783B;">${fmtDec(svc.pCost)}${modeTag}</td><td class="py-3 px-2 text-right font-semibold" style="color:${col};">${svc.hrNet.toFixed(1).replace('.', ',')} €/h</td><td class="py-3 px-3 text-right whitespace-nowrap"><button type="button" data-edit-svc="${svc.id}" class="text-xs px-1.5 cursor-pointer underline" style="color:#9E783B;">Modifier</button><button type="button" data-del-svc="${svc.id}" class="text-xs px-1.5 cursor-pointer" style="color:#A04444;">✕</button></td></tr>`; }).join('');
+
+      const orderBox = document.getElementById('supplierOrderBox');
+      if (lowItems.length > 0) { orderBox.classList.remove('hidden'); const orderTot = lowItems.reduce((a, p) => a + Number(p.price || 0), 0); document.getElementById('supplierOrderItems').innerHTML = `${lowItems.map((p) => `${esc(p.name)} (${fmt(p.price)})`).join(' · ')} — <strong>Total estimé : ${fmt(orderTot)}</strong>`; } else orderBox.classList.add('hidden');
+
+      document.getElementById('restockSpendPill').textContent = `Achats réassorts ce mois : ${fmt(appState.restockSpendMonth || 0)}`;
+      document.getElementById('inventoryGrid').innerHTML = appState.inventory.map((p) => { const unit = getProductUnitCost(p), pct = p.posesPerUnit > 0 ? Math.min(100, Math.round((p.stockPoses / p.posesPerUnit) * 100)) : 0, isLow = Number(p.stockPoses) <= Number(p.alertAt || 5); return `<div class="p-4 rounded-2xl space-y-2.5 text-xs" style="background:${isLow ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${isLow ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2"><div><div class="font-semibold">${esc(p.name)}</div><div style="color:#786B5E;">${fmt(p.price)} / unité · ~${p.posesPerUnit} poses (<strong>${fmtDec(unit)}/pose</strong>) · alerte ≤ ${p.alertAt || 5}</div></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-edit-prod="${p.id}" class="text-xs underline cursor-pointer" style="color:#9E783B;">Modifier</button><button type="button" data-del-prod="${p.id}" class="text-xs px-1 cursor-pointer" style="color:#A69A8E;">✕</button></div></div><div class="w-full h-2 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${isLow ? '#B87224' : '#C59B57'};"></div></div><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold tabular-nums" style="color:${isLow ? '#9B5814' : '#2E251F'};">${isLow ? 'Stock bas · ' : ''}~${p.stockPoses} poses</span><div class="flex items-center gap-1.5"><input type="number" min="1" max="20" step="1" value="1" data-restock-qty="${p.id}" class="dore-input w-12 px-1.5 py-1 rounded-full text-center font-semibold tabular-nums" style="background:#FFFFFF;" /><button type="button" data-restock-prod="${p.id}" class="px-3 py-1 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Réassort</button></div></div></div>`; }).join('');
+
+      document.getElementById('fixedTotalDisplay').textContent = fmt(m.monthFixed) + ' / mois';
+      document.getElementById('fixedCostsList').innerHTML = appState.fixedCosts.map((f) => `<div class="p-3 rounded-2xl flex items-center justify-between gap-2" style="background:${f.enabled ? '#FAF7F2' : '#F8F6F3'}; border:1px solid ${f.enabled ? '#EAE0D0' : '#EFECE6'}; opacity:${f.enabled ? '1' : '0.68'};"><label class="flex items-center gap-2.5 cursor-pointer min-w-0"><input type="checkbox" data-toggle-fixed="${f.id}" ${f.enabled ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="font-medium truncate">${esc(f.name)}</span></label><div class="flex items-center gap-1.5 shrink-0"><input type="number" min="0" step="5" data-amt-fixed="${f.id}" value="${f.amount}" class="dore-input w-20 px-2 py-1 rounded-lg text-right font-semibold tabular-nums" style="background:#FFFFFF;" /><span style="color:#786B5E;">€</span><button type="button" data-del-fixed="${f.id}" class="text-xs px-1 cursor-pointer" style="color:#A69A8E;">✕</button></div></div>`).join('');
+
+      const vBanner = document.getElementById('goVerdictBanner');
+      if (m.goCount === 4) { vBanner.className = 'dore-champagne p-6 rounded-3xl space-y-2'; vBanner.innerHTML = `<span class="inline-block text-xs px-3 py-0.5 rounded-full font-semibold" style="background:#FFFFFF; color:#2F6B54;">4 / 4 Feux verts · Feu vert atteint</span><h2 class="font-grace text-2xl sm:text-3xl font-medium tracking-tight">Tu es prête pour ta 1re salariée (24 h).</h2><p class="text-xs leading-relaxed" style="color:#5C4F43;">Tous les indicateurs sont réunis : tu peux lancer le recrutement sur les jours les plus demandés (<strong>${m.topDays.join(', ') || 'Mer, Ven, Sam'}</strong>) dans ton bureau actuel.</p>`; }
+      else { const mis = []; if (!m.g1) mis.push(`monter ton tarif vers ${s.targetHourly} €/h (${Math.round(m.avgHourly)} €/h)`); if (!m.g2) mis.push(`atteindre 15 refus/mois (${m.refusalsCount}/15)`); if (!m.g3) mis.push(`valider ≥ 35 inscrites pub (${appState.pubLeads}/35)`); if (!m.g4) mis.push(`sécuriser 4 000 € de trésorerie (${fmt(appState.cashReserve)}/4 000 €)`); vBanner.className = 'dore-velvet p-6 rounded-3xl space-y-2'; vBanner.innerHTML = `<span class="inline-block text-xs px-3 py-0.5 rounded-full font-medium" style="background:rgba(255,255,255,0.12); color:#E8CFA1;">${m.goCount} / 4 Feux verts · En préparation</span><h2 class="font-grace text-2xl sm:text-3xl font-medium tracking-tight" style="color:#FAF7F2;">On consolide tes bases <em class="italic" style="color:#E8CFA1;">avant d’embaucher</em>.</h2><p class="text-xs leading-relaxed" style="color:#D7C7B2;"><strong>Prochaines étapes :</strong> ${mis.join(' · ')}.</p>`; }
+
+      const gauges = [
+        { title: 'Vrai tarif horaire atteint', ok: m.g1, cur: m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : '0 €/h', target: `≥ ${s.targetHourly} €/h`, pct: Math.min(100, Math.round((m.avgHourly / s.targetHourly) * 100)), tip: 'Indispensable à La Garde pour absorber sereinement la TVA 20 %.' },
+        { title: 'Demandes refusées / mois', ok: m.g2, cur: `${m.refusalsCount} refus`, target: '≥ 15 refus', pct: Math.min(100, Math.round((m.refusalsCount / 15) * 100)), tip: m.topDays.length ? `Jours prioritaires : ${m.topDays.join(' · ')}.` : 'Note chaque refus dans Rendez-vous.' },
+        { title: 'Test pub à blanc (liste prioritaire)', ok: m.g3, cur: `${appState.pubLeads} inscrites`, target: '≥ 35 inscrites', pct: Math.min(100, Math.round((appState.pubLeads / 35) * 100)), tip: appState.pubLeads > 0 ? `Coût par prospect : ${(appState.pubSpend / appState.pubLeads).toFixed(1).replace('.', ',')} € (bon si < 8 €).` : 'Lance un test doux à 250 € sur 15 jours.' },
+        { title: 'Trésorerie / Apport de sécurité', ok: m.g4, cur: fmt(appState.cashReserve), target: '≥ 4 000 €', pct: Math.min(100, Math.round((appState.cashReserve / 4000) * 100)), tip: 'Matelas anti-stress et futur apport prêt d’honneur 0 %.' }
+      ];
+      document.getElementById('goGaugesGrid').innerHTML = gauges.map((g) => `<div class="dore-surface p-5 rounded-3xl space-y-3"><div class="flex items-center justify-between gap-2 text-xs"><span class="font-medium" style="color:#786B5E;">${g.title}</span><span class="px-2.5 py-0.5 rounded-full font-medium" style="background:${g.ok ? '#EAF3EE' : '#F5EFE6'}; color:${g.ok ? '#2F6B54' : '#9E783B'};">${g.ok ? 'Validé' : 'En cours'}</span></div><div class="flex items-baseline justify-between"><span class="text-2xl font-semibold tracking-tight tabular-nums" style="color:${g.ok ? '#2F6B54' : '#2E251F'};">${g.cur}</span><span class="text-xs tabular-nums" style="color:#8F8173;">Cible : ${g.target}</span></div><div class="w-full h-2 rounded-full overflow-hidden" style="background:#EFE8DC;"><div class="h-full rounded-full transition-all duration-300" style="width:${g.pct}%; background:${g.ok ? '#2F6B54' : 'linear-gradient(90deg, #D9B97E, #C59B57)'};"></div></div><p class="text-xs leading-relaxed" style="color:#786B5E;">${g.tip}</p></div>`).join('');
+
+      setInputIfNotFocused('inPubLeads', appState.pubLeads); setInputIfNotFocused('inPubSpend', appState.pubSpend); setInputIfNotFocused('inCashReserve', appState.cashReserve);
+      document.getElementById('pubCplHint').textContent = appState.pubLeads > 0 ? `Coût par prospect : ${(appState.pubSpend / appState.pubLeads).toFixed(1).replace('.', ',')} € (cible < 8 €)` : 'Aucune inscrite enregistrée';
+      const doneChecks = appState.checklist.filter((c) => c.done).length;
+      document.getElementById('checkProgress').textContent = `${doneChecks} / ${appState.checklist.length} validées`;
+      document.getElementById('checklistItems').innerHTML = appState.checklist.map((c) => `<label class="flex items-start gap-3 p-3.5 rounded-2xl cursor-pointer" style="background:#FAF7F2; border:1px solid #EDE6DA;"><input type="checkbox" data-check-id="${c.id}" ${c.done ? 'checked' : ''} class="mt-0.5 cursor-pointer shrink-0" /><span class="${c.done ? 'line-through' : ''}" style="color:${c.done ? '#9C8F82' : '#2E251F'};">${esc(c.label)}</span></label>`).join('');
+
+      renderSimulators(m);
+      setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll('[data-appt-svc]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptSvc); if (a) { a.serviceId = sel.value; saveState(); renderAll(); } }));
+      document.querySelectorAll('[data-appt-art]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptArt); if (a) { a.extraArt = !a.extraArt; saveState(); renderAll(); } }));
+      document.querySelectorAll('[data-appt-ok]').forEach((b) => b.addEventListener('click', () => validateAppointment(b.dataset.apptOk, false)));
+      document.querySelectorAll('[data-appt-noshow]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptNoshow); if (!a) return; a.status = 'noshow'; const cli = appState.clients.find((c) => norm(c.name) === norm(a.clientName)); if (cli) cli.noShows = Number(cli.noShows || 0) + 1; saveState(); renderAll(); showToast(`${a.clientName} marquée annulée`); }));
+      document.querySelectorAll('[data-appt-del]').forEach((b) => b.addEventListener('click', () => { appState.appointments = appState.appointments.filter((x) => x.id !== b.dataset.apptDel); saveState(); renderAll(); }));
+      document.querySelectorAll('[data-walkin-svc]').forEach((b) => b.addEventListener('click', () => tapWalkInService(b.dataset.walkinSvc)));
+      document.querySelectorAll('[data-add-day]').forEach((b) => b.addEventListener('click', () => { appState.refusals.push({ id: Date.now() + Math.random(), day: b.dataset.addDay }); appState.isDemo = false; saveState(); renderAll(); showToast(`+1 refus (${b.dataset.addDay})`); }));
+      document.querySelectorAll('[data-del-week]').forEach((b) => b.addEventListener('click', () => { if (document.getElementById('inEditId').value === b.dataset.delWeek) clearEditMode(); appState.weeks = appState.weeks.filter((w) => String(w.id) !== b.dataset.delWeek); saveState(); renderAll(); showToast('Semaine supprimée'); }));
+      document.querySelectorAll('[data-edit-week]').forEach((b) => b.addEventListener('click', () => { const w = appState.weeks.find((x) => String(x.id) === b.dataset.editWeek); if (!w) return; const t = getWeekTotals(w); document.getElementById('weekForm').classList.remove('hidden'); document.getElementById('inEditId').value = w.id; document.getElementById('inWeekLabel').value = w.label; document.getElementById('inWeekCa').value = Math.round(t.ca); document.getElementById('inWeekHours').value = Number(t.hours.toFixed(1)); document.getElementById('inWeekProd').value = Math.round(t.prod); document.getElementById('btnSubmitWeek').textContent = 'Mettre à jour'; document.getElementById('btnCancelEdit').classList.remove('hidden'); document.getElementById('inWeekCa').focus(); }));
+      document.querySelectorAll('[data-cli-sms]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliSms); if (!c) return; const first = c.name.split(' ')[0]; copyTextSafe(`Coucou ${first} ! Ça fait un petit mois depuis ta dernière pose au Studio Doré, je t’écris au cas où tu souhaites réserver ton prochain créneau ✨ Belle journée, Jade`, `SMS copié pour ${first}`); }));
+      document.querySelectorAll('[data-cli-book]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliBook); if (!c) return; activeTab = 'rdv'; renderAll(); document.getElementById('apptForm').classList.remove('hidden'); document.getElementById('inApptClient').value = c.name; if (c.favoriteServiceId) document.getElementById('inApptService').value = c.favoriteServiceId; document.getElementById('inApptDate').value = todayIso(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+      document.querySelectorAll('[data-cli-edit]').forEach((b) => b.addEventListener('click', () => openClientForm(b.dataset.cliEdit)));
+      document.querySelectorAll('[data-cli-del]').forEach((b) => b.addEventListener('click', () => { if (document.getElementById('inCliId').value === b.dataset.cliDel) document.getElementById('clientForm').classList.add('hidden'); appState.clients = appState.clients.filter((x) => x.id !== b.dataset.cliDel); saveState(); renderAll(); showToast('Fiche supprimée'); }));
+      document.querySelectorAll('[data-edit-svc]').forEach((b) => b.addEventListener('click', () => openServiceForm(b.dataset.editSvc)));
+      document.querySelectorAll('[data-del-svc]').forEach((b) => b.addEventListener('click', () => { if (document.getElementById('inSvcId').value === b.dataset.delSvc) document.getElementById('serviceForm').classList.add('hidden'); appState.services = appState.services.filter((x) => x.id !== b.dataset.delSvc); saveState(); renderAll(); showToast('Prestation retirée'); }));
+      document.querySelectorAll('[data-edit-prod]').forEach((b) => b.addEventListener('click', () => openProdForm(b.dataset.editProd)));
+      document.querySelectorAll('[data-restock-prod]').forEach((b) => b.addEventListener('click', () => { const p = appState.inventory.find((x) => x.id === b.dataset.restockProd); if (!p) return; const qtyEl = document.querySelector(`[data-restock-qty="${p.id}"]`), qty = Math.max(1, Number(qtyEl ? qtyEl.value : 1) || 1); p.stockPoses = Number((Number(p.stockPoses || 0) + qty * Number(p.posesPerUnit || 0)).toFixed(1)); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + qty * Number(p.price || 0); saveState(); renderAll(); showToast(`+${qty} réassort ${p.name}`); }));
+      document.querySelectorAll('[data-del-prod]').forEach((b) => b.addEventListener('click', () => { const pid = b.dataset.delProd; if (document.getElementById('inProdId').value === pid) document.getElementById('prodForm').classList.add('hidden'); appState.inventory = appState.inventory.filter((x) => x.id !== pid); appState.services.forEach((sv) => { sv.recipe = (sv.recipe || []).filter((r) => r.productId !== pid); }); saveState(); renderAll(); showToast('Produit supprimé'); }));
+      document.querySelectorAll('[data-toggle-fixed]').forEach((cb) => cb.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === cb.dataset.toggleFixed); if (f) { f.enabled = cb.checked; saveState(); renderAll(); } }));
+      document.querySelectorAll('[data-amt-fixed]').forEach((inp) => inp.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === inp.dataset.amtFixed); if (f) { f.amount = Math.max(0, Number(inp.value) || 0); saveState(); renderAll(); showToast(`${f.name} mis à jour`); } }));
+      document.querySelectorAll('[data-del-fixed]').forEach((b) => b.addEventListener('click', () => { appState.fixedCosts = appState.fixedCosts.filter((x) => x.id !== b.dataset.delFixed); saveState(); renderAll(); showToast('Charge supprimée'); }));
+      document.querySelectorAll('[data-check-id]').forEach((cb) => cb.addEventListener('change', () => { const it = appState.checklist.find((x) => x.id === cb.dataset.checkId); if (it) { it.done = cb.checked; saveState(); renderAll(); } }));
+    }
+
+    function openClientForm(cliId) { document.getElementById('clientForm').classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">— Choisir —</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); document.getElementById('inCliName').focus(); }
+    function updateSvcCostPreview() { const manual = document.getElementById('inSvcManualProd').value; if (manual !== '' && !isNaN(Number(manual))) { document.getElementById('svcPreviewCost').textContent = `Coût produits fixé : ${fmtDec(Number(manual))}`; return; } let tot = 0; document.querySelectorAll('input[name="svcProd"]:checked').forEach((cb) => { const p = appState.inventory.find((x) => x.id === cb.value), sel = document.querySelector(`[data-svc-dose="${cb.value}"]`); tot += getProductUnitCost(p) * (sel ? Number(sel.value) : 1); }); document.getElementById('svcPreviewCost').textContent = `Coût produits calculé : ${fmtDec(tot)}`; }
+    function openServiceForm(svcId) { document.getElementById('serviceForm').classList.remove('hidden'); const existing = svcId ? appState.services.find((x) => x.id === svcId) : null; document.getElementById('svcFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter une prestation'; document.getElementById('inSvcId').value = existing ? existing.id : ''; document.getElementById('inSvcName').value = existing ? existing.name : ''; document.getElementById('inSvcPrice').value = existing ? existing.price : ''; document.getElementById('inSvcMin').value = existing ? existing.minutes : ''; document.getElementById('inSvcManualProd').value = existing && existing.manualProdCost !== null && existing.manualProdCost !== undefined ? existing.manualProdCost : ''; const recMap = new Map((existing ? (existing.recipe || []) : [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }]).map((r) => [r.productId, r.qty])); document.getElementById('svcProductsCheckboxes').innerHTML = appState.inventory.map((p) => { const checked = recMap.has(p.id), qty = recMap.get(p.id) || 1; return `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-xs" style="background:#FFFFFF; border:1px solid #E6DCCB;"><label class="flex items-center gap-2 cursor-pointer min-w-0"><input type="checkbox" name="svcProd" value="${p.id}" ${checked ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="truncate">${esc(p.name)} (${fmtDec(getProductUnitCost(p))})</span></label><select data-svc-dose="${p.id}" class="dore-input px-1.5 py-0.5 rounded-lg text-xs tabular-nums shrink-0">${[0.5, 1, 1.5, 2].map((d) => `<option value="${d}" ${Number(qty) === d ? 'selected' : ''}>${String(d).replace('.', ',')}×</option>`).join('')}</select></div>`; }).join(''); document.querySelectorAll('input[name="svcProd"], [data-svc-dose]').forEach((el) => el.addEventListener('change', updateSvcCostPreview)); updateSvcCostPreview(); document.getElementById('inSvcName').focus(); }
+    function openProdForm(prodId) { document.getElementById('prodForm').classList.remove('hidden'); const existing = prodId ? appState.inventory.find((x) => x.id === prodId) : null; document.getElementById('prodFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter un produit au stock'; document.getElementById('inProdId').value = existing ? existing.id : ''; document.getElementById('inProdName').value = existing ? existing.name : ''; document.getElementById('inProdPrice').value = existing ? existing.price : ''; document.getElementById('inProdPoses').value = existing ? existing.posesPerUnit : ''; document.getElementById('inProdStock').value = existing ? existing.stockPoses : ''; document.getElementById('inProdAlert').value = existing ? (existing.alertAt || 5) : 5; document.getElementById('inProdName').focus(); }
+
+    function renderSimulators(m) {
+      const s = appState.settings, p1 = Number(document.getElementById('sim1Price').value), min1 = Number(document.getElementById('sim1Min').value), poses1 = Number(document.getElementById('sim1Poses').value);
+      const hr1 = p1 / (min1 / 60), simWeekH = (poses1 * min1) / 60, monthCa1 = p1 * poses1 * 4.0, avgProdRate = m.prodRatio > 0 ? (m.prodRatio / 100) : 0.08, monthProd1 = monthCa1 * avgProdRate;
+      const monthNet1 = calcPeriodNet(monthCa1, monthProd1, m.monthFixed, s.status), monthNet1Eurl = calcPeriodNet(monthCa1, monthProd1, m.monthFixed + 140, 'eurl'), delta1 = m.nbW > 0 ? monthNet1 - m.monthNet : 0;
+      document.getElementById('vSim1Price').textContent = p1 + ' €'; document.getElementById('vSim1Min').textContent = min1 + ' min'; document.getElementById('vSim1Poses').textContent = `${poses1} poses (${simWeekH.toFixed(1).replace('.', ',')} h/sem)`;
+      const warnH = document.getElementById('sim1HourWarning'); if (simWeekH > s.targetHours + 0.5) { warnH.classList.remove('hidden'); warnH.textContent = `Repère équilibre : ${simWeekH.toFixed(1).replace('.', ',')} h/sem (au-dessus de ton objectif de ${s.targetHours} h/sem).`; } else warnH.classList.add('hidden');
+      const b1 = document.getElementById('sim1HourlyBadge'); b1.textContent = `${hr1.toFixed(1).replace('.', ',')} €/h`; b1.style.background = hr1 >= 52 ? '#EAF3EE' : (hr1 >= 45 ? '#FBF2E1' : '#F9ECEB'); b1.style.color = hr1 >= 52 ? '#2F6B54' : (hr1 >= 45 ? '#9B641E' : '#A04444');
+      const overVatSim1 = s.status === 'micro' && (monthCa1 * 11) > 37500;
+      document.getElementById('sim1Result').innerHTML = `<div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">CA mensuel estimé</div><div class="text-xl font-semibold tabular-nums mt-0.5">${fmt(monthCa1)}</div><div class="mt-0.5" style="color:${overVatSim1 ? '#9B641E' : '#8F8173'};">${overVatSim1 ? `> 37,5 k€/an (en EURL TVA : ${fmt(monthNet1Eurl)} net)` : `Produits ~${Math.round(avgProdRate * 100)} % · Charges ${fmt(m.monthFixed)}`}</div></div><div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">Nouveau net mensuel</div><div class="text-xl font-semibold tabular-nums mt-0.5" style="color:#2F6B54;">${fmt(monthNet1)}</div><div class="mt-0.5" style="color:#8F8173;">après toutes tes charges actives</div></div><div class="dore-velvet p-4 rounded-2xl"><div style="color:#E8CFA1;">Écart vs aujourd’hui</div><div class="text-xl font-semibold tabular-nums mt-0.5" style="color:${delta1 >= 0 ? '#FAF7F2' : '#F4B6B6'};">${fmtSign(delta1)} / m</div><div class="mt-0.5" style="color:#D7C7B2;">${fmtSign(delta1 * 12)} / an</div></div>`;
+      const contractH = Number(document.getElementById('sim2Contract').value), p2 = Number(document.getElementById('sim2Price').value), occ2 = Number(document.getElementById('sim2Occ').value) / 100;
+      const presentH = contractH * 3.75, billedH = presentH * occ2, costFixed2 = contractH === 20 ? 1550 : 1955, hrMargin2 = (p2 / 1.2) * (1 - avgProdRate), margin2 = billedH * hrMargin2 - costFixed2, jadeNetAdd2 = margin2 > 0 ? margin2 / 1.45 : margin2, beHours2 = costFixed2 / hrMargin2, bePct2 = Math.round((beHours2 / presentH) * 100);
+      document.getElementById('vSim2Price').textContent = p2 + ' €/h'; document.getElementById('vSim2Occ').textContent = Math.round(occ2 * 100) + ' %';
+      const b2 = document.getElementById('sim2Badge'); b2.textContent = jadeNetAdd2 > 350 ? 'Rentable' : (jadeNetAdd2 >= 0 ? 'Équilibré' : 'En perte'); b2.style.background = jadeNetAdd2 > 350 ? '#EAF3EE' : (jadeNetAdd2 >= 0 ? '#FBF2E1' : '#F9ECEB'); b2.style.color = jadeNetAdd2 > 350 ? '#2F6B54' : (jadeNetAdd2 >= 0 ? '#9B641E' : '#A04444');
+      document.getElementById('sim2Result').innerHTML = `<div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">Point mort (0 € perte)</div><div class="text-xl font-semibold tabular-nums mt-0.5">${bePct2} % rempli</div><div class="mt-0.5" style="color:#8F8173;">~${Math.round(beHours2)} h/m (~${Math.round(beHours2 / 1.1)} poses)</div></div><div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">Marge HT (0 € loyer)</div><div class="text-xl font-semibold tabular-nums mt-0.5" style="color:${margin2 >= 0 ? '#2F6B54' : '#A04444'};">${fmtSign(margin2)}</div><div class="mt-0.5" style="color:#8F8173;">sur ${Math.round(billedH)} h fact./mois</div></div><div class="dore-velvet p-4 rounded-2xl"><div style="color:#E8CFA1;">Net en plus (Jade)</div><div class="text-xl font-semibold tabular-nums mt-0.5" style="color:${jadeNetAdd2 >= 0 ? '#FAF7F2' : '#F4B6B6'};">${fmtSign(jadeNetAdd2)} / m</div><div class="mt-0.5" style="color:#D7C7B2;">après TNS ~45 % (100 % Jade)</div></div>`;
+      const d3 = Number(document.getElementById('sim3Days').value), pup3 = Number(document.getElementById('sim3Pupils').value), fee3 = Number(document.getElementById('sim3Fee').value), room3 = Number(document.getElementById('sim3RoomCost').value), mat3 = Number(document.getElementById('sim3MatCost').value);
+      const marginDay3 = (pup3 * fee3) + (pup3 * 25) - room3 - mat3, monthHt3 = d3 * marginDay3 - 250, monthNet3 = monthHt3 > 0 ? monthHt3 / 1.45 : monthHt3, monthsFor4k = monthNet3 > 0 ? Math.max(1, Math.ceil(4000 / monthNet3)) : '—';
+      document.getElementById('vSim3Days').textContent = d3 + ' j/mois'; document.getElementById('vSim3Pupils').textContent = pup3 + ' élèves'; document.getElementById('vSim3Fee').textContent = fee3 + ' € HT';
+      document.getElementById('vSim3RoomCost').textContent = room3 === 0 ? '0 € (local gratuit)' : room3 + ' € / jour'; document.getElementById('vSim3MatCost').textContent = mat3 + ' € / jour';
+      document.getElementById('sim3Result').innerHTML = `<div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">Marge nette / journée</div><div class="text-xl font-semibold tabular-nums mt-0.5">${fmt(marginDay3)} HT</div><div class="mt-0.5" style="color:#8F8173;">salle ${fmt(room3)} + frais ${fmt(mat3)} déduits</div></div><div class="dore-velvet p-4 rounded-2xl"><div style="color:#E8CFA1;">Net en plus (Jade)</div><div class="text-xl font-semibold tabular-nums mt-0.5" style="color:${monthNet3 >= 0 ? '#FAF7F2' : '#F4B6B6'};">${fmtSign(monthNet3)} / m</div><div class="mt-0.5" style="color:#D7C7B2;">après pub 250 € &amp; TNS ~45 %</div></div><div class="dore-ivory p-4 rounded-2xl"><div style="color:#786B5E;">Pour 4 000 € d’apport</div><div class="text-xl font-semibold tabular-nums mt-0.5">${monthsFor4k === '—' ? '—' : monthsFor4k + ' mois'}</div><div class="mt-0.5" style="color:#8F8173;">sans toucher à ton épargne</div></div>`;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => { activeTab = btn.dataset.tab; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+    document.getElementById('btnGoStock').addEventListener('click', () => { activeTab = 'studio'; renderAll(); setTimeout(() => document.getElementById('stockSection').scrollIntoView({ behavior: 'smooth' }), 50); });
+    document.getElementById('btnValidateAll').addEventListener('click', () => { const ids = appState.appointments.filter((a) => a.status === 'pending').map((a) => a.id); if (!ids.length) return; ids.forEach((id) => validateAppointment(id, true)); saveState(); renderAll(); showToast(`${ids.length} RDV validés · CA, stocks & clientes à jour !`); });
+    document.getElementById('btnToggleNewAppt').addEventListener('click', () => { document.getElementById('apptForm').classList.toggle('hidden'); document.getElementById('inApptClient').focus(); });
+    document.getElementById('btnCancelApptForm').addEventListener('click', () => document.getElementById('apptForm').classList.add('hidden'));
+    document.getElementById('apptForm').addEventListener('submit', (e) => { e.preventDefault(); const clientName = document.getElementById('inApptClient').value.trim(), serviceId = document.getElementById('inApptService').value, date = document.getElementById('inApptDate').value || todayIso(), time = document.getElementById('inApptTime').value || '10:00'; if (!clientName || !serviceId) return; appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, extraArt: false, status: 'pending' }); e.target.reset(); document.getElementById('inApptDate').value = todayIso(); document.getElementById('apptForm').classList.add('hidden'); saveState(); renderAll(); showToast(`RDV ajouté pour ${clientName}`); });
+    document.getElementById('inImportIcs').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const list = parseIcsContent(r.result), existingUids = new Set(appState.appointments.map((a) => a.uid).filter(Boolean)); let added = 0; list.forEach((item, i) => { if (existingUids.has(item.uid)) return; appState.appointments.push({ ...item, id: 'ics_' + Date.now() + '_' + i }); added++; }); if (added > 0) { appState.isDemo = false; saveState(); renderAll(); showToast(`${added} RDV importés depuis ton Calendrier (.ics) !`); } else showToast('Aucun nouveau RDV trouvé dans ce .ics'); e.target.value = ''; }; r.readAsText(f); });
+    document.getElementById('btnToggleQuickPose').addEventListener('click', () => document.getElementById('quickPoseDrawer').classList.toggle('hidden'));
+    document.getElementById('btnUndoPose').addEventListener('click', undoLastPose);
+    document.getElementById('btnCloseWeek').addEventListener('click', () => { const cw = appState.currentWeek, t = getWeekTotals(cw); if (t.posesCount === 0) { showToast('Aucune pose validée cette semaine'); return; } const num = appState.weeks.length + 1; appState.weeks.push({ id: Date.now(), label: cw.label.replace(' (en cours)', ''), ca: Math.round(t.ca), hours: Number(t.hours.toFixed(1)), prod: Number(t.prod.toFixed(1)) }); appState.currentWeek = { id: Date.now() + 1, label: `Sem. ${num + 1} (en cours)`, entries: [] }; appState.isDemo = false; saveState(); renderAll(); showToast('Semaine clôturée et archivée'); });
+    document.getElementById('btnToggleManual').addEventListener('click', () => { const f = document.getElementById('weekForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden') && !document.getElementById('inEditId').value) clearEditMode(); });
+    document.getElementById('btnCancelEdit').addEventListener('click', () => { clearEditMode(); document.getElementById('weekForm').classList.add('hidden'); showToast('Modification annulée'); });
+    document.getElementById('btnUndoRefusal').addEventListener('click', () => { if (!appState.refusals.length) return; const rem = appState.refusals.pop(); saveState(); renderAll(); showToast(`Dernier refus (${rem.day}) annulé`); });
+    document.getElementById('btnNewMonthRefusals').addEventListener('click', () => { appState.refusals = []; saveState(); renderAll(); showToast('Compteur refus remis à 0'); });
+    document.getElementById('weekForm').addEventListener('submit', (e) => { e.preventDefault(); const editId = document.getElementById('inEditId').value, label = document.getElementById('inWeekLabel').value.trim(), ca = Number(document.getElementById('inWeekCa').value), hours = Number(document.getElementById('inWeekHours').value), prod = Number(document.getElementById('inWeekProd').value) || 0; if (!label || hours <= 0) return; if (editId) { const w = appState.weeks.find((x) => String(x.id) === editId); if (w) { w.label = label; w.ca = ca; w.hours = hours; w.prod = prod; } showToast(`${label} mise à jour`); } else { appState.weeks.push({ id: Date.now(), label, ca, hours, prod }); showToast(`${label} ajoutée`); } appState.isDemo = false; saveState(); clearEditMode(); document.getElementById('weekForm').classList.add('hidden'); renderAll(); });
+    document.getElementById('btnToggleAddClient').addEventListener('click', () => openClientForm(null));
+    document.getElementById('btnCloseCliForm').addEventListener('click', () => document.getElementById('clientForm').classList.add('hidden'));
+    document.getElementById('inClientSearch').addEventListener('input', (e) => { clientSearch = e.target.value; renderAll(); });
+    document.querySelectorAll('.cli-filter-btn').forEach((b) => b.addEventListener('click', () => { clientFilter = b.dataset.cliFilter; renderAll(); }));
+    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('btnExportClientsCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = appState.clients.map((c) => { const fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `${safe(c.name)};${safe(c.contact)};${safe(fav ? fav.name : '')};${c.visits};${Math.round(c.totalSpent)};${c.lastVisit || ''};${safe(c.notes)}`; }).join('\n'); downloadFile('studio-dore-clientes.csv', '\uFEFFCliente;Contact;Prestation_Habituelle;Visites;CA_Cumule;Derniere_Visite;Notes\n' + rows, 'text/csv;charset=utf-8'); showToast('Carnet clientes exporté'); });
+    document.getElementById('btnToggleAddService').addEventListener('click', () => openServiceForm(null));
+    document.getElementById('btnCloseSvcForm').addEventListener('click', () => document.getElementById('serviceForm').classList.add('hidden'));
+    document.getElementById('inSvcManualProd').addEventListener('input', updateSvcCostPreview);
+    document.getElementById('serviceForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inSvcId').value, name = document.getElementById('inSvcName').value.trim(), price = Number(document.getElementById('inSvcPrice').value), minutes = Number(document.getElementById('inSvcMin').value), manualRaw = document.getElementById('inSvcManualProd').value, manualProdCost = manualRaw !== '' && !isNaN(Number(manualRaw)) ? Number(manualRaw) : null, recipe = Array.from(document.querySelectorAll('input[name="svcProd"]:checked')).map((c) => { const sel = document.querySelector(`[data-svc-dose="${c.value}"]`); return { productId: c.value, qty: sel ? Number(sel.value) : 1 }; }); if (!name || price <= 0 || minutes <= 0) return; if (id) { const s = appState.services.find((x) => x.id === id); if (s) { s.name = name; s.price = price; s.minutes = minutes; s.manualProdCost = manualProdCost; s.recipe = recipe; } showToast(`${name} mise à jour`); } else { appState.services.push({ id: 's_' + Date.now(), name, price, minutes, manualProdCost, recipe }); showToast(`${name} ajoutée`); } document.getElementById('serviceForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('btnToggleAddProd').addEventListener('click', () => openProdForm(null));
+    document.getElementById('btnCloseProdForm').addEventListener('click', () => document.getElementById('prodForm').classList.add('hidden'));
+    document.getElementById('prodForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inProdId').value, name = document.getElementById('inProdName').value.trim(), price = Number(document.getElementById('inProdPrice').value), poses = Number(document.getElementById('inProdPoses').value), stockRaw = document.getElementById('inProdStock').value, alertAt = Math.max(1, Number(document.getElementById('inProdAlert').value) || 5); if (!name || price <= 0 || poses <= 0) return; const stockPoses = stockRaw !== '' && !isNaN(Number(stockRaw)) ? Math.max(0, Number(stockRaw)) : poses; if (id) { const p = appState.inventory.find((x) => x.id === id); if (p) { p.name = name; p.price = price; p.posesPerUnit = poses; p.stockPoses = stockPoses; p.alertAt = alertAt; } showToast(`${name} mis à jour`); } else { appState.inventory.push({ id: 'p_' + Date.now(), name, price, posesPerUnit: poses, stockPoses, alertAt }); showToast(`${name} ajouté`); } document.getElementById('prodForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('btnCopyOrderList').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; copyTextSafe('Commande réassort Le Studio Doré :\n' + low.map((p) => `- 1× ${p.name} (~${Math.round(p.price)} €)`).join('\n'), 'Liste de commande copiée !'); });
+    document.getElementById('btnRestockAllLow').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; let spend = 0; low.forEach((p) => { p.stockPoses = Number((Number(p.stockPoses || 0) + Number(p.posesPerUnit || 0)).toFixed(1)); spend += Number(p.price || 0); }); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + spend; saveState(); renderAll(); showToast(`${low.length} produits réassortis (${fmt(spend)})`); });
+    document.getElementById('fixedForm').addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('inFixedName').value.trim(), amount = Number(document.getElementById('inFixedAmount').value) || 0; if (!name) return; appState.fixedCosts.push({ id: 'f_' + Date.now(), name, amount, enabled: true }); e.target.reset(); saveState(); renderAll(); showToast(`Charge ajoutée`); });
+    document.getElementById('btnSyncSimu').addEventListener('click', () => { const m = getMetrics(); if (m.avgHourly > 0) { const c = Math.min(65, Math.max(36, Math.round(m.avgHourly))); document.getElementById('sim2Price').value = c; document.getElementById('sim1Price').value = Math.min(75, Math.max(35, c)); document.getElementById('sim1Min').value = 60; renderSimulators(m); showToast(`Simulateurs alignés (${c} €/h)`); } else showToast('Valide au moins 1 RDV'); });
+    ['inPubLeads', 'inPubSpend', 'inCashReserve'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { const v = Math.max(0, Number(e.target.value) || 0); if (id === 'inPubLeads') appState.pubLeads = v; if (id === 'inPubSpend') appState.pubSpend = v; if (id === 'inCashReserve') appState.cashReserve = v; saveState(); renderAll(); }));
+    ['sim1Price', 'sim1Min', 'sim1Poses', 'sim2Contract', 'sim2Price', 'sim2Occ', 'sim3Days', 'sim3Pupils', 'sim3Fee', 'sim3RoomCost', 'sim3MatCost'].forEach((id) => { document.getElementById(id).addEventListener('input', () => renderSimulators(getMetrics())); document.getElementById(id).addEventListener('change', () => renderSimulators(getMetrics())); });
+    ['setStatus', 'setTargetHours', 'setTargetHourly'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); saveState(); renderAll(); showToast('Paramètre enregistré'); }));
+    function downloadFile(fn, c, t) { const b = new Blob([c], { type: t }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u); }
+    document.getElementById('btnExportJson').addEventListener('click', () => { downloadFile('studio-dore-sauvegarde.json', JSON.stringify(appState, null, 2), 'application/json'); showToast('Sauvegarde JSON téléchargée'); });
+    document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });
+    document.getElementById('inImportCsv').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const lines = String(r.result).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim()); let added = 0; lines.forEach((line, idx) => { const sep = line.includes(';') ? ';' : ',', cols = line.split(sep).map((x) => x.trim().replace(/^"|"$/g, '')); if (idx === 0 && isNaN(Number((cols[1] || '').replace(',', '.')))) return; const ca = Number((cols[1] || '').replace(',', '.')), hours = Number((cols[2] || '').replace(',', '.')), prod = cols[4] !== undefined && !isNaN(Number(cols[4].replace(',', '.'))) ? Number(cols[4].replace(',', '.')) : (cols[3] !== undefined && cols.length <= 4 && !isNaN(Number(cols[3].replace(',', '.'))) ? Number(cols[3].replace(',', '.')) : Math.round(ca * 0.08)); if (cols[0] && ca > 0 && hours > 0) { appState.weeks.push({ id: Date.now() + idx, label: cols[0], ca, hours, prod }); added++; } }); if (added > 0) { appState.isDemo = false; saveState(); renderAll(); showToast(`${added} semaine(s) importée(s)`); } else showToast('Format CSV non reconnu'); } catch (err) { showToast('Erreur CSV'); } e.target.value = ''; }; r.readAsText(f); });
+    document.getElementById('inImportJson').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && p.settings && Array.isArray(p.services)) { appState = p; saveState(); renderAll(); showToast('Sauvegarde restaurée'); } else showToast('Format incompatible'); } catch (err) { showToast('Fichier invalide'); } e.target.value = ''; }; r.readAsText(f); });
+    document.getElementById('btnLoadDemo').addEventListener('click', () => { appState = makeDemoState(); saveState(); renderAll(); showToast('Données de découverte rechargées'); });
+    const openResetBar = () => { document.getElementById('resetConfirmBar').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    document.getElementById('btnResetEmpty').addEventListener('click', openResetBar);
+    document.getElementById('btnClearToReal').addEventListener('click', openResetBar);
+    document.getElementById('btnConfirmResetNo').addEventListener('click', () => document.getElementById('resetConfirmBar').classList.add('hidden'));
+    document.getElementById('btnConfirmResetYes').addEventListener('click', () => { appState = makeEmptyKeepConfig(appState); saveState(); document.getElementById('resetConfirmBar').classList.add('hidden'); renderAll(); showToast('Prêt pour tes vrais RDV !'); });
+    renderAll();
+
+    // ==================== SUPABASE CLOUD SYNC + REALTIME + ICLOUD EDGE FUNCTION ====================
+    const SB_LOCAL_CFG_KEY = 'studio_dore_sb_cfg_v1';
+    const ICAL_LOCAL_KEY = 'studio_dore_ical_url_v1';
+    const TAB_ID = Math.random().toString(36).slice(2, 10);
+    let sbClient = null, sbUser = null, sbChannel = null, sbPushTimer = null, isApplyingRemote = false, cloudSyncLabel = '';
+    let cloudIcalUrl = (function () { try { return localStorage.getItem(ICAL_LOCAL_KEY) || ''; } catch (e) { return ''; } })();
+
+    function getSbConfig() {
+      const fileCfg = window.STUDIO_DORE_CONFIG || {};
+      let localCfg = {};
+      try { localCfg = JSON.parse(localStorage.getItem(SB_LOCAL_CFG_KEY) || '{}'); } catch (e) {}
+      return {
+        url: (fileCfg.supabaseUrl || localCfg.supabaseUrl || '').trim(),
+        key: (fileCfg.supabasePublishableKey || localCfg.supabasePublishableKey || '').trim(),
+        studioId: (fileCfg.studioId || localCfg.studioId || 'studio-dore-la-garde').trim()
+      };
+    }
+
+    function updateCloudUI() {
+      const cfg = getSbConfig();
+      const pill = document.getElementById('cloudStatusBtn');
+      const desc = document.getElementById('cloudStatusDesc');
+      const btnAuth = document.getElementById('btnOpenAuthModal');
+      const btnOut = document.getElementById('btnSignOut');
+      const btnSync = document.getElementById('btnForceSync');
+      setInputIfNotFocused('inIcalUrl', cloudIcalUrl);
+      setInputIfNotFocused('inSbUrl', cfg.url);
+      setInputIfNotFocused('inSbKey', cfg.key);
+
+      if (!cfg.url || !cfg.key || !window.supabase) {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full inline-block" style="background:#C59B57;"></span>Mode local`;
+        desc.textContent = 'Non connecté au cloud : tes données restent enregistrées sur cet appareil. Ajoute tes clés Supabase dans config.js (ou ci-dessous) pour activer la synchro en direct.';
+        btnAuth.classList.add('hidden'); btnOut.classList.add('hidden'); btnSync.classList.add('hidden');
+        return;
+      }
+      if (!sbUser) {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full inline-block" style="background:#9E783B;"></span>Se connecter`;
+        desc.textContent = 'Supabase est prêt ! Connecte-toi avec l’email de Jade ou le tien pour synchroniser en temps réel.';
+        btnAuth.classList.remove('hidden'); btnOut.classList.add('hidden'); btnSync.classList.add('hidden');
+        return;
+      }
+      const shortName = (sbUser.email || '').split('@')[0];
+      pill.innerHTML = `<span class="w-2 h-2 rounded-full inline-block" style="background:#2F6B54;"></span>${esc(cloudSyncLabel || ('Synchro · ' + shortName))}`;
+      desc.textContent = `Connecté en tant que ${sbUser.email} (Studio : ${cfg.studioId}). Chaque validation est synchronisée en direct entre l’iPhone de Jade et ton PC.`;
+      btnAuth.classList.add('hidden'); btnOut.classList.remove('hidden'); btnSync.classList.remove('hidden');
+    }
+
+    async function pushToCloud(forceToast) {
+      if (!sbClient || !sbUser) return;
+      const cfg = getSbConfig();
+      cloudSyncLabel = 'Enregistrement…'; updateCloudUI();
+      const payload = { studio_id: cfg.studioId, state: { ...appState, _writer: TAB_ID }, ical_url: cloudIcalUrl, updated_by: sbUser.id };
+      const { error } = await sbClient.from('studio_workspaces').upsert(payload, { onConflict: 'studio_id' });
+      if (error) {
+        cloudSyncLabel = 'Erreur synchro'; updateCloudUI();
+        showToast('Accès refusé ou erreur réseau (vérifie studio_members)');
+      } else {
+        cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI();
+        if (forceToast) showToast('Données synchronisées dans le cloud ✓');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!sbClient || !sbUser || isApplyingRemote) return;
+      clearTimeout(sbPushTimer);
+      cloudSyncLabel = 'Enregistrement…'; updateCloudUI();
+      sbPushTimer = setTimeout(() => pushToCloud(false), 700);
+    }
+
+    async function pullFromCloud(silent) {
+      if (!sbClient || !sbUser) return;
+      const cfg = getSbConfig();
+      const { data: mem, error: memErr } = await sbClient.from('studio_members').select('studio_id').eq('studio_id', cfg.studioId).maybeSingle();
+      if (memErr || !mem) {
+        cloudSyncLabel = 'Non autorisé'; updateCloudUI();
+        showToast('Compte connecté, mais pas encore ajouté dans studio_members (Étape 2 du guide)');
+        return;
+      }
+      const { data, error } = await sbClient.from('studio_workspaces').select('state, ical_url').eq('studio_id', cfg.studioId).maybeSingle();
+      if (error) { showToast('Erreur de lecture Supabase'); return; }
+      if (data && data.state && Array.isArray(data.state.services)) {
+        isApplyingRemote = true;
+        const clean = { ...data.state }; delete clean._writer;
+        appState = clean;
+        if (data.ical_url) { cloudIcalUrl = data.ical_url; try { localStorage.setItem(ICAL_LOCAL_KEY, cloudIcalUrl); } catch (e) {} }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        renderAll();
+        isApplyingRemote = false;
+        cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI();
+        if (!silent) showToast('Studio chargé depuis le cloud ✓');
+      } else {
+        await pushToCloud(!silent);
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sbClient || !sbUser) return;
+      if (sbChannel) { sbClient.removeChannel(sbChannel); sbChannel = null; }
+      const cfg = getSbConfig();
+      sbChannel = sbClient.channel('studio-dore-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'studio_workspaces', filter: `studio_id=eq.${cfg.studioId}` }, (payload) => {
+          const row = payload.new;
+          if (!row || !row.state || row.state._writer === TAB_ID) return;
+          if (!Array.isArray(row.state.services)) return;
+          isApplyingRemote = true;
+          const clean = { ...row.state }; delete clean._writer;
+          appState = clean;
+          if (row.ical_url !== undefined) { cloudIcalUrl = row.ical_url || ''; try { localStorage.setItem(ICAL_LOCAL_KEY, cloudIcalUrl); } catch (e) {} }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+          renderAll();
+          isApplyingRemote = false;
+          cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI();
+          showToast('Mise à jour reçue en direct ✓');
+        })
+        .subscribe();
+    }
+
+    let sbAuthSub = null;
+    const isInviteOrRecoveryHash = /type=(invite|recovery)/.test(window.location.hash || window.location.search || '');
+    async function initSupabase() {
+      const cfg = getSbConfig();
+      if (!cfg.url || !cfg.key || !window.supabase) { updateCloudUI(); return; }
+      if (sbAuthSub) { sbAuthSub.unsubscribe(); sbAuthSub = null; }
+      if (sbChannel && sbClient) { sbClient.removeChannel(sbChannel); sbChannel = null; }
+      sbClient = window.supabase.createClient(cfg.url, cfg.key);
+      const { data: { session } } = await sbClient.auth.getSession();
+      sbUser = session ? session.user : null;
+      updateCloudUI();
+      if (sbUser) {
+        if (isInviteOrRecoveryHash) { document.getElementById('setPassModal').classList.remove('hidden'); }
+        await pullFromCloud(true); subscribeRealtime();
+      }
+      const { data: authListener } = sbClient.auth.onAuthStateChange(async (evt, sess) => {
+        if (evt === 'INITIAL_SESSION') return;
+        sbUser = sess ? sess.user : null;
+        cloudSyncLabel = '';
+        updateCloudUI();
+        if (evt === 'PASSWORD_RECOVERY') { document.getElementById('setPassModal').classList.remove('hidden'); }
+        if ((evt === 'SIGNED_IN' || evt === 'PASSWORD_RECOVERY') && sbUser) {
+          if (isInviteOrRecoveryHash) { document.getElementById('setPassModal').classList.remove('hidden'); }
+          await pullFromCloud(false); subscribeRealtime();
+        }
+        else if (evt === 'SIGNED_OUT' && sbChannel) { sbClient.removeChannel(sbChannel); sbChannel = null; }
+      });
+      sbAuthSub = authListener ? authListener.subscription : null;
+    }
+
+    document.getElementById('btnForgotPass').addEventListener('click', async () => {
+      if (!sbClient) return;
+      const email = document.getElementById('inAuthEmail').value.trim(), errBox = document.getElementById('authErrorBox');
+      if (!email) { errBox.textContent = 'Saisis d’abord ton adresse email ci-dessus.'; errBox.classList.remove('hidden'); return; }
+      errBox.classList.add('hidden');
+      const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      if (error) { errBox.textContent = 'Impossible d’envoyer le lien pour le moment.'; errBox.classList.remove('hidden'); }
+      else { showToast('Lien de définition de mot de passe envoyé par email !'); document.getElementById('authModal').classList.add('hidden'); }
+    });
+
+    document.getElementById('setPassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sbClient) return;
+      const p1 = document.getElementById('inNewPass').value, p2 = document.getElementById('inNewPass2').value;
+      const errBox = document.getElementById('setPassErr'), subBtn = document.getElementById('btnSetPassSubmit');
+      if (p1 !== p2) { errBox.textContent = 'Les deux mots de passe ne correspondent pas.'; errBox.classList.remove('hidden'); return; }
+      errBox.classList.add('hidden'); subBtn.textContent = 'Enregistrement…';
+      const { error } = await sbClient.auth.updateUser({ password: p1 });
+      subBtn.textContent = 'Enregistrer et ouvrir mon studio';
+      if (error) { errBox.textContent = error.message || 'Erreur lors de l’enregistrement.'; errBox.classList.remove('hidden'); }
+      else {
+        document.getElementById('setPassModal').classList.add('hidden');
+        try { history.replaceState(null, '', window.location.pathname); } catch (err) {}
+        e.target.reset();
+        showToast('Mot de passe enregistré — bienvenue sur Le Studio Doré !');
+      }
+    });
+
+    // Cloud UI Listeners
+    document.getElementById('cloudStatusBtn').addEventListener('click', () => {
+      const cfg = getSbConfig();
+      if (cfg.url && cfg.key && !sbUser) document.getElementById('authModal').classList.remove('hidden');
+      else { activeTab = 'reglages'; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    document.getElementById('btnOpenAuthModal').addEventListener('click', () => { document.getElementById('authErrorBox').classList.add('hidden'); document.getElementById('authModal').classList.remove('hidden'); document.getElementById('inAuthEmail').focus(); });
+    document.getElementById('btnCloseAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sbClient) return;
+      const email = document.getElementById('inAuthEmail').value.trim(), password = document.getElementById('inAuthPass').value;
+      const errBox = document.getElementById('authErrorBox'), subBtn = document.getElementById('btnAuthSubmit');
+      errBox.classList.add('hidden'); subBtn.textContent = 'Connexion…';
+      const { error } = await sbClient.auth.signInWithPassword({ email, password });
+      subBtn.textContent = 'Se connecter';
+      if (error) { errBox.textContent = 'Email ou mot de passe incorrect.'; errBox.classList.remove('hidden'); }
+      else { document.getElementById('authModal').classList.add('hidden'); e.target.reset(); }
+    });
+    document.getElementById('btnSignOut').addEventListener('click', async () => { if (sbClient) { await sbClient.auth.signOut(); showToast('Déconnecté'); } });
+    document.getElementById('btnForceSync').addEventListener('click', () => pullFromCloud(false));
+
+    document.getElementById('icalUrlForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      cloudIcalUrl = document.getElementById('inIcalUrl').value.trim();
+      try { localStorage.setItem(ICAL_LOCAL_KEY, cloudIcalUrl); } catch (err) {}
+      if (sbUser && sbClient) await pushToCloud(false);
+      showToast(cloudIcalUrl ? 'Lien Calendrier iPhone enregistré !' : 'Lien calendrier retiré');
+    });
+
+    document.getElementById('sbConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const supabaseUrl = document.getElementById('inSbUrl').value.trim(), supabasePublishableKey = document.getElementById('inSbKey').value.trim();
+      if (!supabaseUrl || !supabasePublishableKey) return;
+      try { localStorage.setItem(SB_LOCAL_CFG_KEY, JSON.stringify({ supabaseUrl, supabasePublishableKey, studioId: 'studio-dore-la-garde' })); } catch (err) {}
+      initSupabase();
+      showToast('Clés Supabase enregistrées — tu peux te connecter !');
+    });
+
+    document.getElementById('btnSyncIcloud').addEventListener('click', async () => {
+      if (!sbClient || !sbUser) {
+        activeTab = 'reglages'; renderAll();
+        showToast('Connecte-toi à Supabase dans Réglages pour la synchro auto iCloud (ou utilise « Importer .ics »)');
+        return;
+      }
+      if (!cloudIcalUrl) {
+        activeTab = 'reglages'; renderAll();
+        document.getElementById('inIcalUrl').focus();
+        showToast('Colle d’abord le lien public du Calendrier iPhone ci-dessous');
+        return;
+      }
+      const btn = document.getElementById('btnSyncIcloud');
+      btn.textContent = 'Synchro…'; btn.disabled = true;
+      try {
+        const cfg = getSbConfig();
+        const { data, error } = await sbClient.functions.invoke('sync-ical', { body: { studioId: cfg.studioId, icalUrl: cloudIcalUrl } });
+        if (error || !data || !data.icsText) throw new Error((data && data.error) || (error && error.message) || 'Échec synchro iCloud');
+        const minDate = isoDaysAgo(7), maxDateObj = new Date(); maxDateObj.setDate(maxDateObj.getDate() + 14);
+        const maxDate = maxDateObj.toISOString().slice(0, 10);
+        const list = parseIcsContent(data.icsText).filter((it) => it.date >= minDate && it.date <= maxDate);
+        const existingUids = new Set(appState.appointments.map((a) => a.uid).filter(Boolean));
+        let added = 0;
+        list.forEach((item, i) => {
+          if (existingUids.has(item.uid)) return;
+          appState.appointments.push({ ...item, id: 'icloud_' + Date.now() + '_' + i });
+          added++;
+        });
+        if (added > 0) { appState.isDemo = false; saveState(); renderAll(); showToast(`${added} RDV importés depuis le Calendrier iPhone !`); }
+        else showToast('Calendrier iPhone déjà à jour (fenêtre −7 j → +14 j)');
+      } catch (err) {
+        showToast(err.message || 'Erreur synchro iCloud');
+      } finally {
+        btn.textContent = 'Synchro iPhone (iCloud)'; btn.disabled = false;
+      }
+    });
+
+    initSupabase();
+  </script>
+</body>
+</html>

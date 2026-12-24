@@ -124,6 +124,13 @@
     .aura-msg-body ul { list-style: disc; padding-left: 1.15rem; margin-top: 0.35rem; margin-bottom: 0.35rem; }
     .aura-msg-body li { margin-bottom: 0.2rem; }
     .aura-msg-body p + p { margin-top: 0.45rem; }
+    .sub-pill-bar { background-color: #EFE8DC; border: 1px solid #E5DAC7; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #invoicePrintSheet, #invoicePrintSheet * { visibility: visible !important; }
+      #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="font-soft antialiased m-0 p-0">
@@ -222,6 +229,7 @@
         <button type="button" data-aura-q="Comment financer mon développement dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Financement 0 %</button>
         <button type="button" data-aura-q="Quelle rentabilité pour les formations dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Formations Var</button>
         <button type="button" data-aura-q="Comment gérer ma liste d’attente et les annulations ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Liste d’attente</button>
+        <button type="button" data-aura-q="Comment fonctionne la caisse NF525, le livre des recettes et les PDF ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Caisse NF525 &amp; PDF</button>
         <button type="button" data-aura-q="Quels tarifs viser à La Garde ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Tarifs La Garde</button>
       </div>
 
@@ -229,6 +237,29 @@
         <input id="inAuraQuestion" type="text" placeholder="Pose ta question à Aura (même sans réseau)…" class="dore-input flex-1 min-w-0 px-3.5 py-2.5 rounded-full text-xs" style="background:#FFFFFF;" />
         <button type="submit" class="touch-btn px-4 py-2 rounded-full text-xs font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Demander</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Printable Legal Note / Facture PDF Modal -->
+  <div id="invoiceModal" data-backdrop-close="invoiceModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(46,37,31,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="no-print p-4 pb-3 border-b border-[#EFE8DC] flex items-center justify-between gap-2 shrink-0" style="background:#FAF7F2;">
+        <div>
+          <span class="text-xs font-medium" style="color:#9E783B;">Note / Facture conforme</span>
+          <h2 class="font-grace text-2xl font-medium leading-tight">Aperçu avant PDF</h2>
+        </div>
+        <button id="btnCloseInvoiceModal" type="button" aria-label="Fermer" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1" style="background:#FAF7F2;">
+        <div id="invoicePrintSheet" class="bg-white p-6 rounded-2xl border border-[#EAE0D0] space-y-5 text-xs" style="color:#2E251F;"></div>
+      </div>
+      <div class="no-print p-4 border-t border-[#EFE8DC] flex flex-wrap items-center justify-between gap-2 shrink-0" style="background:#FAF7F2;">
+        <span class="text-[11px]" style="color:#786B5E;">Astuce : choisis « Enregistrer en PDF » dans l’impression.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyInvoiceText" type="button" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">Copier texte</button>
+          <button id="btnPrintInvoice" type="button" class="touch-btn px-4 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Imprimer / PDF</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -393,9 +424,9 @@
     </div>
   </div>
 
-  <header class="pt-3 pb-1.5 sm:pt-7 sm:pb-2 w-full">
+  <header class="pt-3 pb-1.5 sm:pt-6 sm:pb-2 w-full">
     <div class="max-w-5xl w-full mx-auto px-3.5 sm:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3.5 pb-3 sm:pb-5 border-b border-[#EAE2D5]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3.5 pb-3 sm:pb-4 border-b border-[#EAE2D5]">
         <div class="flex items-center sm:items-start justify-between gap-2 min-w-0">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -404,26 +435,25 @@
                 Le Studio Doré
               </span>
               <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#F5EFE6; color:#786B5E;"></span>
-              <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 sm:py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
-              <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide &amp; Tuto</button>
+              <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
+              <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide visuel</button>
             </div>
             <h1 class="font-grace text-[26px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
               Ton espace <em class="italic font-normal" style="color:#9E783B;">dirigeante</em>
             </h1>
           </div>
           <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-            <button id="btnOpenTutoMobile" type="button" class="touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Tuto</button>
-            <button type="button" data-tab="reglages" class="nav-btn touch-btn px-3 py-1.5 text-xs font-medium rounded-full cursor-pointer border border-[#E6DCCB]" style="background:#FFFFFF; color:#786B5E;">Réglages</button>
+            <button id="btnOpenTutoMobile" type="button" class="touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide</button>
+            <button type="button" data-tab="reglages" aria-label="Réglages" class="nav-btn touch-btn w-10 h-10 rounded-full cursor-pointer border border-[#E6DCCB]" style="background:#FFFFFF; color:#786B5E;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           </div>
         </div>
 
         <nav class="hidden sm:flex items-center gap-1 p-1.5 rounded-full dore-surface shrink-0">
-          <button type="button" data-tab="rdv" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Rendez-vous</button>
-          <button type="button" data-tab="clientes" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Clientes</button>
-          <button type="button" data-tab="studio" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mon studio</button>
-          <button type="button" data-tab="feux" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Feux verts</button>
-          <button type="button" data-tab="simu" class="nav-btn px-3.5 py-2 text-xs font-medium rounded-full cursor-pointer transition">Simulateur</button>
-          <button type="button" data-tab="reglages" class="nav-btn px-3 py-2 text-xs font-medium rounded-full cursor-pointer transition">Réglages</button>
+          <button type="button" data-tab="rdv" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Aujourd’hui</button>
+          <button type="button" data-tab="clientes" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Clientes</button>
+          <button type="button" data-tab="studio" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mon studio</button>
+          <button type="button" data-tab="croissance" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Croissance</button>
+          <button type="button" data-tab="reglages" aria-label="Réglages" title="Réglages & Synchro" class="nav-btn w-9 h-9 flex items-center justify-center rounded-full cursor-pointer transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </nav>
       </div>
     </div>
@@ -465,66 +495,74 @@
       <div class="flex flex-wrap items-center gap-2"><button id="btnConfirmResetYes" type="button" class="touch-btn px-4 py-2 font-medium rounded-full cursor-pointer" style="background:#A04444; color:#FFFFFF;">Oui, repartir à zéro</button><button id="btnConfirmResetNo" type="button" class="touch-btn px-4 py-2 font-medium rounded-full cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E3D6C9;">Annuler</button></div>
     </div>
 
-    <section id="tab-rdv" class="tab-panel space-y-5 sm:space-y-6 min-w-0">
-      <div id="cardRdvQueue" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">1 clic → CA + Stocks + Clientes</span><span id="currentWeekPill" class="text-xs font-medium" style="color:#786B5E;"></span></div>
-            <h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Rendez-vous à valider</h2>
-            <p class="text-xs leading-relaxed" style="color:#786B5E;">Synchronise tes RDV déjà notés ou importe ton historique : le soir, 1 clic sur <strong>Tout valider</strong> met à jour CA, stocks et fiches clientes.</p>
+    <section id="tab-rdv" class="tab-panel space-y-4 sm:space-y-5 min-w-0">
+      <!-- Calm Sub-Navigation: Only 1 focused view at a time -->
+      <div id="rdvSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-3 gap-1 text-xs min-w-0">
+        <button type="button" data-rdv-sub="queue" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvQueue">RDV du jour</button>
+        <button type="button" data-rdv-sub="waitlist" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvWait">Attente &amp; Refus</button>
+        <button type="button" data-rdv-sub="history" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvHist">Suivi &amp; Livre</button>
+      </div>
+
+      <div id="rdvPaneQueue" class="space-y-4 min-w-0">
+      <div id="cardRdvQueue" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Rendez-vous du jour</h2><span id="currentWeekPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;"></span></div>
           </div>
           <div class="flex flex-wrap items-center gap-2 max-w-full sm:shrink-0">
-            <button id="btnOpenImportModal" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer transition" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchro &amp; Historique</button>
-            <button id="btnToggleNewAppt" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">+ Nouveau RDV</button>
+            <button id="btnOpenImportModal" type="button" class="touch-btn text-xs px-3 py-2 rounded-full font-medium cursor-pointer transition" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchro iPhone</button>
+            <button id="btnToggleNewAppt" type="button" class="touch-btn text-xs px-3 py-2 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">+ RDV</button>
             <button id="btnValidateAll" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;"></button>
           </div>
         </div>
 
-        <form id="apptForm" class="hidden p-4 sm:p-5 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+        <form id="apptForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
           <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cliente</span><input id="inApptClient" list="clientsDatalist" type="text" required placeholder="Camille L." class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /><datalist id="clientsDatalist"></datalist></label>
-          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Motif (prestation)</span><select id="inApptService" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"></select></label>
+          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation</span><select id="inApptService" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"></select></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Date</span><input id="inApptDate" type="date" required class="dore-input w-full px-2.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Heure</span><input id="inApptTime" type="time" value="10:00" class="dore-input w-full px-2.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
-          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2 pt-1"><button id="btnCancelApptForm" type="button" class="touch-btn px-4 py-2 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Ajouter à la file</button></div>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inApptPay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Espèces">Espèces</option><option value="Virement">Virement</option></select></label>
+          <div class="col-span-2 sm:col-span-6 flex items-center justify-end gap-2 pt-1"><button id="btnCancelApptForm" type="button" class="touch-btn px-4 py-2 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Ajouter à la file</button></div>
         </form>
 
         <div id="pendingApptsList" class="space-y-2.5 min-w-0"></div>
 
-        <div id="cwSummaryBox" class="p-4 rounded-2xl space-y-3.5 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+        <div id="cwSummaryBox" class="p-4 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs min-w-0">
-            <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">Poses validées</span><strong id="cwPoses" class="text-base tabular-nums"></strong></div>
-            <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">CA validé</span><strong id="cwCa" class="text-base tabular-nums"></strong></div>
-            <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">Temps réel</span><strong id="cwHours" class="text-base tabular-nums"></strong></div>
-            <div class="min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">Produits</span><strong id="cwProd" class="text-base tabular-nums" style="color:#9E783B;"></strong></div>
-            <div class="col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EAE0D0] min-w-0"><span class="block text-[11px] sm:text-xs" style="color:#786B5E;">Net estimé (sem.)</span><strong id="cwNet" class="text-base tabular-nums" style="color:#2F6B54;"></strong></div>
+            <div class="min-w-0"><span class="block text-[11px]" style="color:#786B5E;">Poses validées</span><strong id="cwPoses" class="text-base tabular-nums"></strong></div>
+            <div class="min-w-0"><span class="block text-[11px]" style="color:#786B5E;">CA validé</span><strong id="cwCa" class="text-base tabular-nums"></strong></div>
+            <div class="min-w-0"><span class="block text-[11px]" style="color:#786B5E;">Temps réel</span><strong id="cwHours" class="text-base tabular-nums"></strong></div>
+            <div class="min-w-0"><span class="block text-[11px]" style="color:#786B5E;">Produits</span><strong id="cwProd" class="text-base tabular-nums" style="color:#9E783B;"></strong></div>
+            <div class="col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EAE0D0] min-w-0"><span class="block text-[11px]" style="color:#786B5E;">Net estimé (sem.)</span><strong id="cwNet" class="text-base tabular-nums" style="color:#2F6B54;"></strong></div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[#EAE0D0]">
-            <button id="btnToggleQuickPose" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">+ Pose sans RDV</button>
+            <button id="btnToggleQuickPose" type="button" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">+ Sans RDV</button>
             <button id="btnToggleValidatedList" type="button" class="hidden touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5CFA8;"></button>
-            <button id="btnUndoPose" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler dernière</button>
+            <button id="btnUndoPose" type="button" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Annuler dernière</button>
             <button id="btnCloseWeek" type="button" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer sm:ml-auto" style="background:#2E251F; color:#FAF7F2;">Clôturer semaine</button>
           </div>
 
-          <!-- Inspect & Delete Individual Validated Poses of Current Week -->
+          <!-- Inspect, Edit & Delete Individual Validated Poses of Current Week -->
           <div id="validatedPosesDrawer" class="hidden pt-2 border-t border-[#EAE0D0] space-y-2">
-            <div class="text-xs font-medium" style="color:#786B5E;">Poses validées cette semaine (tu peux retirer une pose précise — son stock est restauré) :</div>
-            <div id="validatedPosesList" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
+            <div class="text-xs font-medium" style="color:#786B5E;">Poses validées cette semaine (modifier ou retirer ajuste automatiquement stock, fiche cliente &amp; livre) :</div>
+            <div id="validatedPosesList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
-        <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="text-xs font-medium" style="color:#786B5E;">Ajout express (sans fiche cliente) :</div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
+        <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium" style="color:#786B5E;">Ajout express :</span><select id="inQuickPosePay" class="dore-input px-2.5 py-1 rounded-full text-xs font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Espèces">Espèces</option><option value="Virement">Virement</option></select></div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
+      </div>
       </div>
 
-      <div id="cardRefusalsWaitlist" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
+      <div id="rdvPaneWaitlist" class="hidden space-y-4 min-w-0">
+      <div id="cardRefusalsWaitlist" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Signal d’embauche · Auto-compté</span>
+              <h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Liste d’attente &amp; refus</h2>
               <span id="waitlistCountPill" class="inline-block text-xs px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;"></span>
             </div>
-            <h2 class="font-grace text-2xl font-medium tracking-tight">Liste d’attente &amp; demandes refusées</h2>
-            <p class="text-xs leading-relaxed" style="color:#786B5E;">Chaque cliente inscrite en <strong>liste d’attente</strong> ajoute automatiquement <strong>+1 demande refusée</strong> et reste prête à être prévenue en 1 tap dès qu’un créneau se libère.</p>
+            <p class="text-xs" style="color:#786B5E;">Chaque inscription ajoute <strong>+1 refus</strong> automatiquement.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button id="btnToggleWaitlistForm" type="button" class="touch-btn text-xs px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Liste d’attente</button>
@@ -553,16 +591,40 @@
         </div>
 
         <div class="space-y-2 min-w-0">
-          <div class="text-xs font-medium" style="color:#786B5E;">Refus rapide (sans coordonnées laissées) :</div>
+          <div class="text-xs font-medium" style="color:#786B5E;">Refus rapide (sans coordonnées) :</div>
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5 min-w-0" id="refusalButtons"></div>
         </div>
-        <div class="p-4 sm:p-5 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium">Total demandes refusées par jour (liste d’attente + refus rapides)</span><span id="bestDaysBadge" class="font-medium" style="color:#9E783B;"></span></div><div id="refusalBars" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-24 pt-2 min-w-0"></div></div>
+        <div class="p-4 sm:p-5 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium">Refus par jour</span><span id="bestDaysBadge" class="font-medium" style="color:#9E783B;"></span></div><div id="refusalBars" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-24 pt-2 min-w-0"></div></div>
+      </div>
+      </div>
+
+      <div id="rdvPaneHistory" class="hidden space-y-4 min-w-0">
+      <div id="cardLedger" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Livre des recettes &amp; Notes PDF</h2><span class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">URSSAF / Comptable</span></div>
+            <p class="text-xs" style="color:#786B5E;">Rempli automatiquement à chaque pose validée (mode de paiement + note PDF conforme).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnToggleFreeInvoice" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Facture libre</button>
+            <button id="btnExportLedgerCsv" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Exporter Livre (CSV)</button>
+          </div>
+        </div>
+        <form id="freeInvoiceForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cliente / Élève</span><input id="inFreeCli" type="text" required placeholder="Julie M." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Libellé (ex. Journée Formation Gel)</span><input id="inFreeDesc" type="text" required placeholder="Formation Perfectionnement Gel (1 jour)" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inFreeAmt" type="number" min="1" step="0.5" required placeholder="350" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inFreePay" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Virement">Virement</option><option value="Espèces">Espèces</option></select></label>
+          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2"><button id="btnCancelFreeInv" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Créer &amp; ouvrir PDF</button></div>
+        </form>
+        <div id="ledgerPayBreakdown" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="ledgerList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5 min-w-0"></div>
       </div>
 
       <div id="cardHourlyHistory" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-          <div class="min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Historique automatique</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Courbe horaire &amp; suivi des semaines</h2></div>
-          <div class="flex flex-wrap items-center gap-2"><span id="prodRatioBadge" class="text-xs px-3 py-1 rounded-full font-medium"></span><button id="btnToggleManual" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Saisir une semaine</button></div>
+          <div class="min-w-0"><h2 class="font-grace text-2xl font-medium tracking-tight">Courbe horaire &amp; semaines</h2></div>
+          <div class="flex flex-wrap items-center gap-2"><span id="prodRatioBadge" class="text-xs px-3 py-1 rounded-full font-medium"></span><button id="btnToggleManual" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Saisir semaine</button></div>
         </div>
         <form id="weekForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#F5EFE6; border:1px solid #EAE0D0;">
           <input id="inEditId" type="hidden" value="" />
@@ -579,6 +641,7 @@
             <div class="hidden sm:block w-full overflow-x-auto rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><table class="w-full min-w-[460px] text-left border-collapse text-xs"><thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-3 px-3.5 font-medium">Semaine</th><th class="py-3 px-2 text-right font-medium">CA</th><th class="py-3 px-2 text-right font-medium">Heures</th><th class="py-3 px-2 text-right font-medium">€/h réel</th><th class="py-3 px-2 text-right font-medium">Net estimé</th><th class="py-3 px-3 text-right font-medium">Actions</th></tr></thead><tbody id="weeksTableBody" class="divide-y divide-[#EDE6DA] tabular-nums"></tbody></table></div>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -607,11 +670,17 @@
       </div>
     </section>
 
-    <section id="tab-studio" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
-      <div id="cardServices" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Rentabilité horaire &amp; doses produits</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Ma carte de prestations</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Ajuste tes prix, durées et doses produits (<code>0,5×</code> à <code>2×</code>) — ou fixe un coût matière direct. Classement automatique du plus au moins rentable en €/h.</p></div>
-          <button id="btnToggleAddService" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle prestation</button>
+    <section id="tab-studio" class="tab-panel hidden space-y-4 sm:space-y-5 min-w-0">
+      <div id="studioSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-3 gap-1 text-xs min-w-0">
+        <button type="button" data-studio-sub="services" class="studio-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate">Prestations</button>
+        <button type="button" data-studio-sub="stock" class="studio-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubStudioStock">Stock</button>
+        <button type="button" data-studio-sub="fixed" class="studio-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate">Charges fixes</button>
+      </div>
+
+      <div id="cardServices" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div class="min-w-0"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Ma carte de prestations</h2></div>
+          <button id="btnToggleAddService" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">+ Prestation</button>
         </div>
         <form id="serviceForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
           <input id="inSvcId" type="hidden" value="" />
@@ -632,10 +701,10 @@
         <div class="hidden sm:block w-full overflow-x-auto rounded-2xl min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><table class="w-full min-w-[540px] text-left border-collapse text-xs"><thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-3 px-3.5 font-medium">Prestation</th><th class="py-3 px-2 text-right font-medium">Prix TTC</th><th class="py-3 px-2 text-right font-medium">Durée</th><th class="py-3 px-2 text-right font-medium">Coût produits</th><th class="py-3 px-2 text-right font-medium">Rentabilité €/h</th><th class="py-3 px-3 text-right font-medium">Actions</th></tr></thead><tbody id="servicesTableBody" class="divide-y divide-[#EDE6DA] tabular-nums"></tbody></table></div>
       </div>
 
-      <div id="stockSection" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Alertes automatiques &amp; réassorts sur mesure</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Inventaire produits &amp; commande fournisseur</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Modifie librement chaque produit (prix, poses/pot, stock réel, seuil d’alerte) et réassortis en 1 tap.</p></div>
-          <div class="flex flex-wrap items-center gap-2"><span id="restockSpendPill" class="text-xs px-3 py-1.5 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#786B5E;"></span><button id="btnToggleAddProd" type="button" class="touch-btn text-xs px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouveau produit</button></div>
+      <div id="stockSection" class="hidden dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div class="min-w-0"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Inventaire &amp; réassorts</h2></div>
+          <div class="flex flex-wrap items-center gap-2"><span id="restockSpendPill" class="text-xs px-3 py-1.5 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#786B5E;"></span><button id="btnToggleAddProd" type="button" class="touch-btn text-xs px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Produit</button></div>
         </div>
         <div id="supplierOrderBox" class="hidden dore-champagne p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs min-w-0">
           <div class="space-y-1 min-w-0"><strong style="color:#2E251F;">Liste de réassort conseillée :</strong><div id="supplierOrderItems" style="color:#5C4F43;"></div></div>
@@ -655,10 +724,10 @@
         <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0"></div>
       </div>
 
-      <div id="cardFixedCosts" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Déduit automatiquement de ton net</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Répertoire des charges fixes mensuelles</h2></div>
-          <div class="dore-champagne px-4 py-2 rounded-2xl text-right shrink-0"><div class="text-xs" style="color:#786B5E;">Total charges actives</div><div id="fixedTotalDisplay" class="text-lg font-semibold tabular-nums"></div></div>
+      <div id="cardFixedCosts" class="hidden dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div class="min-w-0"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Charges fixes mensuelles</h2></div>
+          <div class="dore-champagne px-4 py-2 rounded-2xl text-right shrink-0"><div class="text-[11px]" style="color:#786B5E;">Total actif</div><div id="fixedTotalDisplay" class="text-base font-semibold tabular-nums"></div></div>
         </div>
         <div id="fixedCostsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs min-w-0"></div>
         <form id="fixedForm" class="flex flex-wrap items-end gap-2.5 pt-1 text-xs min-w-0">
@@ -669,7 +738,13 @@
       </div>
     </section>
 
-    <section id="tab-feux" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
+    <section id="tab-croissance" class="tab-panel hidden space-y-4 sm:space-y-5 min-w-0">
+      <div id="croissanceSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-2 gap-1 text-xs min-w-0">
+        <button type="button" data-croissance-sub="feux" class="croissance-sub-btn touch-btn py-2 px-3 rounded-xl font-medium cursor-pointer transition" id="btnSubCroisFeux">Feux verts embauche</button>
+        <button type="button" data-croissance-sub="simu" class="croissance-sub-btn touch-btn py-2 px-3 rounded-xl font-medium cursor-pointer transition">Simulateur</button>
+      </div>
+
+      <div id="croisPaneFeux" class="space-y-4 sm:space-y-5 min-w-0">
       <div id="goVerdictBanner" class="p-5 sm:p-6 rounded-3xl space-y-2 min-w-0"></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0" id="goGaugesGrid"></div>
       <div id="cardPubCash" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
@@ -684,9 +759,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Protection · La Garde</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Les 4 sécurités à verrouiller avant de te lancer</h2></div><span id="checkProgress" class="text-xs font-medium px-3 py-1 rounded-full tabular-nums" style="background:#F5EFE6; color:#9E783B;"></span></div>
         <div id="checklistItems" class="space-y-2.5 text-xs"></div>
       </div>
-    </section>
+      </div>
 
-    <section id="tab-simu" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
+      <div id="croisPaneSimu" class="hidden space-y-4 sm:space-y-5 min-w-0">
       <div class="dore-champagne px-4 sm:px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs min-w-0"><span>Teste chaque évolution sereinement <strong>avant</strong> de t’engager (relié à tes vraies charges fixes).</span><button id="btnSyncSimu" type="button" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Aligner sur mon tarif actuel</button></div>
       <div id="cardSim1" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Tarifs &amp; rythme</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Et si j’ajuste mon prix et mon temps de pose ?</h2></div><span id="sim1HourlyBadge" class="text-xs font-semibold px-3 py-1 rounded-full tabular-nums"></span></div>
@@ -719,6 +794,7 @@
           <div class="space-y-1.5"><div class="flex justify-between"><label for="sim3MatCost" style="color:#786B5E;">Produits, livrets &amp; accueil (€ / jour)</label><span id="vSim3MatCost" class="font-semibold tabular-nums"></span></div><input id="sim3MatCost" type="range" min="0" max="250" step="10" value="130" class="w-full cursor-pointer" /></div>
         </div>
         <div id="sim3Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs"></div>
+      </div>
       </div>
     </section>
 
@@ -767,11 +843,14 @@
       </div>
 
       <div id="cardFiscalParams" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
-        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Paramètres</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal &amp; objectifs de Jade</h2></div>
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Paramètres &amp; Mentions Factures PDF</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal, objectifs &amp; identité studio</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise (URSSAF ~24,6 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif heures de poses / semaine</span><input id="setTargetHours" type="number" min="5" max="45" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif tarif horaire (Feu vert · €/h)</span><input id="setTargetHourly" type="number" min="35" max="75" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Nom commercial (en-tête PDF)</span><input id="setBizName" type="text" placeholder="Le Studio Doré — Jade" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Adresse / Ville (en-tête PDF)</span><input id="setBizAddress" type="text" placeholder="La Garde (83130), Var" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">N° SIRET (affiché sur les notes PDF)</span><input id="setBizSiret" type="text" placeholder="Optionnel · 14 chiffres" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
         </div>
       </div>
 
@@ -789,12 +868,11 @@
     </section>
   </main>
 
-  <nav class="sm:hidden fixed safe-bottom-nav left-2.5 right-2.5 grid grid-cols-5 gap-1 p-1.5 rounded-2xl z-30 shadow-xl" style="background:rgba(255,255,255,0.97); backdrop-filter:blur(12px); border:1px solid #E8DFD1;">
-    <button type="button" data-tab="rdv" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>RDV</span></button>
+  <nav class="sm:hidden fixed safe-bottom-nav left-2.5 right-2.5 grid grid-cols-4 gap-1 p-1.5 rounded-2xl z-30 shadow-xl" style="background:rgba(255,255,255,0.97); backdrop-filter:blur(12px); border:1px solid #E8DFD1;">
+    <button type="button" data-tab="rdv" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Aujourd’hui</span></button>
     <button type="button" data-tab="clientes" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Clientes</span></button>
     <button type="button" data-tab="studio" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg><span>Studio</span></button>
-    <button type="button" data-tab="feux" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg><span>Feux GO</span></button>
-    <button type="button" data-tab="simu" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Simu</span></button>
+    <button type="button" data-tab="croissance" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg><span>Croissance</span></button>
   </nav>
 
   <script>
@@ -868,24 +946,37 @@
       if (!Array.isArray(st.importedHistoryUids)) st.importedHistoryUids = [];
       if (!st.onboardingDone || typeof st.onboardingDone !== 'object') st.onboardingDone = {};
       if (!Array.isArray(st.waitlist)) st.waitlist = st.isDemo ? defaultWaitlist() : [];
+      if (!Array.isArray(st.ledger)) st.ledger = [];
+      if (typeof st.invoiceSeq !== 'number' || isNaN(st.invoiceSeq)) st.invoiceSeq = st.ledger.length;
+      if (!st.settings) st.settings = { status: 'micro', targetHours: 20, targetHourly: 52 };
+      if (!st.settings.bizName) st.settings.bizName = 'Le Studio Doré — Jade';
+      if (!st.settings.bizAddress) st.settings.bizAddress = 'La Garde (83130), Var';
+      if (st.settings.bizSiret === undefined) st.settings.bizSiret = '';
       return st;
     }
     function makeDemoState() {
       const inv = defaultInventory(), svcs = defaultServices(), clients = defaultClients();
       const prodCostOf = (svc) => (svc.recipe || []).reduce((a, it) => { const p = inv.find((x) => x.id === it.productId); return a + (p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) * (it.qty || 1) : 0); }, 0);
-      const makeEntry = (sid, idx) => { const s = svcs.find((x) => x.id === sid); return { id: 500 + idx, serviceId: s.id, name: s.name, price: s.price, minutes: s.minutes, prodCost: prodCostOf(s), recipe: (s.recipe || []).map((r) => ({ ...r })) }; };
+      const demoNames = ['Camille Laurent', 'Sarah Benali', 'Chloé Roux', 'Inès Moreau', 'Léa Dubois', 'Camille Laurent', 'Sarah Benali', 'Inès Moreau', 'Léa Dubois', 'Chloé Roux', 'Camille Laurent', 'Sarah Benali'];
+      const demoPays = ['CB', 'CB', 'Espèces', 'CB', 'Virement', 'CB', 'Espèces', 'CB', 'CB', 'Espèces', 'CB', 'CB'];
+      const makeEntry = (sid, idx) => { const s = svcs.find((x) => x.id === sid); return { id: 500 + idx, serviceId: s.id, name: s.name, clientName: demoNames[idx % demoNames.length], date: isoDaysAgo(Math.max(1, 5 - Math.floor(idx / 3))), price: s.price, minutes: s.minutes, paymentMethod: demoPays[idx % demoPays.length], prodCost: prodCostOf(s), recipe: (s.recipe || []).map((r) => ({ ...r })) }; };
       const cwSeed = ['s_gainage','s_gainage','s_gainage','s_gainage_art','s_gainage_art','s_remplissage','s_remplissage','s_rallongement','s_pieds','s_pieds','s_pieds','s_depose'], today = todayIso();
-      return ensureStateShape({ isDemo: true, settings: { status: 'micro', targetHours: 20, targetHourly: 52 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwSeed.map((sid, i) => makeEntry(sid, i)) }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
+      const cwEntries = cwSeed.map((sid, i) => makeEntry(sid, i));
+      const yr = new Date().getFullYear();
+      const demoLedger = cwEntries.slice(-6).map((e, i) => ({ id: 'l_demo_' + i, entryId: e.id, number: `SD-${yr}-${String(i + 1).padStart(3, '0')}`, date: e.date, clientName: e.clientName, description: e.name, amount: e.price, paymentMethod: e.paymentMethod, status: 'micro' }));
+      return ensureStateShape({ isDemo: true, invoiceSeq: demoLedger.length, settings: { status: 'micro', targetHours: 20, targetHourly: 52, bizName: 'Le Studio Doré — Jade', bizAddress: 'La Garde (83130), Var', bizSiret: '' }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), ledger: demoLedger, restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', paymentMethod: 'Espèces', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', paymentMethod: 'Virement', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwEntries }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
     }
     function makeEmptyKeepConfig(prev, clearClients) {
       return ensureStateShape({
         isDemo: false,
+        invoiceSeq: 0,
         settings: { ...prev.settings },
         inventory: prev.inventory.map((p) => ({ ...p })),
         services: prev.services.map((s) => ({ ...s, recipe: (s.recipe || []).map((r) => ({ ...r })) })),
         fixedCosts: prev.fixedCosts.map((f) => ({ ...f })),
         clients: clearClients ? [] : prev.clients.map((c) => ({ ...c })),
         waitlist: clearClients ? [] : (prev.waitlist || []).map((w) => ({ ...w })),
+        ledger: [],
         restockSpendMonth: 0,
         appointments: [],
         currentWeek: { id: Date.now(), label: 'Sem. 1 (en cours)', entries: [] },
@@ -900,7 +991,7 @@
       });
     }
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
-    let activeTab = 'rdv', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [];
+    let activeTab = 'rdv', rdvSubTab = 'queue', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [];
     const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const fmt = (n) => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
@@ -932,7 +1023,7 @@
     function snapshotState() { return JSON.stringify(appState); }
 
     // Modal Lifecycle Helpers (Backdrop + Escape + Body Scroll Lock)
-    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer'];
+    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal'];
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'));
       document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -945,7 +1036,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (typeof tourActive !== 'undefined' && tourActive) { closeVisualTour(); return; }
-      ['auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
+      ['invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModalById(id);
       });
     });
@@ -981,6 +1072,33 @@
       if (cli) { cli.visits = Number(cli.visits || 0) + 1; cli.totalSpent = Number(cli.totalSpent || 0) + Number(amount || 0); if (!cli.lastVisit || (dateIso && dateIso >= cli.lastVisit)) cli.lastVisit = dateIso; if (!cli.favoriteServiceId) cli.favoriteServiceId = serviceId; }
       else appState.clients.push({ id: 'c_' + Date.now() + Math.random(), name: clientName.trim(), contact: '', favoriteServiceId: serviceId, notes: '', visits: 1, noShows: 0, totalSpent: Number(amount || 0), lastVisit: dateIso || todayIso() });
     }
+    function adjustClientStats(clientName, visitsDelta, amountDelta) {
+      if (!clientName || !clientName.trim()) return;
+      const target = norm(clientName);
+      const cli = appState.clients.find((c) => norm(c.name) === target);
+      if (!cli) return;
+      cli.visits = Math.max(0, Number(cli.visits || 0) + Number(visitsDelta || 0));
+      cli.totalSpent = Math.max(0, Number((Number(cli.totalSpent || 0) + Number(amountDelta || 0)).toFixed(2)));
+    }
+    function nextInvoiceNumber() {
+      appState.invoiceSeq = Number(appState.invoiceSeq || 0) + 1;
+      return `SD-${new Date().getFullYear()}-${String(appState.invoiceSeq).padStart(3, '0')}`;
+    }
+    function recordLedgerEntry(info) {
+      const rec = {
+        id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        entryId: info.entryId || null,
+        number: nextInvoiceNumber(),
+        date: info.date || todayIso(),
+        clientName: info.clientName || 'Cliente comptoir',
+        description: info.description || 'Prestation onglerie',
+        amount: Number(info.amount || 0),
+        paymentMethod: info.paymentMethod || 'CB',
+        status: appState.settings.status || 'micro'
+      };
+      appState.ledger.push(rec);
+      return rec;
+    }
     function validateAppointment(apptId, silent) {
       const a = appState.appointments.find((x) => x.id === apptId && x.status === 'pending'); if (!a) return false;
       const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0]; if (!svc) return false;
@@ -988,22 +1106,114 @@
       const finalPrice = Number(svc.price) + (a.extraArt ? Number(artSvc.price || 10) : 0), finalMin = Number(a.customMinutes || svc.minutes) + (a.extraArt ? Number(artSvc.minutes || 15) : 0);
       const recipe = [...(svc.recipe || []).map((r) => ({ ...r }))]; if (a.extraArt) recipe.push({ productId: 'p_art', qty: 1 });
       const prodCost = getServiceProdCost(svc) + (a.extraArt ? getServiceProdCost(artSvc) : 0);
-      appState.currentWeek.entries.push({ id: Date.now() + Math.random(), serviceId: svc.id, name: svc.name + (a.extraArt ? ' + Art' : ''), clientName: a.clientName, price: finalPrice, minutes: finalMin, prodCost, recipe });
+      const pay = a.paymentMethod || 'CB';
+      const entryId = Date.now() + Math.random();
+      const desc = svc.name + (a.extraArt ? ' + Art' : '');
+      appState.currentWeek.entries.push({ id: entryId, serviceId: svc.id, name: desc, clientName: a.clientName, date: a.date || todayIso(), price: finalPrice, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
       consumeRecipe(recipe); recordClientVisit(a.clientName, svc.id, finalPrice, a.date || todayIso());
-      a.status = 'validated'; appState.isDemo = false;
-      if (!silent) { saveState(); renderAll(); showToast(`${a.clientName} validée (${fmt(finalPrice)}) · Stock & fiche mis à jour`); }
+      recordLedgerEntry({ entryId, date: a.date || todayIso(), clientName: a.clientName, description: desc, amount: finalPrice, paymentMethod: pay });
+      a.status = 'validated'; openApptMenuId = null; appState.isDemo = false;
+      if (!silent) { saveState(); renderAll(); showToast(`${a.clientName} validée (${fmt(finalPrice)} · ${pay}) ✓`); }
       return true;
     }
-    function tapWalkInService(serviceId) { const svc = appState.services.find((x) => x.id === serviceId); if (!svc) return; const recipe = (svc.recipe || []).map((r) => ({ ...r })); appState.currentWeek.entries.push({ id: Date.now() + Math.random(), serviceId: svc.id, name: svc.name, price: Number(svc.price), minutes: Number(svc.minutes), prodCost: getServiceProdCost(svc), recipe }); consumeRecipe(recipe); appState.isDemo = false; saveState(); renderAll(); showToast(`+1 ${svc.name} ajoutée`); }
-    function undoLastPose() { const entries = appState.currentWeek.entries; if (!entries.length) return; const snap = snapshotState(); const rem = entries.pop(); restoreRecipe(rem.recipe); saveState(); renderAll(); showToast(`${rem.name} annulée (stock restauré)`, snap); }
+    function tapWalkInService(serviceId) {
+      const svc = appState.services.find((x) => x.id === serviceId); if (!svc) return;
+      const payEl = document.getElementById('inQuickPosePay');
+      const pay = payEl ? payEl.value : 'CB';
+      const recipe = (svc.recipe || []).map((r) => ({ ...r }));
+      const entryId = Date.now() + Math.random();
+      appState.currentWeek.entries.push({ id: entryId, serviceId: svc.id, name: svc.name, clientName: '', date: todayIso(), price: Number(svc.price), minutes: Number(svc.minutes), paymentMethod: pay, prodCost: getServiceProdCost(svc), recipe });
+      consumeRecipe(recipe);
+      recordLedgerEntry({ entryId, date: todayIso(), clientName: 'Cliente sans RDV', description: svc.name, amount: Number(svc.price), paymentMethod: pay });
+      appState.isDemo = false; saveState(); renderAll(); showToast(`+1 ${svc.name} (${pay}) ajoutée`);
+    }
+    function undoLastPose() {
+      const entries = appState.currentWeek.entries; if (!entries.length) return;
+      removeSpecificPose(entries[entries.length - 1].id);
+    }
     function removeSpecificPose(entryId) {
       const idx = appState.currentWeek.entries.findIndex((e) => String(e.id) === String(entryId));
       if (idx === -1) return;
       const snap = snapshotState();
       const [rem] = appState.currentWeek.entries.splice(idx, 1);
       restoreRecipe(rem.recipe);
+      if (rem.clientName) adjustClientStats(rem.clientName, -1, -rem.price);
+      appState.ledger = (appState.ledger || []).filter((l) => String(l.entryId) !== String(rem.id));
+      if (editingPoseId === String(rem.id)) editingPoseId = null;
       saveState(); renderAll();
-      showToast(`${rem.name} retirée (stock restauré)`, snap);
+      showToast(`${rem.name}${rem.clientName ? ' (' + rem.clientName + ')' : ''} retirée · stock & fiche ajustés`, snap);
+    }
+    function editValidatedPose(entryId, newSvcId, newPrice, newMin, newPay) {
+      const e = appState.currentWeek.entries.find((x) => String(x.id) === String(entryId));
+      if (!e) return;
+      const newSvc = appState.services.find((s) => s.id === newSvcId);
+      const snap = snapshotState();
+      const oldPrice = Number(e.price || 0);
+      restoreRecipe(e.recipe);
+      const finalRecipe = newSvc ? (newSvc.recipe || []).map((r) => ({ ...r })) : (e.recipe || []);
+      const finalProdCost = newSvc ? getServiceProdCost(newSvc) : Number(e.prodCost || 0);
+      consumeRecipe(finalRecipe);
+      e.serviceId = newSvc ? newSvc.id : e.serviceId;
+      e.name = newSvc ? newSvc.name : e.name;
+      e.price = Math.max(0, Number(newPrice));
+      e.minutes = Math.max(5, Number(newMin));
+      e.paymentMethod = newPay || e.paymentMethod || 'CB';
+      e.prodCost = finalProdCost;
+      e.recipe = finalRecipe;
+      if (e.clientName && e.price !== oldPrice) adjustClientStats(e.clientName, 0, e.price - oldPrice);
+      const led = (appState.ledger || []).find((l) => String(l.entryId) === String(e.id));
+      if (led) { led.description = e.name; led.amount = e.price; led.paymentMethod = e.paymentMethod; }
+      editingPoseId = null;
+      saveState(); renderAll();
+      showToast(`Prestation modifiée : ${e.name} (${fmt(e.price)} · ${e.paymentMethod}) · stock & fiche à jour ✓`, snap);
+    }
+    function buildInvoicePlainText(inv) {
+      const s = appState.settings, isEurl = inv.status === 'eurl';
+      const ht = isEurl ? (inv.amount / 1.2) : inv.amount, tva = isEurl ? (inv.amount - ht) : 0;
+      return [
+        `${s.bizName || 'Le Studio Doré — Jade'} · ${s.bizAddress || 'La Garde (83130), Var'}${s.bizSiret ? ' · SIRET ' + s.bizSiret : ''}`,
+        `NOTE / FACTURE N° ${inv.number} — Date : ${fmtDateFr(inv.date)}/${String(inv.date || '').slice(0, 4)}`,
+        `Cliente : ${inv.clientName}`,
+        `Prestation : ${inv.description}`,
+        isEurl ? `Total HT : ${fmtDec(ht)} | TVA (20 %) : ${fmtDec(tva)} | Total TTC : ${fmtDec(inv.amount)}` : `Total TTC : ${fmtDec(inv.amount)} (TVA non applicable, art. 293 B du CGI)`,
+        `Règlement acquitté par : ${inv.paymentMethod}`
+      ].join('\n');
+    }
+    function openInvoiceModal(inv) {
+      if (!inv) return;
+      currentInvoiceData = inv;
+      const s = appState.settings, isEurl = inv.status === 'eurl';
+      const ht = isEurl ? (inv.amount / 1.2) : inv.amount, tva = isEurl ? (inv.amount - ht) : 0;
+      const dateFull = inv.date ? inv.date.split('-').reverse().join('/') : todayIso().split('-').reverse().join('/');
+      document.getElementById('invoicePrintSheet').innerHTML = `
+        <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#EAE0D0]">
+          <div class="space-y-0.5">
+            <div class="font-grace text-2xl font-medium" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré — Jade')}</div>
+            <div style="color:#786B5E;">${esc(s.bizAddress || 'La Garde (83130), Var')}</div>
+            ${s.bizSiret ? `<div class="tabular-nums" style="color:#786B5E;">SIRET : ${esc(s.bizSiret)}</div>` : ''}
+          </div>
+          <div class="text-right space-y-0.5 shrink-0">
+            <div class="text-[11px] uppercase tracking-wider font-semibold" style="color:#9E783B;">${isEurl ? 'Facture' : 'Note de prestation'}</div>
+            <div class="font-semibold tabular-nums">N° ${esc(inv.number)}</div>
+            <div class="tabular-nums" style="color:#786B5E;">Le ${esc(dateFull)}</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2" style="background:#FAF7F2; border:1px solid #EFE8DC;">
+          <div><span style="color:#786B5E;">Cliente :</span> <strong>${esc(inv.clientName)}</strong></div>
+          <div><span style="color:#786B5E;">Règlement :</span> <strong>${esc(inv.paymentMethod)} · Acquitté</strong></div>
+        </div>
+        <table class="w-full text-left border-collapse">
+          <thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-2 font-medium">Désignation</th><th class="py-2 text-right font-medium">${isEurl ? 'HT' : 'Montant'}</th></tr></thead>
+          <tbody><tr style="border-bottom:1px solid #F2ECE1;"><td class="py-3 font-medium">${esc(inv.description)}</td><td class="py-3 text-right font-semibold tabular-nums">${fmtDec(ht)}</td></tr></tbody>
+        </table>
+        <div class="space-y-1 text-right tabular-nums">
+          ${isEurl ? `<div style="color:#786B5E;">Total HT : <strong>${fmtDec(ht)}</strong></div><div style="color:#786B5E;">TVA (20 %) : <strong>${fmtDec(tva)}</strong></div>` : ''}
+          <div class="text-base font-semibold pt-1" style="color:#2E251F;">Total TTC payé : ${fmtDec(inv.amount)}</div>
+        </div>
+        <div class="pt-3 border-t border-[#EAE0D0] text-[11px] leading-relaxed" style="color:#8F8173;">
+          ${isEurl ? 'Facture acquittée. Merci pour votre confiance au Studio Doré.' : 'TVA non applicable, art. 293 B du CGI. Note acquittée — merci pour votre confiance au Studio Doré.'}
+        </div>`;
+      openModalById('invoiceModal');
     }
 
     function matchServiceWithScore(summary) {
@@ -1086,11 +1296,31 @@
       document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2E251F' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FAF7F2' : '#786B5E'; });
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
 
+      const pendingAllCount = appState.appointments.filter((a) => a.status === 'pending').length;
+      const activeWaitlist = (appState.waitlist || []).filter((w) => w.status === 'waiting');
+      document.getElementById('btnSubRdvQueue').textContent = pendingAllCount > 0 ? `RDV (${pendingAllCount})` : 'RDV du jour';
+      document.getElementById('btnSubRdvWait').textContent = `Attente (${activeWaitlist.length})`;
+      document.getElementById('btnSubStudioStock').textContent = lowItems.length > 0 ? `Stock (${lowItems.length} bas)` : 'Stock';
+      document.getElementById('btnSubCroisFeux').textContent = `Feux verts (${m.goCount}/4)`;
+
+      document.querySelectorAll('.rdv-sub-btn').forEach((b) => { const act = b.dataset.rdvSub === rdvSubTab; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#6F6255'; });
+      document.getElementById('rdvPaneQueue').classList.toggle('hidden', rdvSubTab !== 'queue');
+      document.getElementById('rdvPaneWaitlist').classList.toggle('hidden', rdvSubTab !== 'waitlist');
+      document.getElementById('rdvPaneHistory').classList.toggle('hidden', rdvSubTab !== 'history');
+
+      document.querySelectorAll('.studio-sub-btn').forEach((b) => { const act = b.dataset.studioSub === studioSubTab; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#6F6255'; });
+      document.getElementById('cardServices').classList.toggle('hidden', studioSubTab !== 'services');
+      document.getElementById('stockSection').classList.toggle('hidden', studioSubTab !== 'stock');
+      document.getElementById('cardFixedCosts').classList.toggle('hidden', studioSubTab !== 'fixed');
+
+      document.querySelectorAll('.croissance-sub-btn').forEach((b) => { const act = b.dataset.croissanceSub === croissanceSubTab; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#6F6255'; });
+      document.getElementById('croisPaneFeux').classList.toggle('hidden', croissanceSubTab !== 'feux');
+      document.getElementById('croisPaneSimu').classList.toggle('hidden', croissanceSubTab !== 'simu');
+
       const hrEl = document.getElementById('topHourly'); hrEl.textContent = m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : '—'; hrEl.style.color = m.avgHourly >= s.targetHourly ? '#2F6B54' : (m.avgHourly >= 45 ? '#9B641E' : (m.avgHourly > 0 ? '#A04444' : '#2E251F'));
       document.getElementById('topHourlySub').textContent = `Cible La Garde : ≥ ${s.targetHourly} €/h`;
       document.getElementById('topNet').textContent = m.nbW > 0 ? fmt(m.monthNet) : '—';
       document.getElementById('topNetSub').textContent = m.nbW > 0 ? `CA ~${fmt(m.monthCa)}/m · ${m.occPct} %` : 'Valide ton 1er RDV';
-      const activeWaitlist = (appState.waitlist || []).filter((w) => w.status === 'waiting');
       const refEl = document.getElementById('topRefusals'); refEl.textContent = `${m.refusalsCount} / 15`; refEl.style.color = m.g2 ? '#2F6B54' : '#2E251F';
       document.getElementById('topRefusalsSub').textContent = activeWaitlist.length > 0 ? `${plural(activeWaitlist.length, 'en attente', 'en attente')} · ${m.topDays.slice(0, 2).join(', ') || 'prêt'}` : (m.topDays.length ? `Top : ${m.topDays.join(' · ')}` : 'Note chaque refus (+1)');
       const goEl = document.getElementById('topGoScore'); goEl.textContent = `${m.goCount} / 4`; goEl.style.color = m.goCount === 4 ? '#E8CFA1' : '#FAF7F2';
@@ -1099,7 +1329,7 @@
       const cw = appState.currentWeek, cwTot = getWeekTotals(cw);
       document.getElementById('currentWeekPill').textContent = cw.label;
       const pending = appState.appointments.filter((a) => a.status === 'pending').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-      const valAllBtn = document.getElementById('btnValidateAll'); valAllBtn.textContent = pending.length > 0 ? `Tout valider (${pending.length} RDV)` : 'Tout est à jour ✓'; valAllBtn.disabled = pending.length === 0; valAllBtn.style.opacity = pending.length === 0 ? '0.5' : '1';
+      const valAllBtn = document.getElementById('btnValidateAll'); valAllBtn.textContent = pending.length > 0 ? `Tout valider (${pending.length})` : 'À jour ✓'; valAllBtn.disabled = pending.length === 0; valAllBtn.style.opacity = pending.length === 0 ? '0.5' : '1';
 
       document.getElementById('clientsDatalist').innerHTML = appState.clients.map((c) => `<option value="${esc(c.name)}"></option>`).join('');
       const svcOpts = appState.services.map((sv) => `<option value="${sv.id}">${esc(sv.name)} (${fmt(sv.price)} · ${sv.minutes} min)</option>`).join('');
@@ -1110,8 +1340,33 @@
       document.getElementById('pendingApptsList').innerHTML = pending.length === 0
         ? `<div class="p-5 rounded-2xl text-center space-y-3 text-xs" style="background:#FAF7F2; border:1px dashed #DFD2BE; color:#786B5E;"><div>Aucun rendez-vous en attente.</div><div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-empty-import class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchroniser mon calendrier</button><button type="button" data-empty-new-rdv class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Ajouter mon 1er RDV</button></div></div>`
         : pending.map((a) => {
-            const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], pCost = getServiceProdCost(svc) + (a.extraArt ? getServiceProdCost(artSvcRef) : 0), totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0);
-            return `<div class="p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EAE0D0;"><div class="flex items-start gap-3 min-w-0 flex-1"><div class="px-2.5 py-1.5 rounded-xl text-center shrink-0 tabular-nums" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="font-semibold">${esc(a.time || '—')}</div><div style="color:#9E783B;">${fmtDateFr(a.date)}</div></div><div class="min-w-0 flex-1 space-y-1.5"><div class="font-semibold text-sm truncate">${esc(a.clientName)}</div><div class="flex flex-wrap items-center gap-1.5 min-w-0" style="color:#786B5E;"><select data-appt-svc="${a.id}" class="dore-input max-w-full px-2.5 py-1.5 rounded-lg text-xs font-medium" style="background:#FFFFFF;">${appState.services.map((sv) => `<option value="${sv.id}" ${sv.id === a.serviceId ? 'selected' : ''}>${esc(sv.name)}</option>`).join('')}</select><span class="tabular-nums font-semibold" style="color:#2E251F;">${fmt(totPrice)}</span><span class="tabular-nums">· ${totMin} min · prod. ~${fmtDec(pCost)}</span>${a.extraArt ? `<span class="px-2 py-0.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Nail Art</span>` : ''}</div></div></div><div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" data-appt-art="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:${a.extraArt ? '#FDF7EB' : '#FFFFFF'}; color:${a.extraArt ? '#9E783B' : '#786B5E'}; border:1px solid ${a.extraArt ? '#DFC28C' : '#E6DCCB'};">${a.extraArt ? '✓ Nail Art' : '+ Nail Art'}</button><button type="button" data-appt-noshow="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">Annulé</button><button type="button" data-appt-ok="${a.id}" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">Valider</button><button type="button" data-appt-del="${a.id}" aria-label="Supprimer ce RDV" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto sm:ml-0" style="background:#FFFFFF; color:#8F8173; border:1px solid #EAE0D0;">✕</button></div></div>`;
+            const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0), pay = a.paymentMethod || 'CB', isMenuOpen = openApptMenuId === a.id;
+            return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid ${isMenuOpen ? '#DFC28C' : '#EAE0D0'};">
+              <div class="flex items-center justify-between gap-2.5 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div class="px-2.5 py-1.5 rounded-xl text-center shrink-0 tabular-nums" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="font-semibold">${esc(a.time || '—')}</div><div class="text-[11px]" style="color:#9E783B;">${fmtDateFr(a.date)}</div></div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-sm truncate">${esc(a.clientName)}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] mt-0.5" style="color:#786B5E;">
+                      <span class="truncate font-medium" style="color:#5C4F43;">${esc(svc ? svc.name : 'Prestation')}${a.extraArt ? ' + Art' : ''}</span>
+                      <span class="tabular-nums font-semibold" style="color:#2E251F;">· ${fmt(totPrice)}</span>
+                      <span class="tabular-nums">· ${totMin}m</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input px-2 py-1.5 rounded-full text-[11px] font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm === 'Espèces' ? 'Esp.' : (pm === 'Virement' ? 'Vir.' : 'CB')}</option>`).join('')}</select>
+                  <button type="button" data-appt-ok="${a.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">✓ Valider</button>
+                  <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="touch-btn w-9 h-9 rounded-full font-bold cursor-pointer" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
+                </div>
+              </div>
+              ${isMenuOpen ? `<div class="pt-2.5 border-t border-[#EAE0D0] flex flex-wrap items-center gap-2">
+                <select data-appt-svc="${a.id}" class="dore-input flex-1 min-w-[160px] px-2.5 py-1.5 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${appState.services.map((sv) => `<option value="${sv.id}" ${sv.id === a.serviceId ? 'selected' : ''}>${esc(sv.name)} (${fmt(sv.price)})</option>`).join('')}</select>
+                <button type="button" data-appt-art="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:${a.extraArt ? '#FDF7EB' : '#FFFFFF'}; color:${a.extraArt ? '#9E783B' : '#5C4F43'}; border:1px solid ${a.extraArt ? '#DFC28C' : '#E6DCCB'};">${a.extraArt ? '✓ Nail Art' : '+ Nail Art'}</button>
+                <button type="button" data-appt-noshow="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">Annulé</button>
+                <button type="button" data-appt-del="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#8F8173; border:1px solid #EAE0D0;">Supprimer</button>
+              </div>` : ''}
+            </div>`;
           }).join('');
 
       document.getElementById('cwPoses').textContent = cwTot.posesCount; document.getElementById('cwCa').textContent = fmt(cwTot.ca); document.getElementById('cwHours').textContent = cwTot.hours.toFixed(1).replace('.', ',') + ' h'; document.getElementById('cwProd').textContent = fmtDec(cwTot.prod); document.getElementById('cwNet').textContent = cwTot.hours > 0 ? fmt(calcWeekNet(cwTot.ca, cwTot.prod, s.status)) : '—';
@@ -1123,11 +1378,45 @@
       valListBtn.classList.toggle('hidden', !hasPoses);
       if (hasPoses) {
         const isOpen = !document.getElementById('validatedPosesDrawer').classList.contains('hidden');
-        valListBtn.textContent = isOpen ? `Masquer les ${plural(cwTot.posesCount, 'pose', 'poses')} ▴` : `Détail (${plural(cwTot.posesCount, 'pose', 'poses')}) ▾`;
-        document.getElementById('validatedPosesList').innerHTML = [...cw.entries].reverse().map((e) => `<div class="px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="min-w-0"><strong class="block truncate">${esc(e.name)}${e.clientName ? ` · <span class="font-normal" style="color:#9E783B;">${esc(e.clientName)}</span>` : ''}</strong><span class="tabular-nums text-[11px]" style="color:#786B5E;">${fmt(e.price)} · ${e.minutes} min · prod. ${fmtDec(e.prodCost)}</span></div><button type="button" data-del-pose="${e.id}" aria-label="Retirer cette pose" class="touch-btn px-2.5 py-1 rounded-full text-xs cursor-pointer shrink-0" style="background:#F9ECEB; color:#A04444;">Retirer</button></div>`).join('');
+        valListBtn.textContent = isOpen ? `Masquer (${cwTot.posesCount}) ▴` : `Détail (${plural(cwTot.posesCount, 'pose', 'poses')}) ▾`;
+        document.getElementById('validatedPosesList').innerHTML = [...cw.entries].reverse().map((e) => {
+          const isEd = editingPoseId === String(e.id), pay = e.paymentMethod || 'CB';
+          if (isEd) {
+            return `<div class="p-3 rounded-xl space-y-2.5 text-xs" style="background:#FDF7EB; border:1px solid #DFC28C;">
+              <div class="font-semibold" style="color:#2E251F;">Modifier la pose${e.clientName ? ' de ' + esc(e.clientName) : ''} :</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <select data-ep-svc="${e.id}" class="col-span-2 dore-input px-2.5 py-2 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${appState.services.map((sv) => `<option value="${sv.id}" ${sv.id === e.serviceId ? 'selected' : ''}>${esc(sv.name)} (${fmt(sv.price)})</option>`).join('')}</select>
+                <input type="number" min="0" step="1" data-ep-price="${e.id}" value="${e.price}" aria-label="Prix €" class="dore-input px-2.5 py-2 rounded-xl text-xs tabular-nums" style="background:#FFFFFF;" placeholder="Prix €" />
+                <input type="number" min="5" step="5" data-ep-min="${e.id}" value="${e.minutes}" aria-label="Durée min" class="dore-input px-2.5 py-2 rounded-xl text-xs tabular-nums" style="background:#FFFFFF;" placeholder="Min" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <select data-ep-pay="${e.id}" class="dore-input px-2.5 py-1.5 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-ep-cancel="${e.id}" class="touch-btn px-3 py-1.5 rounded-full text-xs cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">Annuler</button>
+                  <button type="button" data-ep-save="${e.id}" class="touch-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer</button>
+                </div>
+              </div>
+            </div>`;
+          }
+          return `<div class="px-3 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="min-w-0 flex-1"><strong class="block truncate">${esc(e.name)}${e.clientName ? ` · <span class="font-normal" style="color:#9E783B;">${esc(e.clientName)}</span>` : ''}</strong><span class="tabular-nums text-[11px]" style="color:#786B5E;">${fmt(e.price)} · ${e.minutes} min · <strong>${esc(pay)}</strong> · prod. ${fmtDec(e.prodCost)}</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-edit-pose="${e.id}" class="touch-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-pdf-pose="${e.id}" class="touch-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">PDF</button><button type="button" data-del-pose="${e.id}" aria-label="Retirer cette pose" class="touch-btn px-2.5 py-1 rounded-full text-xs cursor-pointer" style="background:#F9ECEB; color:#A04444;">Retirer</button></div></div>`;
+        }).join('');
       } else {
         document.getElementById('validatedPosesDrawer').classList.add('hidden');
       }
+
+      const ledgerArr = [...(appState.ledger || [])].reverse();
+      const payTotals = { CB: 0, Espèces: 0, Virement: 0 };
+      ledgerArr.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : 'CB'; payTotals[k] += Number(l.amount || 0); });
+      const totLed = payTotals.CB + payTotals.Espèces + payTotals.Virement;
+      document.getElementById('ledgerPayBreakdown').innerHTML = [
+        `<span class="px-3 py-1 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#FAF7F2;">Total : ${fmt(totLed)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">CB : ${fmt(payTotals.CB)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">Espèces : ${fmt(payTotals.Espèces)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">Virement : ${fmt(payTotals.Virement)}</span>`
+      ].join('');
+      document.getElementById('ledgerList').innerHTML = ledgerArr.length === 0
+        ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Ton livre des recettes se remplit automatiquement dès que tu valides un RDV ou crées une facture libre.</div>`
+        : ledgerArr.slice(0, 40).map((l) => `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold tabular-nums" style="color:#9E783B;">${esc(l.number)}</span><strong class="truncate">${esc(l.clientName)}</strong><span class="truncate" style="color:#786B5E;">· ${esc(l.description)}</span></div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(l.date)} · ${esc(l.paymentMethod)}</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmt(l.amount)}</strong><button type="button" data-open-ledger-pdf="${l.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5CFA8;">PDF</button></div></div>`).join('');
 
       document.getElementById('serviceTapGrid').innerHTML = appState.services.map((sv) => `<button type="button" data-walkin-svc="${sv.id}" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F; border:1px solid #E5D9C5;">+1 ${esc(sv.name)} (${fmt(sv.price)})</button>`).join('');
 
@@ -1224,6 +1513,7 @@
 
       renderSimulators(m);
       setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
+      setInputIfNotFocused('setBizName', s.bizName || ''); setInputIfNotFocused('setBizAddress', s.bizAddress || ''); setInputIfNotFocused('setBizSiret', s.bizSiret || '');
       bindDynamicEvents();
       if (typeof updateAuraBadgeAndPulse === 'function') updateAuraBadgeAndPulse();
     }
@@ -1231,9 +1521,40 @@
     function bindDynamicEvents() {
       document.querySelectorAll('[data-empty-import]').forEach((b) => b.addEventListener('click', () => openImportModal('upcoming')));
       document.querySelectorAll('[data-empty-new-rdv]').forEach((b) => b.addEventListener('click', () => { document.getElementById('apptForm').classList.remove('hidden'); document.getElementById('inApptClient').focus(); }));
+      document.querySelectorAll('[data-appt-pay]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptPay); if (a) { a.paymentMethod = sel.value; saveState(); } }));
+      document.querySelectorAll('[data-appt-menu]').forEach((b) => b.addEventListener('click', () => { openApptMenuId = openApptMenuId === b.dataset.apptMenu ? null : b.dataset.apptMenu; renderAll(); }));
       document.querySelectorAll('[data-appt-svc]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptSvc); if (a) { a.serviceId = sel.value; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-art]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptArt); if (a) { a.extraArt = !a.extraArt; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-ok]').forEach((b) => b.addEventListener('click', () => validateAppointment(b.dataset.apptOk, false)));
+      document.querySelectorAll('[data-edit-pose]').forEach((b) => b.addEventListener('click', () => { editingPoseId = String(b.dataset.editPose); renderAll(); }));
+      document.querySelectorAll('[data-ep-cancel]').forEach((b) => b.addEventListener('click', () => { editingPoseId = null; renderAll(); }));
+      document.querySelectorAll('[data-ep-svc]').forEach((sel) => sel.addEventListener('change', () => {
+        const eid = sel.dataset.epSvc, sv = appState.services.find((s) => s.id === sel.value);
+        if (!sv) return;
+        const pIn = document.querySelector(`[data-ep-price="${eid}"]`), mIn = document.querySelector(`[data-ep-min="${eid}"]`);
+        if (pIn) pIn.value = sv.price; if (mIn) mIn.value = sv.minutes;
+      }));
+      document.querySelectorAll('[data-ep-save]').forEach((b) => b.addEventListener('click', () => {
+        const eid = b.dataset.epSave;
+        const svcId = (document.querySelector(`[data-ep-svc="${eid}"]`) || {}).value;
+        const price = (document.querySelector(`[data-ep-price="${eid}"]`) || {}).value;
+        const mins = (document.querySelector(`[data-ep-min="${eid}"]`) || {}).value;
+        const pay = (document.querySelector(`[data-ep-pay="${eid}"]`) || {}).value;
+        editValidatedPose(eid, svcId, price, mins, pay);
+      }));
+      document.querySelectorAll('[data-pdf-pose]').forEach((b) => b.addEventListener('click', () => {
+        const eid = b.dataset.pdfPose;
+        let inv = (appState.ledger || []).find((l) => String(l.entryId) === String(eid));
+        if (!inv) {
+          const e = appState.currentWeek.entries.find((x) => String(x.id) === String(eid));
+          if (e) inv = { number: `SD-${new Date().getFullYear()}-PROV`, date: e.date || todayIso(), clientName: e.clientName || 'Cliente Studio', description: e.name, amount: e.price, paymentMethod: e.paymentMethod || 'CB', status: appState.settings.status || 'micro' };
+        }
+        openInvoiceModal(inv);
+      }));
+      document.querySelectorAll('[data-open-ledger-pdf]').forEach((b) => b.addEventListener('click', () => {
+        const inv = (appState.ledger || []).find((l) => l.id === b.dataset.openLedgerPdf);
+        if (inv) openInvoiceModal(inv);
+      }));
       document.querySelectorAll('[data-appt-noshow]').forEach((b) => b.addEventListener('click', () => {
         const a = appState.appointments.find((x) => x.id === b.dataset.apptNoshow); if (!a) return;
         const snap = snapshotState(); a.status = 'noshow';
@@ -1254,9 +1575,9 @@
         const w = (appState.waitlist || []).find((x) => x.id === b.dataset.wlBook); if (!w) return;
         const snap = snapshotState();
         w.status = 'booked';
-        appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName: w.name, serviceId: w.serviceId || (appState.services[0] ? appState.services[0].id : ''), date: nextIsoForDay(w.day), time: '14:00', extraArt: false, status: 'pending' });
-        appState.isDemo = false; saveState(); renderAll();
-        document.getElementById('cardRdvQueue').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName: w.name, serviceId: w.serviceId || (appState.services[0] ? appState.services[0].id : ''), date: nextIsoForDay(w.day), time: '14:00', paymentMethod: 'CB', extraArt: false, status: 'pending' });
+        appState.isDemo = false; rdvSubTab = 'queue'; saveState(); renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(`${w.name} passée en RDV (${w.day}) ✓`, snap);
       }));
       document.querySelectorAll('[data-wl-del]').forEach((b) => b.addEventListener('click', () => {
@@ -1273,7 +1594,7 @@
       document.querySelectorAll('[data-del-week]').forEach((b) => b.addEventListener('click', () => { const w = appState.weeks.find((x) => String(x.id) === b.dataset.delWeek); if (!w) return; const snap = snapshotState(); if (document.getElementById('inEditId').value === b.dataset.delWeek) clearEditMode(); appState.weeks = appState.weeks.filter((x) => String(x.id) !== b.dataset.delWeek); saveState(); renderAll(); showToast(`${w.label} supprimée`, snap); }));
       document.querySelectorAll('[data-edit-week]').forEach((b) => b.addEventListener('click', () => { const w = appState.weeks.find((x) => String(x.id) === b.dataset.editWeek); if (!w) return; const t = getWeekTotals(w); const wf = document.getElementById('weekForm'); wf.classList.remove('hidden'); document.getElementById('inEditId').value = w.id; document.getElementById('inWeekLabel').value = w.label; document.getElementById('inWeekCa').value = Math.round(t.ca); document.getElementById('inWeekHours').value = Number(t.hours.toFixed(1)); document.getElementById('inWeekProd').value = Math.round(t.prod); document.getElementById('btnSubmitWeek').textContent = 'Mettre à jour'; document.getElementById('btnCancelEdit').classList.remove('hidden'); wf.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inWeekCa').focus(); }));
       document.querySelectorAll('[data-cli-sms]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliSms); if (!c) return; copyTextSafe(buildRelanceSmsText(c.name), `SMS copié pour ${c.name.split(' ')[0]}`); }));
-      document.querySelectorAll('[data-cli-book]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliBook); if (!c) return; activeTab = 'rdv'; renderAll(); const af = document.getElementById('apptForm'); af.classList.remove('hidden'); document.getElementById('inApptClient').value = c.name; if (c.favoriteServiceId) document.getElementById('inApptService').value = c.favoriteServiceId; document.getElementById('inApptDate').value = todayIso(); af.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+      document.querySelectorAll('[data-cli-book]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliBook); if (!c) return; activeTab = 'rdv'; rdvSubTab = 'queue'; renderAll(); const af = document.getElementById('apptForm'); af.classList.remove('hidden'); document.getElementById('inApptClient').value = c.name; if (c.favoriteServiceId) document.getElementById('inApptService').value = c.favoriteServiceId; document.getElementById('inApptDate').value = todayIso(); af.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
       document.querySelectorAll('[data-cli-edit]').forEach((b) => b.addEventListener('click', () => openClientForm(b.dataset.cliEdit)));
       document.querySelectorAll('[data-cli-del]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliDel); if (!c) return; const snap = snapshotState(); if (document.getElementById('inCliId').value === b.dataset.cliDel) document.getElementById('clientForm').classList.add('hidden'); appState.clients = appState.clients.filter((x) => x.id !== b.dataset.cliDel); saveState(); renderAll(); showToast(`Fiche « ${c.name} » supprimée`, snap); }));
       document.querySelectorAll('[data-edit-svc]').forEach((b) => b.addEventListener('click', () => openServiceForm(b.dataset.editSvc)));
@@ -1334,8 +1655,15 @@
     ];
     let tutoTab = 'guide', tutoStepIdx = 0;
 
-    function switchTab(tabName) {
-      activeTab = tabName;
+    function switchTab(tabName, subTab) {
+      if (tabName === 'feux') { activeTab = 'croissance'; croissanceSubTab = 'feux'; }
+      else if (tabName === 'simu') { activeTab = 'croissance'; croissanceSubTab = 'simu'; }
+      else {
+        activeTab = tabName;
+        if (activeTab === 'rdv' && subTab) rdvSubTab = subTab;
+        if (activeTab === 'studio' && subTab) studioSubTab = subTab;
+        if (activeTab === 'croissance' && subTab) croissanceSubTab = subTab;
+      }
       renderAll();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -1384,42 +1712,37 @@
     document.getElementById('btnTutoJump').addEventListener('click', () => { const st = TUTO_STEPS[tutoStepIdx]; closeTuto(); switchTab(st.tab); });
 
     // ==================== VISUAL SPOTLIGHT GUIDED TOUR (PER-PAGE + FULL APP) ====================
-    const TOUR_PAGE_LABELS = { rdv: 'Rendez-vous', clientes: 'Clientes', studio: 'Mon studio', feux: 'Feux verts', simu: 'Simulateur', reglages: 'Réglages' };
+    const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', clientes: 'Clientes', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
-        { tab: 'rdv', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil, suis ton vrai tarif horaire (cible ≥ 52 €/h), ton net mensuel après charges, tes demandes refusées (avec le nombre en liste d’attente) et tes Feux verts d’embauche.', tip: 'Tout se recalcule en direct dès que tu valides un RDV ou inscris une cliente en liste d’attente.' },
-        { tab: 'rdv', selector: '#cardRdvQueue', title: 'File de RDV & Synchro iPhone', body: 'Importe tes RDV déjà notés ou ton historique via « Synchro & Historique ». Le soir, ajuste un éventuel « + Nail Art » ou « Annulé », puis touche « Tout valider » en 1 clic.', tip: '1 validation met à jour en même temps ton CA, tes heures, tes stocks de flacons et la fiche cliente.' },
-        { tab: 'rdv', selector: '#cwSummaryBox', title: 'Résumé de ta semaine & Détail', body: 'Vérifie tes poses, heures, coût produits et net estimé de la semaine en cours. Touche « Détail » pour retirer une pose précise, ou « Clôturer semaine » le dimanche soir.', tip: 'Retirer une pose restaure automatiquement les doses produits dans ton stock.' },
-        { tab: 'rdv', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet : ça compte automatiquement +1 refus pour ton Feu vert embauche ET ça la garde prête à recevoir un SMS en 1 tap si un RDV s’annule.', tip: 'Quand tu cliques « Annulé » sur un RDV, l’app t’alerte tout de suite du nombre de clientes en attente pour ce jour !' },
-        { tab: 'rdv', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne pointillée verte (52 €/h). La pastille verte vérifie que tes produits restent maîtrisés (≤ 10 % du CA).', tip: 'Tu peux aussi saisir ou modifier une semaine passée manuellement si besoin.' }
+        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se met à jour en direct dès que tu valides un RDV.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '3 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente & refus, et ton Suivi + Livre des recettes officiel — sans jamais te noyer sous une page trop longue.', tip: 'Le soir, tu n’ouvres que « RDV du jour » pendant 10 secondes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: '1 tap « ✓ Valider » + menu « ⋯ »', body: 'Choisis le mode de paiement (CB, Esp., Vir.) et touche ✓ Valider. Le petit bouton ⋯ ouvre les options (changer prestation, + Nail Art, Annulé). Dans Détail, tu peux même modifier ou retirer une pose déjà validée !', tip: 'Modifier ou retirer une pose ajuste tout seul le stock, la fiche cliente et le livre des recettes.' },
+        { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscrire une cliente en liste d’attente compte automatiquement +1 refus et la garde prête à recevoir un SMS en 1 tap si un RDV s’annule.', tip: 'Cliquer Annulé sur un RDV te prévient aussitôt combien de clientes attendent pour ce jour.' },
+        { tab: 'rdv', subTab: 'history', selector: '#cardLedger', title: 'Livre des recettes & Notes PDF', body: 'Chaque pose validée s’enregistre avec son numéro officiel (SD-2026-001) et son mode de paiement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap.', tip: 'Utilise « + Facture libre » pour facturer facilement une journée de formation !' }
       ],
       clientes: [
-        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Tu peux ajouter une fiche manuellement ou exporter tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé met automatiquement à jour le nombre de visites, le CA cumulé et la dernière date.' },
-        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique sur « À relancer » pour isoler toutes tes habituées qui ne sont pas revenues depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes derniers trous sans pub payante !' },
-        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté & SMS en 1 tap', body: 'Sur chaque fiche : forme, teintes préférées, sensibilités, appel direct en touchant le numéro et bouton « Envoyer SMS » avec un petit message chaleureux déjà prêt.', tip: 'Clique « + RDV » sur une fiche pour pré-remplir son prochain rendez-vous.' }
+        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Ajoute une fiche ou exporte tout en CSV en un clic.', tip: 'Les visites et le CA cumulé se mettent à jour et se corrigent automatiquement.' },
+        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Filtre « À relancer (> 4 sem.) »', body: 'Isole toutes tes habituées qui ne sont pas revenues depuis plus de 28 jours pour remplir tes créneaux creux sans pub.', tip: 'Relancer 4 habituées par semaine suffit souvent à combler les trous.' },
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté & SMS en 1 tap', body: 'Notes teintes/sensibilité, appel direct sur le numéro et bouton Envoyer SMS déjà rédigé.', tip: 'Touche + RDV sur une fiche pour pré-remplir son prochain rendez-vous.' }
       ],
       studio: [
-        { tab: 'studio', selector: '#cardServices', title: 'Ta carte classée par rentabilité €/h', body: 'Règle tes prix, durées et doses produits (0,5× à 2×) — ou un coût fixe. Le tableau classe automatiquement tes prestations de la plus rentable à la moins rentable en €/h.', tip: 'Gagner 10 à 15 min sur une pose augmente ton €/h réel autant qu’une hausse de prix !' },
-        { tab: 'studio', selector: '#stockSection', title: 'Inventaire, alertes & commande', body: 'Chaque flacon baisse tout seul quand tu valides tes RDV. Sous ton seuil d’alerte, la carte passe en doré et prépare ta liste de commande fournisseur à copier en 1 clic.', tip: 'Utilise les boutons − / + puis « + Réassort » dès que tu reçois une commande.' },
-        { tab: 'studio', selector: '#cardFixedCosts', title: 'Tes charges fixes mensuelles', body: 'Coche/décoche et ajuste ton loyer (420 €), RC Pro, téléphone ou futur comptable. Ce total est automatiquement déduit de ton net estimé et de tes simulateurs.', tip: 'Tu peux activer/désactiver « Expert-comptable » ou « Planity » pour voir leur impact réel.' }
+        { tab: 'studio', subTab: 'services', selector: '#cardServices', title: 'Ta carte classée en €/h', body: 'Ajuste prix, durées et doses produits (0,5× à 2×). Le classement te montre instantanément ta prestation la plus rentable.', tip: 'Gagner 10 min sur une pose monte ton €/h autant qu’une hausse de prix.' },
+        { tab: 'studio', subTab: 'stock', selector: '#stockSection', title: 'Inventaire, alertes & réassorts', body: 'Les flacons baissent tout seuls à chaque validation et remontent si tu modifies/retires une pose. Sous ton seuil, la liste fournisseur est prête à copier.', tip: 'Utilise − / + puis + Réassort à réception de ta commande.' },
+        { tab: 'studio', subTab: 'fixed', selector: '#cardFixedCosts', title: 'Charges fixes mensuelles', body: 'Loyer (420 €), RC Pro, téléphone, futur comptable : coche ou ajuste, ton net mensuel s’actualise en direct.', tip: 'Active « Expert-comptable » pour tester l’impact du passage en EURL.' }
       ],
-      feux: [
-        { tab: 'feux', selector: '#goVerdictBanner', title: 'Verdict clair avant d’embaucher', body: 'Ce bandeau te dit sans ambiguïté si tes 4 conditions objectives sont réunies pour recruter ta 1re salariée (24 h) sur les jours vides du bureau — ou exactement ce qu’il reste à verrouiller.', tip: 'On ne recrute jamais à l’instinct : on attend 4/4 Feux verts pour embaucher sans stress.' },
-        { tab: 'feux', selector: '#goGaugesGrid', title: 'Les 4 jauges Feux verts', body: '1) Tarif réel ≥ 52 €/h · 2) ≥ 15 refus/mois · 3) ≥ 35 inscrites au test pub à blanc · 4) ≥ 4 000 € de trésorerie de sécurité.', tip: 'Les jauges 1 et 2 avancent toutes seules grâce à tes RDV validés et ta liste d’attente.' },
-        { tab: 'feux', selector: '#cardProtectionChecklist', title: 'Les 4 sécurités à cocher', body: 'Avant tout grand pas : sauvegarde du fichier clientes, accord écrit du bailleur (bureau 420 €), RDV comptable indépendant (Micro vs EURL) et préparation caisse NF525.', tip: 'Demande à Aura (la petite lumière dorée) si tu veux le détail d’une de ces 4 démarches !' }
-      ],
-      simu: [
-        { tab: 'simu', selector: '#cardSim1', title: 'Simulateur 1 : Prix, durée & rythme', body: 'Fais glisser les curseurs pour voir immédiatement combien rapporte en net mensuel et annuel une hausse de +3 € ou 10 min gagnées par pose.', tip: 'En micro-entreprise, le simulateur t’avertit aussi si tu dépasses le seuil TVA de 37 500 €/an.' },
-        { tab: 'simu', selector: '#cardSim2', title: 'Simulateur 2 : Ta 1re salariée (0 € loyer)', body: 'Teste 20 h (étudiante Campus ~1 550 €/m) ou 24 h (autonome ~1 955 €/m) dans ton bureau actuel : vois son seuil sans perte (~70 %) et ton net en plus en EURL.', tip: 'Clique « Aligner sur mon tarif actuel » en haut pour tester avec tes vrais chiffres.' },
-        { tab: 'simu', selector: '#cardSim3', title: 'Simulateur 3 : Journées de formation Var', body: 'Ajuste le nombre de jours/mois, d’élèves, le tarif et surtout le coût de salle (0 € si chez toi) pour voir en combien de mois tu finances tes 4 000 € d’apport.', tip: 'Les formations sont un super accélérateur de trésorerie avant le grand salon !' }
+      croissance: [
+        { tab: 'croissance', subTab: 'feux', selector: '#goVerdictBanner', title: 'Verdict clair avant d’embaucher', body: '4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités à cocher avant de recruter.', tip: 'On attend 4/4 Feux verts pour embaucher sans stress.' },
+        { tab: 'croissance', subTab: 'feux', selector: '#cardProtectionChecklist', title: 'Les 4 sécurités La Garde', body: 'Sauvegarde clientes, accord écrit bailleur (420 €), comptable indépendant (EURL) et caisse conforme.', tip: 'Demande à Aura (petite lumière dorée) les détails sur la caisse NF525 ou l’EURL.' },
+        { tab: 'croissance', subTab: 'simu', selector: '#cardSim2', title: 'Simulateurs Tarifs, Salariée & Formations', body: 'Fais glisser les curseurs pour tester tes tarifs, ta 1re salariée (0 € de loyer) et tes journées de formation Var avant de t’engager.', tip: 'Clique « Aligner sur mon tarif actuel » en haut pour partir de tes vrais chiffres.' }
       ],
       reglages: [
-        { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & iCloud', body: 'Connecte-toi ici avec ton email privé pour synchroniser en temps réel ton téléphone et l’ordinateur, et enregistre ton lien public Calendrier iPhone.', tip: 'Une fois le lien iCloud enregistré, tes RDV s’importent en 1 clic.' },
-        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & objectifs', body: 'Bascule librement entre Micro-entreprise (~24,6 %) et EURL (TVA 20 % + ~45 % TNS) et ajuste tes objectifs d’heures et de tarif horaire.', tip: 'Le changement de statut met à jour instantanément ton net dans toute l’application.' },
-        { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte tes semaines en CSV, fais une sauvegarde complète JSON ou vide les exemples de découverte pour démarrer avec ton vrai planning.', tip: 'Tes données t’appartiennent à 100 % et fonctionnent même sans connexion internet.' }
+        { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & iCloud', body: 'Connecte-toi avec ton email privé pour synchroniser en temps réel et enregistre ton lien public Calendrier iPhone.', tip: 'Une fois enregistré, tes RDV s’importent en 1 clic.' },
+        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & Mentions PDF', body: 'Bascule Micro ↔ EURL et renseigne ton nom commercial, ta ville et ton SIRET : toutes tes Notes / Factures PDF se remplissent automatiquement.', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule.' },
+        { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte semaines ou sauvegarde JSON complète, ou vide la démo pour démarrer avec ton vrai studio.', tip: 'Tout fonctionne même 100 % hors-ligne.' }
       ]
     };
-    const TOUR_FULL_ORDER = ['rdv', 'clientes', 'studio', 'feux', 'simu', 'reglages'];
+    const TOUR_FULL_ORDER = ['rdv', 'clientes', 'studio', 'croissance', 'reglages'];
     let tourActive = false, tourMode = 'page', tourQueue = [], tourIdx = 0, tourRepositionTimer = null;
 
     function buildTourQueue(mode, pageKey) {
@@ -1501,8 +1824,15 @@
     function showCurrentTourStep() {
       const step = tourQueue[tourIdx];
       if (!step) { closeVisualTour(); return; }
-      const tabChanged = activeTab !== step.tab;
-      if (tabChanged) { activeTab = step.tab; renderAll(); }
+      const subChanged = (step.tab === 'rdv' && step.subTab && rdvSubTab !== step.subTab) || (step.tab === 'studio' && step.subTab && studioSubTab !== step.subTab) || (step.tab === 'croissance' && step.subTab && croissanceSubTab !== step.subTab);
+      const tabChanged = activeTab !== step.tab || subChanged;
+      if (tabChanged) {
+        activeTab = step.tab;
+        if (step.tab === 'rdv' && step.subTab) rdvSubTab = step.subTab;
+        if (step.tab === 'studio' && step.subTab) studioSubTab = step.subTab;
+        if (step.tab === 'croissance' && step.subTab) croissanceSubTab = step.subTab;
+        renderAll();
+      }
       document.getElementById('tourPageBadge').textContent = TOUR_PAGE_LABELS[step.tab] || step.tab;
       document.getElementById('tourStepCounter').textContent = `Étape ${tourIdx + 1} / ${tourQueue.length}`;
       document.getElementById('tourProgressBar').style.width = `${Math.round(((tourIdx + 1) / tourQueue.length) * 100)}%`;
@@ -1739,9 +2069,22 @@
                   <li><strong>Automatique :</strong> dès que tu inscris une cliente via <strong>+ Liste d’attente</strong>, ça ajoute automatiquement <strong>+1 refus</strong> sur le bon jour (pour ton Feu vert #2 et tes jours pics).</li>
                   <li><strong>Dès qu’un RDV s’annule :</strong> clique <strong>Annulé</strong> sur le RDV → une alerte te dit aussitôt combien de clientes attendent pour ce jour → 1 tap sur <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li>
                 </ul>`,
-              actions: [{ label: 'Aller à la liste d’attente', tab: 'rdv', scroll: '#cardRefusalsWaitlist' }]
+              actions: [{ label: 'Aller à la liste d’attente', tab: 'rdv', subTab: 'waitlist' }]
             };
           }
+        },
+        {
+          id: 'caisse_nf525',
+          sc: score(['caisse', 'nf525', 'nf 525', 'certif', 'homolog', 'agreg', 'hiboutik', 'sumup', 'planity', 'facture', 'livre', 'recette', 'ticket', 'paiement', 'espece', 'cb', 'urssaf', 'pdf']),
+          build: () => ({
+            title: 'Caisse certifiée NF525, Livre des recettes & PDF',
+            html: `<ul>
+              <li><strong>En Micro (franchise TVA &lt; 37 500 €/an) :</strong> tu es <strong>dispensée</strong> de caisse certifiée NF525. Le <strong>Livre des recettes officiel</strong> (CB / Espèces / Virement) et les <strong>Notes PDF</strong> intégrés dans <em>Aujourd’hui → Suivi &amp; Livre</em> suffisent légalement !</li>
+              <li><strong>Dès le passage à la TVA / EURL :</strong> la loi impose une caisse conforme (certificat NF525 InfoCert / LNE ou attestation d’un éditeur tiers — loi de finances 2026 art. 125). Faire certifier un logiciel maison coûte <strong>5 000 à 12 000 €</strong> : pas rentable pour un seul salon.</li>
+              <li><strong>Le bon branchement :</strong> connecter cette appli via API à <strong>Hiboutik (NF525, base gratuite + API ~10–15 €/m)</strong> pour sceller les tickets légalement sans double saisie, ou utiliser <strong>SumUp / Planity</strong> selon ton stade !</li>
+            </ul>`,
+            actions: [{ label: 'Voir Livre & PDF', tab: 'rdv', subTab: 'history' }]
+          })
         },
         {
           id: 'stocks_clients',
@@ -1803,7 +2146,7 @@
         if (act.ask) { askAura(act.ask); return; }
         if (act.tab) {
           closeModalById('auraDrawer');
-          switchTab(act.tab);
+          switchTab(act.tab, act.subTab);
           if (act.scroll) setTimeout(() => { const el = document.querySelector(act.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
         }
       }));
@@ -2028,11 +2371,33 @@
 
     // ==================== GENERAL UI EVENTS ====================
     document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    document.getElementById('btnGoStock').addEventListener('click', () => { switchTab('studio'); setTimeout(() => document.getElementById('stockSection').scrollIntoView({ behavior: 'smooth' }), 60); });
-    document.getElementById('btnValidateAll').addEventListener('click', () => { const ids = appState.appointments.filter((a) => a.status === 'pending').map((a) => a.id); if (!ids.length) return; const snap = snapshotState(); ids.forEach((id) => validateAppointment(id, true)); saveState(); renderAll(); showToast(`${ids.length} RDV validé${ids.length > 1 ? 's' : ''} · CA, stocks & clientes à jour !`, snap); });
+    document.querySelectorAll('.rdv-sub-btn').forEach((btn) => btn.addEventListener('click', () => { rdvSubTab = btn.dataset.rdvSub; renderAll(); }));
+    document.querySelectorAll('.studio-sub-btn').forEach((btn) => btn.addEventListener('click', () => { studioSubTab = btn.dataset.studioSub; renderAll(); }));
+    document.querySelectorAll('.croissance-sub-btn').forEach((btn) => btn.addEventListener('click', () => { croissanceSubTab = btn.dataset.croissanceSub; renderAll(); }));
+    document.getElementById('btnGoStock').addEventListener('click', () => switchTab('studio', 'stock'));
+    document.getElementById('btnCloseInvoiceModal').addEventListener('click', () => closeModalById('invoiceModal'));
+    document.getElementById('btnPrintInvoice').addEventListener('click', () => window.print());
+    document.getElementById('btnCopyInvoiceText').addEventListener('click', () => { if (currentInvoiceData) copyTextSafe(buildInvoicePlainText(currentInvoiceData), 'Texte de la note copié !'); });
+    document.getElementById('btnToggleFreeInvoice').addEventListener('click', () => { const f = document.getElementById('freeInvoiceForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) document.getElementById('inFreeCli').focus(); });
+    document.getElementById('btnCancelFreeInv').addEventListener('click', () => document.getElementById('freeInvoiceForm').classList.add('hidden'));
+    document.getElementById('freeInvoiceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cli = document.getElementById('inFreeCli').value.trim(), desc = document.getElementById('inFreeDesc').value.trim(), amt = Number(document.getElementById('inFreeAmt').value), pay = document.getElementById('inFreePay').value || 'CB';
+      if (!cli || !desc || amt <= 0) return;
+      const rec = recordLedgerEntry({ entryId: null, date: todayIso(), clientName: cli, description: desc, amount: amt, paymentMethod: pay });
+      appState.isDemo = false; e.target.reset(); document.getElementById('freeInvoiceForm').classList.add('hidden');
+      saveState(); renderAll(); openInvoiceModal(rec);
+    });
+    document.getElementById('btnExportLedgerCsv').addEventListener('click', () => {
+      const safe = (str) => String(str || '').replace(/;/g, ',');
+      const rows = (appState.ledger || []).map((l) => `${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${Number(l.amount || 0).toFixed(2).replace('.', ',')};${safe(l.paymentMethod)};${l.status === 'eurl' ? 'TVA 20 %' : 'Franchise art. 293 B'}`).join('\n');
+      downloadFile('studio-dore-livre-recettes.csv', '\uFEFFNumero;Date;Cliente;Prestation;Montant_TTC;Mode_Reglement;Regime_TVA\n' + rows, 'text/csv;charset=utf-8');
+      showToast('Livre des recettes exporté (CSV) ✓');
+    });
+    document.getElementById('btnValidateAll').addEventListener('click', () => { const ids = appState.appointments.filter((a) => a.status === 'pending').map((a) => a.id); if (!ids.length) return; const snap = snapshotState(); ids.forEach((id) => validateAppointment(id, true)); saveState(); renderAll(); showToast(`${ids.length} RDV validé${ids.length > 1 ? 's' : ''} · CA, stocks, clientes & livre à jour !`, snap); });
     document.getElementById('btnToggleNewAppt').addEventListener('click', () => { document.getElementById('apptForm').classList.toggle('hidden'); document.getElementById('inApptClient').focus(); });
     document.getElementById('btnCancelApptForm').addEventListener('click', () => document.getElementById('apptForm').classList.add('hidden'));
-    document.getElementById('apptForm').addEventListener('submit', (e) => { e.preventDefault(); const clientName = document.getElementById('inApptClient').value.trim(), serviceId = document.getElementById('inApptService').value, date = document.getElementById('inApptDate').value || todayIso(), time = document.getElementById('inApptTime').value || '10:00'; if (!clientName || !serviceId) return; appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, extraArt: false, status: 'pending' }); e.target.reset(); document.getElementById('inApptDate').value = todayIso(); document.getElementById('apptForm').classList.add('hidden'); saveState(); renderAll(); showToast(`RDV ajouté pour ${clientName}`); });
+    document.getElementById('apptForm').addEventListener('submit', (e) => { e.preventDefault(); const clientName = document.getElementById('inApptClient').value.trim(), serviceId = document.getElementById('inApptService').value, date = document.getElementById('inApptDate').value || todayIso(), time = document.getElementById('inApptTime').value || '10:00', paymentMethod = document.getElementById('inApptPay').value || 'CB'; if (!clientName || !serviceId) return; appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, paymentMethod, extraArt: false, status: 'pending' }); e.target.reset(); document.getElementById('inApptDate').value = todayIso(); document.getElementById('apptForm').classList.add('hidden'); saveState(); renderAll(); showToast(`RDV ajouté pour ${clientName}`); });
     document.getElementById('btnToggleQuickPose').addEventListener('click', () => document.getElementById('quickPoseDrawer').classList.toggle('hidden'));
     document.getElementById('btnToggleValidatedList').addEventListener('click', () => { document.getElementById('validatedPosesDrawer').classList.toggle('hidden'); renderAll(); });
     document.getElementById('btnUndoPose').addEventListener('click', undoLastPose);
@@ -2079,7 +2444,7 @@
     document.getElementById('btnSyncSimu').addEventListener('click', () => { const m = getMetrics(); if (m.avgHourly > 0) { const c = Math.min(65, Math.max(36, Math.round(m.avgHourly))); document.getElementById('sim2Price').value = c; document.getElementById('sim1Price').value = Math.min(75, Math.max(35, c)); document.getElementById('sim1Min').value = 60; renderSimulators(m); showToast(`Simulateurs alignés (${c} €/h)`); } else showToast('Valide au moins 1 RDV'); });
     ['inPubLeads', 'inPubSpend', 'inCashReserve'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { const v = Math.max(0, Number(e.target.value) || 0); if (id === 'inPubLeads') appState.pubLeads = v; if (id === 'inPubSpend') appState.pubSpend = v; if (id === 'inCashReserve') appState.cashReserve = v; saveState(); renderAll(); }));
     ['sim1Price', 'sim1Min', 'sim1Poses', 'sim2Contract', 'sim2Price', 'sim2Occ', 'sim3Days', 'sim3Pupils', 'sim3Fee', 'sim3RoomCost', 'sim3MatCost'].forEach((id) => { document.getElementById(id).addEventListener('input', () => renderSimulators(getMetrics())); document.getElementById(id).addEventListener('change', () => renderSimulators(getMetrics())); });
-    ['setStatus', 'setTargetHours', 'setTargetHourly'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); saveState(); renderAll(); showToast('Paramètre enregistré'); }));
+    ['setStatus', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre enregistré'); }));
     function downloadFile(fn, c, t) { const b = new Blob([c], { type: t }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u); }
     document.getElementById('btnExportJson').addEventListener('click', () => { downloadFile('studio-dore-sauvegarde.json', JSON.stringify(appState, null, 2), 'application/json'); showToast('Sauvegarde JSON téléchargée'); });
     document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });

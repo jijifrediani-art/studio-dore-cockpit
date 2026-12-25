@@ -233,6 +233,7 @@
         <button type="button" data-aura-q="Comment financer mon développement dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Financement 0 %</button>
         <button type="button" data-aura-q="Quelle rentabilité pour les formations dans le Var ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Formations Var</button>
         <button type="button" data-aura-q="Comment gérer ma liste d’attente et les annulations ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Liste d’attente</button>
+        <button type="button" data-aura-q="Comment déclarer mon URSSAF, mes impôts 2042-C-PRO, la CFE et les seuils TVA 2026 ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">URSSAF &amp; Impôts</button>
         <button type="button" data-aura-q="Comment fonctionne la caisse NF525, le livre des recettes et les PDF ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Caisse NF525 &amp; PDF</button>
         <button type="button" data-aura-q="Quels tarifs viser à La Garde ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Tarifs La Garde</button>
       </div>
@@ -499,10 +500,11 @@
 
     <section id="tab-rdv" class="tab-panel space-y-4 sm:space-y-5 min-w-0">
       <!-- Calm Sub-Navigation: Only 1 focused view at a time -->
-      <div id="rdvSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-3 gap-1 text-xs min-w-0">
-        <button type="button" data-rdv-sub="queue" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvQueue">RDV du jour</button>
-        <button type="button" data-rdv-sub="waitlist" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvWait">Attente &amp; Refus</button>
-        <button type="button" data-rdv-sub="history" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvHist">Suivi &amp; Livre</button>
+      <div id="rdvSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-4 gap-1 text-[11px] sm:text-xs min-w-0">
+        <button type="button" data-rdv-sub="queue" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvQueue">RDV</button>
+        <button type="button" data-rdv-sub="waitlist" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvWait">Attente</button>
+        <button type="button" data-rdv-sub="history" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvHist">Suivi</button>
+        <button type="button" data-rdv-sub="fiscal" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvFiscal">Fiscalité</button>
       </div>
 
       <div id="rdvPaneQueue" class="space-y-4 min-w-0">
@@ -601,28 +603,6 @@
       </div>
 
       <div id="rdvPaneHistory" class="hidden space-y-4 min-w-0">
-      <div id="cardLedger" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-0.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Livre des recettes &amp; Notes PDF</h2><span class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">URSSAF / Comptable</span></div>
-            <p class="text-xs" style="color:#786B5E;">Rempli automatiquement à chaque pose validée (mode de paiement + note PDF conforme).</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="btnToggleFreeInvoice" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Facture libre</button>
-            <button id="btnExportLedgerCsv" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Exporter Livre (CSV)</button>
-          </div>
-        </div>
-        <form id="freeInvoiceForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
-          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cliente / Élève</span><input id="inFreeCli" type="text" required placeholder="Julie M." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
-          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Libellé (ex. Journée Formation Gel)</span><input id="inFreeDesc" type="text" required placeholder="Formation Perfectionnement Gel (1 jour)" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
-          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inFreeAmt" type="number" min="1" step="0.5" required placeholder="350" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
-          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inFreePay" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Virement">Virement</option><option value="Espèces">Espèces</option></select></label>
-          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2"><button id="btnCancelFreeInv" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Créer &amp; ouvrir PDF</button></div>
-        </form>
-        <div id="ledgerPayBreakdown" class="flex flex-wrap items-center gap-2 text-xs"></div>
-        <div id="ledgerList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5 min-w-0"></div>
-      </div>
-
       <div id="cardHourlyHistory" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div class="min-w-0"><h2 class="font-grace text-2xl font-medium tracking-tight">Courbe horaire &amp; semaines</h2></div>
@@ -643,6 +623,86 @@
             <div class="hidden sm:block w-full overflow-x-auto rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><table class="w-full min-w-[460px] text-left border-collapse text-xs"><thead><tr style="border-bottom:1px solid #EAE0D0; color:#786B5E;"><th class="py-3 px-3.5 font-medium">Semaine</th><th class="py-3 px-2 text-right font-medium">CA</th><th class="py-3 px-2 text-right font-medium">Heures</th><th class="py-3 px-2 text-right font-medium">€/h réel</th><th class="py-3 px-2 text-right font-medium">Net estimé</th><th class="py-3 px-3 text-right font-medium">Actions</th></tr></thead><tbody id="weeksTableBody" class="divide-y divide-[#EDE6DA] tabular-nums"></tbody></table></div>
           </div>
         </div>
+      </div>
+      </div>
+
+      <div id="rdvPaneFiscal" class="hidden space-y-4 min-w-0">
+      <!-- Card 1: URSSAF Prêt à Recopier + Impôt 2042-C-PRO + CFE -->
+      <div id="cardUrssafBox" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Déclaration URSSAF prête à recopier</h2><span id="urssafRateBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;"></span></div>
+            <p class="text-xs" style="color:#786B5E;">Artisane BIC (prothésiste ongulaire · CMA) — chiffres exacts à reporter sur <strong>autoentrepreneur.urssaf.fr</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="selFiscPeriod" aria-label="Période URSSAF" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">
+              <option value="month">Ce mois-ci</option>
+              <option value="prev_month">Mois dernier</option>
+              <option value="quarter">Ce trimestre</option>
+              <option value="year">Année en cours</option>
+            </select>
+            <button id="btnCopyUrssaf" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier récap</button>
+          </div>
+        </div>
+        <div id="urssafCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs min-w-0"></div>
+        <div id="irCfeBox" class="dore-champagne p-4 rounded-2xl space-y-2 text-xs leading-relaxed min-w-0"></div>
+      </div>
+
+      <!-- Card 2: Real 2026 VAT Thresholds (37 500 € / 41 250 € / 77 700 €) -->
+      <div id="cardVatThresholds" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Seuils TVA 2026 &amp; plafond Micro</h2></div>
+          <span id="vatStatusPill" class="text-xs px-3 py-1 rounded-full font-semibold shrink-0"></span>
+        </div>
+        <div id="vatThresholdsBody" class="space-y-3 text-xs min-w-0"></div>
+      </div>
+
+      <!-- Card 3: Official Livre des recettes & Notes PDF -->
+      <div id="cardLedger" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Livre des recettes &amp; Notes PDF</h2><span class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">URSSAF / Comptable</span></div>
+            <p class="text-xs" style="color:#786B5E;">Rempli à chaque pose validée (mode de paiement + note PDF conforme).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnToggleFreeInvoice" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Facture / Vente</button>
+            <button id="btnExportLedgerCsv" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Livre (CSV)</button>
+          </div>
+        </div>
+        <form id="freeInvoiceForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cliente / Élève</span><input id="inFreeCli" type="text" required placeholder="Julie M." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Libellé (Formation, Huile cuticules…)</span><input id="inFreeDesc" type="text" required placeholder="Formation Perfectionnement Gel (1 jour)" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inFreeAmt" type="number" min="1" step="0.5" required placeholder="350" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Type BIC</span><select id="inFreeCat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="service">Prestation (21,2 %)</option><option value="product">Vente produit (12,3 %)</option></select></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inFreePay" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Virement">Virement</option><option value="Espèces">Espèces</option></select></label>
+          <div class="col-span-2 sm:col-span-6 flex items-center justify-end gap-2"><button id="btnCancelFreeInv" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Créer &amp; ouvrir PDF</button></div>
+        </form>
+        <div id="ledgerPayBreakdown" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="ledgerList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5 min-w-0"></div>
+      </div>
+
+      <!-- Card 4: Carnet des achats & Dossier Comptable Complet -->
+      <div id="cardExpensesBook" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Carnet des achats &amp; Pack comptable</h2>
+            <p class="text-xs" style="color:#786B5E;">Tes réassorts de stock s’y ajoutent tout seuls — prêt pour ton futur expert-comptable (EURL / TVA).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnToggleExpForm" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Achat / Facture</button>
+            <button id="btnExportPackCompta" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Pack comptable (CSV)</button>
+          </div>
+        </div>
+        <form id="expenseForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Date</span><input id="inExpDate" type="date" required class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Fournisseur / Libellé</span><input id="inExpSupplier" type="text" required placeholder="OA Nail / Loyer / Meta Ads" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Catégorie</span><select id="inExpCat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Produits">Produits</option><option value="Loyer & Local">Loyer &amp; Local</option><option value="Pub & Marketing">Pub &amp; Marketing</option><option value="Matériel">Matériel</option><option value="Assurance & Banque">Assurance &amp; Banque</option><option value="Autre">Autre</option></select></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inExpAmt" type="number" min="0.5" step="0.5" required placeholder="64" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">TVA incluse</span><select id="inExpVat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="20">20 % (standard)</option><option value="0">0 % (loyer/assur.)</option></select></label>
+          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2"><button id="btnCancelExpForm" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer l’achat</button></div>
+        </form>
+        <div id="expensesSummaryPills" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="expensesList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5 min-w-0"></div>
       </div>
       </div>
     </section>
@@ -845,9 +905,13 @@
       </div>
 
       <div id="cardFiscalParams" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
-        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Paramètres &amp; Mentions Factures PDF</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal, objectifs &amp; identité studio</h2></div>
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Fiscalité BIC 2026 &amp; Mentions PDF</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal, options URSSAF &amp; identité studio</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
-          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise (URSSAF ~24,6 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise BIC artisanale (~22 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Déclaration URSSAF</span><select id="setUrssafFreq" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="monthly">Mensuelle (fin du mois suivant)</option><option value="quarterly">Trimestrielle (fin avr./juil./oct./janv.)</option></select></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Exonération ACRE (1re année)</span><select id="setAcreMode" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="none">Aucune (taux plein 21,2 %)</option><option value="50">ACRE 50 % (créée avant 07/2026)</option><option value="25">ACRE 25 % (créée dès 07/2026)</option></select></label>
+          <label class="sm:col-span-2 flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer" style="background:#FAF7F2; border:1px solid #EAE0D0;"><input id="setVersementLib" type="checkbox" class="cursor-pointer shrink-0" /><span><strong>Versement libératoire de l’impôt sur le revenu</strong> (+1,7 % prestations / +1,0 % ventes · payé directement avec l’URSSAF)</span></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Provision CFE / mois (€ · 0 € an 1)</span><input id="setCfeMonthly" type="number" min="0" max="300" step="5" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif heures de poses / semaine</span><input id="setTargetHours" type="number" min="5" max="45" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif tarif horaire (Feu vert · €/h)</span><input id="setTargetHourly" type="number" min="35" max="75" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Nom commercial (en-tête PDF)</span><input id="setBizName" type="text" placeholder="Le Studio Doré — Jade" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
@@ -944,16 +1008,28 @@
         { id: 'w_3', name: 'Élodie Martin', contact: '07 61 33 08 24', day: 'Mer', serviceId: 's_rallongement', createdAt: isoDaysAgo(5), status: 'waiting' }
       ];
     }
+    function defaultExpenses() {
+      return [
+        { id: 'e_1', date: isoDaysAgo(12), supplier: 'Bailleur bureau La Garde', category: 'Loyer & Local', amountTtc: 420, vatRate: 0 },
+        { id: 'e_2', date: isoDaysAgo(7), supplier: 'Fournisseur Gel & Limes', category: 'Produits', amountTtc: 78, vatRate: 20 },
+        { id: 'e_3', date: isoDaysAgo(3), supplier: 'Assurance RC Pro', category: 'Assurance & Banque', amountTtc: 25, vatRate: 0 }
+      ];
+    }
     function ensureStateShape(st) {
       if (!Array.isArray(st.importedHistoryUids)) st.importedHistoryUids = [];
       if (!st.onboardingDone || typeof st.onboardingDone !== 'object') st.onboardingDone = {};
       if (!Array.isArray(st.waitlist)) st.waitlist = st.isDemo ? defaultWaitlist() : [];
       if (!Array.isArray(st.ledger)) st.ledger = [];
+      if (!Array.isArray(st.expenses)) st.expenses = st.isDemo ? defaultExpenses() : [];
       if (typeof st.invoiceSeq !== 'number' || isNaN(st.invoiceSeq)) st.invoiceSeq = st.ledger.length;
       if (!st.settings) st.settings = { status: 'micro', targetHours: 20, targetHourly: 52 };
       if (!st.settings.bizName) st.settings.bizName = 'Le Studio Doré — Jade';
       if (!st.settings.bizAddress) st.settings.bizAddress = 'La Garde (83130), Var';
       if (st.settings.bizSiret === undefined) st.settings.bizSiret = '';
+      if (!st.settings.urssafFreq) st.settings.urssafFreq = 'monthly';
+      if (!st.settings.acreMode) st.settings.acreMode = 'none';
+      if (st.settings.versementLib === undefined) st.settings.versementLib = false;
+      if (st.settings.cfeMonthly === undefined) st.settings.cfeMonthly = 35;
       return st;
     }
     function makeDemoState() {
@@ -965,8 +1041,8 @@
       const cwSeed = ['s_gainage','s_gainage','s_gainage','s_gainage_art','s_gainage_art','s_remplissage','s_remplissage','s_rallongement','s_pieds','s_pieds','s_pieds','s_depose'], today = todayIso();
       const cwEntries = cwSeed.map((sid, i) => makeEntry(sid, i));
       const yr = new Date().getFullYear();
-      const demoLedger = cwEntries.slice(-6).map((e, i) => ({ id: 'l_demo_' + i, entryId: e.id, number: `SD-${yr}-${String(i + 1).padStart(3, '0')}`, date: e.date, clientName: e.clientName, description: e.name, amount: e.price, paymentMethod: e.paymentMethod, status: 'micro' }));
-      return ensureStateShape({ isDemo: true, invoiceSeq: demoLedger.length, settings: { status: 'micro', targetHours: 20, targetHourly: 52, bizName: 'Le Studio Doré — Jade', bizAddress: 'La Garde (83130), Var', bizSiret: '' }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), ledger: demoLedger, restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', paymentMethod: 'Espèces', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', paymentMethod: 'Virement', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwEntries }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
+      const demoLedger = cwEntries.slice(-6).map((e, i) => ({ id: 'l_demo_' + i, entryId: e.id, number: `SD-${yr}-${String(i + 1).padStart(3, '0')}`, date: e.date, clientName: e.clientName, description: e.name, category: 'service', amount: e.price, paymentMethod: e.paymentMethod, status: 'micro' }));
+      return ensureStateShape({ isDemo: true, invoiceSeq: demoLedger.length, settings: { status: 'micro', targetHours: 20, targetHourly: 52, bizName: 'Le Studio Doré — Jade', bizAddress: 'La Garde (83130), Var', bizSiret: '', urssafFreq: 'monthly', acreMode: 'none', versementLib: false, cfeMonthly: 35 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), ledger: demoLedger, expenses: defaultExpenses(), restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', paymentMethod: 'Espèces', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', paymentMethod: 'Virement', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwEntries }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
     }
     function makeEmptyKeepConfig(prev, clearClients) {
       return ensureStateShape({
@@ -979,6 +1055,7 @@
         clients: clearClients ? [] : prev.clients.map((c) => ({ ...c })),
         waitlist: [],
         ledger: [],
+        expenses: [],
         restockSpendMonth: 0,
         appointments: [],
         currentWeek: { id: Date.now(), label: 'Sem. 1 (en cours)', entries: [] },
@@ -1048,7 +1125,25 @@
     function getProductUnitCost(p) { return p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) : 0; }
     function getServiceProdCost(svc) { if (!svc) return 0; if (svc.manualProdCost !== null && svc.manualProdCost !== '' && svc.manualProdCost !== undefined && !isNaN(Number(svc.manualProdCost))) return Number(svc.manualProdCost); return (svc.recipe || []).reduce((sum, it) => { const p = appState.inventory.find((x) => x.id === it.productId); return sum + getProductUnitCost(p) * (Number(it.qty) || 1); }, 0); }
     function getMonthlyFixedCosts() { return appState.fixedCosts.reduce((sum, f) => sum + (f.enabled ? Number(f.amount || 0) : 0), 0); }
-    function calcPeriodNet(ca, prod, fixedCost, status) { if (status === 'micro') return ca * (1 - 0.246) - prod - fixedCost; const avail = (ca / 1.2) - prod - fixedCost; return avail > 0 ? avail / 1.45 : avail; }
+    function getMicroRates() {
+      const s = (appState && appState.settings) ? appState.settings : {};
+      const acreMult = s.acreMode === '50' ? 0.5 : (s.acreMode === '25' ? 0.75 : 1);
+      const vlSvc = s.versementLib ? 0.017 : 0;
+      const vlProd = s.versementLib ? 0.010 : 0;
+      const svcUrssaf = 0.212 * acreMult;
+      const prodUrssaf = 0.123 * acreMult;
+      const svcTotal = svcUrssaf + 0.003 + 0.0048 + vlSvc;
+      const prodTotal = prodUrssaf + 0.001 + 0.0022 + vlProd;
+      return { svcUrssaf, prodUrssaf, vlSvc, vlProd, svcTotal, prodTotal, pctLabel: (svcTotal * 100).toFixed(2).replace('.', ',') + ' %' };
+    }
+    function calcPeriodNet(ca, prod, fixedCost, status) {
+      if (status === 'micro') {
+        const mr = getMicroRates();
+        return ca * (1 - mr.svcTotal) - prod - fixedCost;
+      }
+      const avail = (ca / 1.2) - prod - fixedCost;
+      return avail > 0 ? avail / 1.45 : avail;
+    }
     function calcWeekNet(ca, prod, status) { return calcPeriodNet(ca, prod, getMonthlyFixedCosts() / 4.0, status); }
     function getWeekTotals(w) { if (w.entries && w.entries.length > 0) return { ca: w.entries.reduce((a, e) => a + e.price, 0), hours: w.entries.reduce((a, e) => a + e.minutes, 0) / 60, prod: w.entries.reduce((a, e) => a + e.prodCost, 0), posesCount: w.entries.length, isEntries: true }; return { ca: Number(w.ca || 0), hours: Number(w.hours || 0), prod: Number(w.prod || 0), posesCount: 0, isEntries: false }; }
     function getAllActiveWeeks() { const list = [...appState.weeks]; const cw = appState.currentWeek; if (cw && cw.entries && cw.entries.length > 0) list.push({ ...cw, isCurrent: true }); return list; }
@@ -1094,12 +1189,24 @@
         date: info.date || todayIso(),
         clientName: info.clientName || 'Cliente comptoir',
         description: info.description || 'Prestation onglerie',
+        category: info.category === 'product' ? 'product' : 'service',
         amount: Number(info.amount || 0),
         paymentMethod: info.paymentMethod || 'CB',
         status: appState.settings.status || 'micro'
       };
       appState.ledger.push(rec);
       return rec;
+    }
+    function recordExpenseEntry(info) {
+      if (!Array.isArray(appState.expenses)) appState.expenses = [];
+      appState.expenses.unshift({
+        id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        date: info.date || todayIso(),
+        supplier: info.supplier || 'Fournisseur',
+        category: info.category || 'Produits',
+        amountTtc: Math.max(0, Number(info.amountTtc || 0)),
+        vatRate: info.vatRate === 0 ? 0 : 20
+      });
     }
     function validateAppointment(apptId, silent) {
       const a = appState.appointments.find((x) => x.id === apptId && x.status === 'pending'); if (!a) return false;
@@ -1309,6 +1416,7 @@
       document.getElementById('rdvPaneQueue').classList.toggle('hidden', rdvSubTab !== 'queue');
       document.getElementById('rdvPaneWaitlist').classList.toggle('hidden', rdvSubTab !== 'waitlist');
       document.getElementById('rdvPaneHistory').classList.toggle('hidden', rdvSubTab !== 'history');
+      document.getElementById('rdvPaneFiscal').classList.toggle('hidden', rdvSubTab !== 'fiscal');
 
       document.querySelectorAll('.studio-sub-btn').forEach((b) => { const act = b.dataset.studioSub === studioSubTab; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#6F6255'; });
       document.getElementById('cardServices').classList.toggle('hidden', studioSubTab !== 'services');
@@ -1419,7 +1527,9 @@
       ].join('');
       document.getElementById('ledgerList').innerHTML = ledgerArr.length === 0
         ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Ton livre des recettes se remplit automatiquement dès que tu valides un RDV ou crées une facture libre.</div>`
-        : ledgerArr.slice(0, 40).map((l) => `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold tabular-nums" style="color:#9E783B;">${esc(l.number)}</span><strong class="truncate">${esc(l.clientName)}</strong><span class="truncate" style="color:#786B5E;">· ${esc(l.description)}</span></div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(l.date)} · ${esc(l.paymentMethod)}</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmt(l.amount)}</strong><button type="button" data-open-ledger-pdf="${l.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5CFA8;">PDF</button></div></div>`).join('');
+        : ledgerArr.slice(0, 40).map((l) => `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold tabular-nums" style="color:#9E783B;">${esc(l.number)}</span><strong class="truncate">${esc(l.clientName)}</strong><span class="truncate" style="color:#786B5E;">· ${esc(l.description)}</span>${l.category === 'product' ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54;">Vente 12,3%</span>` : ''}</div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(l.date)} · ${esc(l.paymentMethod)}</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmt(l.amount)}</strong><button type="button" data-open-ledger-pdf="${l.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5CFA8;">PDF</button></div></div>`).join('');
+
+      renderFiscalHub(m);
 
       document.getElementById('serviceTapGrid').innerHTML = appState.services.map((sv) => `<button type="button" data-walkin-svc="${sv.id}" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F; border:1px solid #E5D9C5;">+1 ${esc(sv.name)} (${fmt(sv.price)})</button>`).join('');
 
@@ -1517,8 +1627,121 @@
       renderSimulators(m);
       setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
       setInputIfNotFocused('setBizName', s.bizName || ''); setInputIfNotFocused('setBizAddress', s.bizAddress || ''); setInputIfNotFocused('setBizSiret', s.bizSiret || '');
+      setInputIfNotFocused('setUrssafFreq', s.urssafFreq || 'monthly'); setInputIfNotFocused('setAcreMode', s.acreMode || 'none'); setInputIfNotFocused('setCfeMonthly', s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
+      const vlEl = document.getElementById('setVersementLib'); if (vlEl) vlEl.checked = !!s.versementLib;
+      if (!document.getElementById('inExpDate').value) document.getElementById('inExpDate').value = todayIso();
       bindDynamicEvents();
       if (typeof updateAuraBadgeAndPulse === 'function') updateAuraBadgeAndPulse();
+    }
+
+    function getPeriodBounds(periodKey) {
+      const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const lastDay = (yr, mIdx) => `${yr}-${pad2(mIdx + 1)}-${pad2(new Date(yr, mIdx + 1, 0).getDate())}`;
+      if (periodKey === 'prev_month') {
+        const d = new Date(y, mo - 1, 1);
+        const dl = new Date(y, mo + 1, 0);
+        return { start: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`, end: lastDay(d.getFullYear(), d.getMonth()), label: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), deadline: `Fin ${now.toLocaleDateString('fr-FR', { month: 'long' })}` };
+      }
+      if (periodKey === 'quarter') {
+        const qStartM = Math.floor(mo / 3) * 3;
+        const qNum = Math.floor(mo / 3) + 1;
+        const deadlines = ['30 avril', '31 juillet', '31 octobre', '31 janvier'];
+        return { start: `${y}-${pad2(qStartM + 1)}-01`, end: lastDay(y, qStartM + 2), label: `T${qNum} ${y}`, deadline: deadlines[qNum - 1] };
+      }
+      if (periodKey === 'year') {
+        return { start: `${y}-01-01`, end: `${y}-12-31`, label: `Année ${y}`, deadline: `Déclaration 2042-C-PRO (mai ${y + 1})` };
+      }
+      const nextM = new Date(y, mo + 1, 1);
+      return { start: `${y}-${pad2(mo + 1)}-01`, end: lastDay(y, mo), label: now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), deadline: `Fin ${nextM.toLocaleDateString('fr-FR', { month: 'long' })}` };
+    }
+
+    function renderFiscalHub(m) {
+      const s = appState.settings, mr = getMicroRates();
+      const selEl = document.getElementById('selFiscPeriod');
+      const pKey = selEl ? selEl.value : 'month';
+      const bounds = getPeriodBounds(pKey);
+      const yrStr = String(new Date().getFullYear());
+      const allLed = appState.ledger || [];
+      const inPeriod = allLed.filter((l) => l.date >= bounds.start && l.date <= bounds.end);
+      const caSvc = inPeriod.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const caProd = inPeriod.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const dueSvc = caSvc * mr.svcTotal;
+      const dueProd = caProd * mr.prodTotal;
+      const dueTotal = dueSvc + dueProd;
+
+      document.getElementById('urssafRateBadge').textContent = s.status === 'micro' ? `Taux BIC ${mr.pctLabel}${s.versementLib ? ' (IR inclus)' : ''}` : 'Mode EURL · TVA 20 %';
+      document.getElementById('urssafCardsGrid').innerHTML = `
+        <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+          <div style="color:#786B5E;">Case « Prestations BIC » (${esc(bounds.label)})</div>
+          <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caSvc))}</div>
+          <div class="text-[11px]" style="color:#8F8173;">Taux ${mr.pctLabel} → <strong>${fmtDec(dueSvc)}</strong> à prévoir</div>
+        </div>
+        <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+          <div style="color:#786B5E;">Case « Ventes produits BIC »</div>
+          <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caProd))}</div>
+          <div class="text-[11px]" style="color:#8F8173;">Taux ${(mr.prodTotal * 100).toFixed(2).replace('.', ',')} % → <strong>${fmtDec(dueProd)}</strong> à prévoir</div>
+        </div>
+        <div class="dore-velvet p-4 rounded-2xl space-y-1 min-w-0">
+          <div style="color:#E8CFA1;">Total URSSAF à laisser sur le compte</div>
+          <div class="text-2xl font-semibold tabular-nums" style="color:#FAF7F2;">${fmtDec(dueTotal)}</div>
+          <div class="text-[11px]" style="color:#D7C7B2;">Échéance : <strong>${esc(bounds.deadline)}</strong></div>
+        </div>`;
+
+      const yearLed = allLed.filter((l) => String(l.date || '').startsWith(yrStr));
+      const yearSvc = yearLed.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const yearProd = yearLed.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const yearCaReal = yearSvc + yearProd;
+      const cfeM = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
+      const irBoxCode = s.versementLib ? '5TB (versement libératoire déjà payé)' : '5KP (abattement forfaitaire 50 % BIC)';
+      const taxableEst = s.versementLib ? 0 : Math.round(yearSvc * 0.50 + yearProd * 0.29);
+      document.getElementById('irCfeBox').innerHTML = `
+        <div><strong>Impôt sur le revenu (2042-C-PRO · cumul ${yrStr}) :</strong> reporte <strong>${fmt(Math.round(yearSvc))}</strong> en case <strong>${irBoxCode}</strong>${yearProd > 0 ? ` et <strong>${fmt(Math.round(yearProd))}</strong> en ventes` : ''}.${!s.versementLib ? ` Revenu imposable estimé après abattement : <strong>${fmt(taxableEst)}</strong>.` : ''}</div>
+        <div><strong>CFE (impôt local La Garde) :</strong> exonérée la 1re année civile, puis payable le <strong>15 décembre</strong> (~250 à 600 €/an). Provision réglée : <strong>${fmt(cfeM)}/mois</strong> (${fmt(cfeM * 12)}/an).</div>`;
+
+      // Card 2: Real 2026 VAT Thresholds (37 500 € / 41 250 € / 77 700 €)
+      const pctBase = Math.min(100, Math.round((yearCaReal / 41250) * 100));
+      const rem375 = Math.max(0, 37500 - yearCaReal);
+      const rem412 = Math.max(0, 41250 - yearCaReal);
+      const pill = document.getElementById('vatStatusPill');
+      if (s.status === 'eurl') {
+        pill.textContent = 'EURL · TVA 20 % active'; pill.style.background = '#EAF3EE'; pill.style.color = '#2F6B54';
+      } else if (yearCaReal >= 41250) {
+        pill.textContent = 'Seuil majoré dépassé · TVA immédiate !'; pill.style.background = '#F9ECEB'; pill.style.color = '#A04444';
+      } else if (yearCaReal >= 37500) {
+        pill.textContent = 'Zone tolérance · TVA au 1er janv.'; pill.style.background = '#FBF2E1'; pill.style.color = '#9B641E';
+      } else {
+        pill.textContent = `Franchise TVA · ${fmt(rem375)} de marge`; pill.style.background = '#EAF3EE'; pill.style.color = '#2F6B54';
+      }
+      document.getElementById('vatThresholdsBody').innerHTML = `
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>CA encaissé réel ${yrStr} (Livre) : <strong class="text-base tabular-nums">${fmt(yearCaReal)}</strong></div>
+          <div style="color:#786B5E;">Rythme annuel projeté : <strong class="tabular-nums">${fmt(m.annualProjected)}</strong> / an</div>
+        </div>
+        <div class="w-full h-3 rounded-full overflow-hidden relative" style="background:#EFE8DC;">
+          <div class="h-full rounded-full transition-all duration-300" style="width:${pctBase}%; background:${yearCaReal >= 41250 ? '#A04444' : (yearCaReal >= 37500 ? '#C5822B' : 'linear-gradient(90deg, #D9B97E, #2F6B54)')};"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums">
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil TVA : 37 500 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${rem375 > 0 ? `Reste ${fmt(rem375)} · au-delà, TVA au 1er janv. suivant.` : 'Franchi · TVA au 1er janvier suivant.'}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil majoré : 41 250 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${rem412 > 0 ? `Reste ${fmt(rem412)} · au-delà, TVA dès le jour même !` : 'Franchi · TVA obligatoire dès aujourd’hui !'}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Plafond Micro : 77 700 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">Reste ${fmt(Math.max(0, 77700 - yearCaReal))} en prestations BIC.</div></div>
+        </div>`;
+
+      // Card 4: Carnet des achats & Pack comptable
+      const exps = appState.expenses || [];
+      const totExpTtc = exps.reduce((a, x) => a + Number(x.amountTtc || 0), 0);
+      const totExpVat = exps.reduce((a, x) => a + (x.vatRate === 20 ? Number(x.amountTtc || 0) - (Number(x.amountTtc || 0) / 1.2) : 0), 0);
+      document.getElementById('expensesSummaryPills').innerHTML = [
+        `<span class="px-3 py-1 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#FAF7F2;">Achats TTC : ${fmt(totExpTtc)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#EAF3EE; color:#2F6B54;">TVA déductible (si EURL) : ${fmtDec(totExpVat)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">${plural(exps.length, 'facture', 'factures')}</span>`
+      ].join('');
+      document.getElementById('expensesList').innerHTML = exps.length === 0
+        ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Aucun achat enregistré. Chaque réassort dans <em>Mon studio → Stock</em> s’ajoutera ici automatiquement !</div>`
+        : exps.slice(0, 40).map((ex) => {
+            const ht = ex.vatRate === 20 ? ex.amountTtc / 1.2 : ex.amountTtc;
+            return `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><strong class="truncate">${esc(ex.supplier)}</strong><span class="text-[11px] px-2 py-0.5 rounded-full" style="background:#FFFFFF; color:#9E783B; border:1px solid #EAE0D0;">${esc(ex.category)}</span></div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(ex.date)} · HT ${fmtDec(ht)} · TVA ${ex.vatRate}%</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmtDec(ex.amountTtc)}</strong><button type="button" data-del-exp="${ex.id}" aria-label="Supprimer cet achat" class="touch-btn w-9 h-9 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`;
+          }).join('');
     }
 
     function bindDynamicEvents() {
@@ -1557,6 +1780,13 @@
       document.querySelectorAll('[data-open-ledger-pdf]').forEach((b) => b.addEventListener('click', () => {
         const inv = (appState.ledger || []).find((l) => l.id === b.dataset.openLedgerPdf);
         if (inv) openInvoiceModal(inv);
+      }));
+      document.querySelectorAll('[data-del-exp]').forEach((b) => b.addEventListener('click', () => {
+        const ex = (appState.expenses || []).find((x) => x.id === b.dataset.delExp); if (!ex) return;
+        const snap = snapshotState();
+        appState.expenses = appState.expenses.filter((x) => x.id !== b.dataset.delExp);
+        saveState(); renderAll();
+        showToast(`Achat « ${ex.supplier} » supprimé`, snap);
       }));
       document.querySelectorAll('[data-appt-noshow]').forEach((b) => b.addEventListener('click', () => {
         const a = appState.appointments.find((x) => x.id === b.dataset.apptNoshow); if (!a) return;
@@ -1605,7 +1835,7 @@
       document.querySelectorAll('[data-edit-prod]').forEach((b) => b.addEventListener('click', () => openProdForm(b.dataset.editProd)));
       document.querySelectorAll('[data-step-minus]').forEach((b) => b.addEventListener('click', () => { const pid = b.dataset.stepMinus; restockQtyMap[pid] = Math.max(1, Number(restockQtyMap[pid] || 1) - 1); const v = document.querySelector(`[data-step-val="${pid}"]`); if (v) v.textContent = restockQtyMap[pid]; }));
       document.querySelectorAll('[data-step-plus]').forEach((b) => b.addEventListener('click', () => { const pid = b.dataset.stepPlus; restockQtyMap[pid] = Math.min(20, Number(restockQtyMap[pid] || 1) + 1); const v = document.querySelector(`[data-step-val="${pid}"]`); if (v) v.textContent = restockQtyMap[pid]; }));
-      document.querySelectorAll('[data-restock-prod]').forEach((b) => b.addEventListener('click', () => { const p = appState.inventory.find((x) => x.id === b.dataset.restockProd); if (!p) return; const qty = Math.max(1, Number(restockQtyMap[p.id] || 1)); p.stockPoses = Number((Number(p.stockPoses || 0) + qty * Number(p.posesPerUnit || 0)).toFixed(1)); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + qty * Number(p.price || 0); restockQtyMap[p.id] = 1; saveState(); renderAll(); showToast(`+${qty} réassort ${p.name}`); }));
+      document.querySelectorAll('[data-restock-prod]').forEach((b) => b.addEventListener('click', () => { const p = appState.inventory.find((x) => x.id === b.dataset.restockProd); if (!p) return; const qty = Math.max(1, Number(restockQtyMap[p.id] || 1)); const cost = qty * Number(p.price || 0); p.stockPoses = Number((Number(p.stockPoses || 0) + qty * Number(p.posesPerUnit || 0)).toFixed(1)); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + cost; recordExpenseEntry({ date: todayIso(), supplier: `Réassort ${p.name} (×${qty})`, category: 'Produits', amountTtc: cost, vatRate: 20 }); restockQtyMap[p.id] = 1; saveState(); renderAll(); showToast(`+${qty} réassort ${p.name} · ajouté au carnet achats ✓`); }));
       document.querySelectorAll('[data-del-prod]').forEach((b) => b.addEventListener('click', () => { const pid = b.dataset.delProd, p = appState.inventory.find((x) => x.id === pid); if (!p) return; const snap = snapshotState(); if (document.getElementById('inProdId').value === pid) document.getElementById('prodForm').classList.add('hidden'); appState.inventory = appState.inventory.filter((x) => x.id !== pid); appState.services.forEach((sv) => { sv.recipe = (sv.recipe || []).filter((r) => r.productId !== pid); }); saveState(); renderAll(); showToast(`Produit « ${p.name} » supprimé`, snap); }));
       document.querySelectorAll('[data-toggle-fixed]').forEach((cb) => cb.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === cb.dataset.toggleFixed); if (f) { f.enabled = cb.checked; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-amt-fixed]').forEach((inp) => inp.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === inp.dataset.amtFixed); if (f) { f.amount = Math.max(0, Number(inp.value) || 0); saveState(); renderAll(); showToast(`${f.name} mis à jour`); } }));
@@ -1644,14 +1874,14 @@
       { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 3 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>⚙ Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 3 pilules séparent <strong>RDV</strong>, <strong>Attente</strong> et <strong>Suivi &amp; Livre</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
       { tab: 'rdv', subTab: 'queue', badge: 'RDV du jour', title: 'Valider, modifier ou retirer une pose', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Choisis le mode de paiement (<strong>CB, Espèces, Virement</strong>) puis touche <strong>✓ Valider</strong> (ou <strong>Tout valider</strong> le soir) → CA, heures, stocks, fiche cliente et Livre des recettes se mettent à jour ensemble.</li><li>Le bouton <strong>⋯</strong> range les options (changer prestation, <strong>+ Nail Art</strong>, <strong>Annulé</strong>, Supprimer).</li><li>Dans <strong>Détail (N poses) ▾</strong>, touche <strong>Modifier</strong>, <strong>PDF</strong> ou <strong>Retirer</strong> sur une pose déjà validée : stock, fiche cliente et livre s’ajustent tout seuls !</li></ul>', tip: '<strong>Anti-erreur :</strong> chaque suppression offre un bouton <em>Annuler</em> pendant 6 secondes.' },
       { tab: 'rdv', subTab: 'waitlist', badge: 'Attente & Refus', title: 'Liste d’attente prioritaire & refus auto-comptés', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Touche <strong>+ Liste d’attente</strong> : chaque cliente inscrite ajoute automatiquement <strong>+1 demande refusée</strong> sur le bon jour.</li><li>Si un RDV passe en <strong>Annulé</strong>, l’app t’alerte aussitôt du nombre de clientes en attente pour ce jour → 1 tap <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li></ul>', tip: '<strong>Zéro double saisie :</strong> importe aussi tes prochains RDV et tout ton historique via <em>Synchro iPhone</em>.' },
-      { tab: 'rdv', subTab: 'history', badge: 'Suivi & Livre', title: 'Livre des recettes URSSAF, Notes PDF & Courbe €/h', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Livre des recettes officiel</strong> : chaque pose validée reçoit un n° (<code>SD-2026-001</code>) avec répartition CB / Espèces / Virement et <strong>export CSV</strong>.</li><li><strong>Notes / Factures PDF</strong> : 1 tap <strong>PDF</strong> sur n’importe quelle ligne (ou <strong>+ Facture libre</strong> pour une formation) avec mention légale TVA automatique.</li><li><strong>Courbe €/h &amp; semaines</strong> : suis ton évolution face aux 52 €/h et ton ratio produits (≤ 10 %).</li></ul>', tip: '<strong>En-tête PDF :</strong> renseigne ton SIRET une fois dans <em>⚙ Réglages</em>.' },
+      { tab: 'rdv', subTab: 'fiscal', badge: 'Fiscalité & Livre', title: 'URSSAF BIC 2026, TVA, 2042-C-PRO & Notes PDF', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Déclaration URSSAF prête à recopier</strong> : taux exact artisane BIC (<strong>21,2 % + CFP/CMA ≈ 22 %</strong>, option Versement libératoire ou ACRE) avec cases Prestations vs Ventes (12,3 %).</li><li><strong>Seuils TVA 2026</strong> (<code>37 500 €</code> / <code>41 250 €</code>) suivis sur ton vrai CA annuel + aide <strong>case 5KP / 5TB</strong> et rappel <strong>CFE</strong>.</li><li><strong>Livre des recettes, Notes PDF &amp; Carnet d’achats</strong> : pack comptable exportable en 1 clic !</li></ul>', tip: '<strong>Réglages :</strong> coche Versement libératoire / ACRE et saisis ton SIRET une fois dans <em>⚙ Réglages</em>.' },
       { tab: 'clientes', badge: 'Clientes', title: 'Ton carnet clientes & relances SMS en 1 tap', body: '<ul class="list-disc pl-4 space-y-1.5"><li>100 % propriété de Jade : visites, CA cumulé et dernière date mis à jour (et corrigés) automatiquement.</li><li>Filtre <strong>À relancer (&gt; 4 sem.)</strong> → touche <strong>Envoyer SMS</strong> pour ouvrir Messages avec un texte prêt, ou appelle en 1 tap sur le numéro.</li></ul>', tip: '<strong>Export libre :</strong> télécharge tout ton fichier clientes en CSV à tout moment.' },
       { tab: 'studio', subTab: 'services', badge: 'Mon studio', title: 'Prestations, Stock et Charges fixes', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Prestations</strong> : prix, durée, doses produits (<code>0,5×–2×</code>) ou coût fixe → classement automatique en €/h.</li><li><strong>Stock</strong> : alertes automatiques, liste fournisseur à copier, réassort <strong>− / +</strong> en 1 tap.</li><li><strong>Charges fixes</strong> : loyer (420 €), RC Pro, téléphone, futur comptable — déduits de ton net en direct.</li></ul>', tip: '<strong>Astuce :</strong> active/désactive une charge fixe pour tester son impact réel.' },
       { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions business ou d’utilisation !</li></ul>', tip: '<strong>Prête ?</strong> Touche <em>Mes vrais chiffres</em> en haut pour repartir sur ton vrai studio.' }
     ];
     const ONBOARDING_ITEMS = [
       { id: 'ob_login', title: '1. Me connecter à mon espace synchronisé', desc: 'Active la sauvegarde cloud temps réel iPhone ↔ PC.', btn: 'Se connecter', action: () => { closeTuto(); openModalById('authModal'); } },
-      { id: 'ob_studio', title: '2. Ajuster ma carte, mon stock et mes charges fixes', desc: 'Vérifie tes vrais prix, durées et ton loyer dans Mon studio.', btn: 'Mon studio', action: () => { closeTuto(); switchTab('studio'); } },
+      { id: 'ob_studio', title: '2. Régler ma carte, mes stocks, mes charges & options URSSAF / SIRET', desc: 'Vérifie tes vrais prix dans Mon studio et tes options BIC / SIRET dans ⚙ Réglages.', btn: 'Mon studio', action: () => { closeTuto(); switchTab('studio'); } },
       { id: 'ob_sync', title: '3. Importer mes RDV déjà notés (iCloud / .ics / CSV)', desc: 'Récupère tes RDV des prochains mois sans rien retaper.', btn: 'Synchroniser', action: () => { closeTuto(); openImportModal('upcoming'); } },
       { id: 'ob_history', title: '4. Importer mon historique passé (ou vider la démo)', desc: 'Reconstruit tes semaines, ta courbe €/h et tes clientes en 1 clic.', btn: 'Historique', action: () => { closeTuto(); openImportModal('history'); } },
       { id: 'ob_pwa', title: '5. Ajouter l’icône sur mon écran d’accueil', desc: 'Ouvre l’app en plein écran comme une vraie appli iPhone / Android.', btn: 'C’est fait', action: () => { appState.onboardingDone.ob_pwa = true; saveState(); renderOnboarding(); showToast('Super, l’icône est prête sur ton écran d’accueil !'); } }
@@ -1719,12 +1949,15 @@
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
         { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se recalcule instantanément dès que tu valides un RDV ou modifies une charge.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '3 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente & refus, et ton Suivi + Livre des recettes officiel — sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « RDV » et tu valides ta journée en 10 secondes.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) — sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « RDV » et tu valides ta journée en 10 secondes.' },
         { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Valider un RDV, Synchro iPhone & menu « ⋯ »', body: 'Importe tes RDV déjà notés ou ton historique via « Synchro iPhone ». Choisis le paiement (CB, Espèces, Virement) et touche ✓ Valider. Le bouton ⋯ en haut à droite ouvre Changer prestation, + Nail Art, Annulé et Supprimer.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour les clientes et le Livre des recettes !' },
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
         { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et la garde prête à recevoir un SMS en 1 tap dès qu’un RDV s’annule.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
-        { tab: 'rdv', subTab: 'history', selector: '#cardLedger', title: 'Livre des recettes URSSAF & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap (ou + Facture libre pour une formation).', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
-        { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' }
+        { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardUrssafBox', title: 'Déclaration URSSAF prête à recopier & 2042-C-PRO', body: 'Choisis le mois ou le trimestre : l’appli calcule au centime près les cases Prestations BIC (21,2 % + CFP/CMA) et Ventes (12,3 %) à reporter sur urssaf.fr, ta case impôt 5KP/5TB et ta provision CFE.', tip: 'Touche « Copier récap » pour garder le résumé sur ton téléphone avant de déclarer !' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardVatThresholds', title: 'Suivi réel des 2 seuils TVA 2026', body: 'Visualise ton vrai CA cumulé de l’année face au seuil de franchise (37 500 € → TVA au 1er janv. suivant), au seuil majoré (41 250 € → TVA dès le jour même) et au plafond Micro (77 700 €).', tip: 'Zéro mauvaise surprise : tu vois exactement combien d’euros il te reste avant chaque cap.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardLedger', title: 'Livre des recettes URSSAF & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap (ou + Facture / Vente pour formations et produits).', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardExpensesBook', title: 'Carnet des achats & Pack comptable', body: 'Tous tes réassorts de stock s’y ajoutent automatiquement ! Ajoute aussi loyer, pub ou matériel et exporte ton Pack comptable CSV en 1 clic pour ton futur expert-comptable EURL.', tip: 'L’app calcule même la TVA déductible potentielle pour préparer ton passage en EURL.' }
       ],
       clientes: [
         { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites et CA cumulé.' },
@@ -2097,16 +2330,33 @@
           }
         },
         {
+          id: 'fiscal_urssaf',
+          sc: score(['urssaf', 'impot', 'fiscal', 'declarer', 'declaration', 'cfe', '2042', '5kp', '5tb', 'acre', 'liberatoire', 'bic', '41250', '41 250', 'seuil', 'achat', 'comptable', 'compta']),
+          build: () => {
+            const mr = getMicroRates();
+            return {
+              title: 'Fiscalité Micro BIC 2026 : tout est prémâché !',
+              html: `<ul>
+                <li><strong>Ton vrai taux artisane BIC (prothésiste ongulaire · CMA) :</strong> <strong>21,2 %</strong> URSSAF + <strong>0,3 %</strong> CFP + <strong>0,48 %</strong> CMA = <strong>~22,0 %</strong> (et <strong>+1,7 %</strong> si tu as coché le versement libératoire). Ton taux actif actuel dans l’appli : <strong>${mr.pctLabel}</strong>.</li>
+                <li><strong>Ventes de produits (huiles cuticules, kits) :</strong> taxées à seulement <strong>12,3 %</strong> (+ CFP/CMA) — sélectionne <em>Vente produit</em> dans <em>+ Facture / Vente</em> pour ne pas trop payer !</li>
+                <li><strong>Les 2 seuils TVA 2026 :</strong> <strong>37 500 €</strong> (TVA au 1er janvier suivant) et <strong>41 250 €</strong> (TVA <strong>dès le jour même</strong>). Plafond Micro BIC : <strong>77 700 €</strong>.</li>
+                <li><strong>Impôts &amp; CFE :</strong> reporte ton CA annuel en case <strong>${s.versementLib ? '5TB' : '5KP (abattement 50 %)'}</strong> de la <code>2042-C-PRO</code>, et prévois ~35 €/m pour la <strong>CFE</strong> (exonérée l’année 1, payable au 15 décembre).</li>
+              </ul>`,
+              actions: [{ label: 'Ouvrir mon espace Fiscalité', tab: 'rdv', subTab: 'fiscal' }, { label: 'Régler mes options BIC', tab: 'reglages' }]
+            };
+          }
+        },
+        {
           id: 'caisse_nf525',
-          sc: score(['caisse', 'nf525', 'nf 525', 'certif', 'homolog', 'agreg', 'hiboutik', 'sumup', 'planity', 'facture', 'livre', 'recette', 'ticket', 'paiement', 'espece', 'cb', 'urssaf', 'pdf']),
+          sc: score(['caisse', 'nf525', 'nf 525', 'certif', 'homolog', 'agreg', 'hiboutik', 'sumup', 'planity', 'facture', 'livre', 'recette', 'ticket', 'paiement', 'espece', 'cb', 'pdf']),
           build: () => ({
             title: 'Caisse certifiée NF525, Livre des recettes & PDF',
             html: `<ul>
-              <li><strong>En Micro (franchise TVA &lt; 37 500 €/an) :</strong> tu es <strong>dispensée</strong> de caisse certifiée NF525. Le <strong>Livre des recettes officiel</strong> (CB / Espèces / Virement) et les <strong>Notes PDF</strong> intégrés dans <em>Aujourd’hui → Suivi &amp; Livre</em> suffisent légalement !</li>
+              <li><strong>En Micro (franchise TVA &lt; 37 500 €/an) :</strong> tu es <strong>dispensée</strong> de caisse certifiée NF525. Le <strong>Livre des recettes officiel</strong> (CB / Espèces / Virement) et les <strong>Notes PDF</strong> intégrés dans <em>Aujourd’hui → Fiscalité</em> suffisent légalement !</li>
               <li><strong>Dès le passage à la TVA / EURL :</strong> la loi impose une caisse conforme (certificat NF525 InfoCert / LNE ou attestation d’un éditeur tiers — loi de finances 2026 art. 125). Faire certifier un logiciel maison coûte <strong>5 000 à 12 000 €</strong> : pas rentable pour un seul salon.</li>
               <li><strong>Le bon branchement :</strong> connecter cette appli via API à <strong>Hiboutik (NF525, base gratuite + API ~10–15 €/m)</strong> pour sceller les tickets légalement sans double saisie, ou utiliser <strong>SumUp / Planity</strong> selon ton stade !</li>
             </ul>`,
-            actions: [{ label: 'Voir Livre & PDF', tab: 'rdv', subTab: 'history' }]
+            actions: [{ label: 'Voir Fiscalité & PDF', tab: 'rdv', subTab: 'fiscal' }]
           })
         },
         {
@@ -2405,16 +2655,45 @@
     document.getElementById('btnCancelFreeInv').addEventListener('click', () => document.getElementById('freeInvoiceForm').classList.add('hidden'));
     document.getElementById('freeInvoiceForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const cli = document.getElementById('inFreeCli').value.trim(), desc = document.getElementById('inFreeDesc').value.trim(), amt = Number(document.getElementById('inFreeAmt').value), pay = document.getElementById('inFreePay').value || 'CB';
+      const cli = document.getElementById('inFreeCli').value.trim(), desc = document.getElementById('inFreeDesc').value.trim(), amt = Number(document.getElementById('inFreeAmt').value), pay = document.getElementById('inFreePay').value || 'CB', cat = document.getElementById('inFreeCat').value || 'service';
       if (!cli || !desc || amt <= 0) return;
-      const rec = recordLedgerEntry({ entryId: null, date: todayIso(), clientName: cli, description: desc, amount: amt, paymentMethod: pay });
+      const rec = recordLedgerEntry({ entryId: null, date: todayIso(), clientName: cli, description: desc, category: cat, amount: amt, paymentMethod: pay });
       appState.isDemo = false; e.target.reset(); document.getElementById('freeInvoiceForm').classList.add('hidden');
       saveState(); renderAll(); openInvoiceModal(rec);
     });
+    document.getElementById('selFiscPeriod').addEventListener('change', () => renderFiscalHub(getMetrics()));
+    document.getElementById('btnCopyUrssaf').addEventListener('click', () => {
+      const mr = getMicroRates(), bounds = getPeriodBounds(document.getElementById('selFiscPeriod').value);
+      const inP = (appState.ledger || []).filter((l) => l.date >= bounds.start && l.date <= bounds.end);
+      const cSvc = Math.round(inP.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0));
+      const cProd = Math.round(inP.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0));
+      const due = cSvc * mr.svcTotal + cProd * mr.prodTotal;
+      copyTextSafe(`Déclaration URSSAF (${bounds.label}) — Le Studio Doré\n- Prestations de services BIC : ${cSvc} €\n- Ventes de marchandises BIC : ${cProd} €\n- Total cotisations à prévoir (${mr.pctLabel}) : ${fmtDec(due)}\n- Échéance : ${bounds.deadline}`, 'Récap URSSAF copié !');
+    });
+    document.getElementById('btnToggleExpForm').addEventListener('click', () => { const f = document.getElementById('expenseForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) { if (!document.getElementById('inExpDate').value) document.getElementById('inExpDate').value = todayIso(); document.getElementById('inExpSupplier').focus(); } });
+    document.getElementById('btnCancelExpForm').addEventListener('click', () => document.getElementById('expenseForm').classList.add('hidden'));
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = document.getElementById('inExpDate').value || todayIso(), supplier = document.getElementById('inExpSupplier').value.trim(), category = document.getElementById('inExpCat').value || 'Produits', amountTtc = Number(document.getElementById('inExpAmt').value), vatRate = Number(document.getElementById('inExpVat').value);
+      if (!supplier || amountTtc <= 0) return;
+      recordExpenseEntry({ date, supplier, category, amountTtc, vatRate });
+      appState.isDemo = false; e.target.reset(); document.getElementById('inExpDate').value = todayIso(); document.getElementById('expenseForm').classList.add('hidden');
+      saveState(); renderAll(); showToast(`Achat « ${supplier} » enregistré ✓`);
+    });
+    document.getElementById('btnExportPackCompta').addEventListener('click', () => {
+      const safe = (str) => String(str || '').replace(/;/g, ',');
+      const recRows = (appState.ledger || []).map((l) => `RECETTE;${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${l.category === 'product' ? 'Vente BIC' : 'Prestation BIC'};${Number(l.amount || 0).toFixed(2).replace('.', ',')};0,00;${safe(l.paymentMethod)}`);
+      const expRows = (appState.expenses || []).map((ex) => {
+        const ttc = Number(ex.amountTtc || 0), tva = ex.vatRate === 20 ? ttc - (ttc / 1.2) : 0;
+        return `ACHAT;;${safe(ex.date)};${safe(ex.supplier)};${safe(ex.category)};Dépense;-${ttc.toFixed(2).replace('.', ',')};${tva.toFixed(2).replace('.', ',')};TVA ${ex.vatRate}%`;
+      });
+      downloadFile('studio-dore-pack-comptable.csv', '\uFEFFType;Numero;Date;Tiers;Libelle;Categorie;Montant_TTC;TVA_Deductible;Details\n' + [...recRows, ...expRows].join('\n'), 'text/csv;charset=utf-8');
+      showToast('Pack comptable complet (Recettes + Achats) exporté ✓');
+    });
     document.getElementById('btnExportLedgerCsv').addEventListener('click', () => {
       const safe = (str) => String(str || '').replace(/;/g, ',');
-      const rows = (appState.ledger || []).map((l) => `${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${Number(l.amount || 0).toFixed(2).replace('.', ',')};${safe(l.paymentMethod)};${l.status === 'eurl' ? 'TVA 20 %' : 'Franchise art. 293 B'}`).join('\n');
-      downloadFile('studio-dore-livre-recettes.csv', '\uFEFFNumero;Date;Cliente;Prestation;Montant_TTC;Mode_Reglement;Regime_TVA\n' + rows, 'text/csv;charset=utf-8');
+      const rows = (appState.ledger || []).map((l) => `${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${l.category === 'product' ? 'Vente BIC' : 'Prestation BIC'};${Number(l.amount || 0).toFixed(2).replace('.', ',')};${safe(l.paymentMethod)};${l.status === 'eurl' ? 'TVA 20 %' : 'Franchise art. 293 B'}`).join('\n');
+      downloadFile('studio-dore-livre-recettes.csv', '\uFEFFNumero;Date;Cliente;Prestation;Categorie_BIC;Montant_TTC;Mode_Reglement;Regime_TVA\n' + rows, 'text/csv;charset=utf-8');
       showToast('Livre des recettes exporté (CSV) ✓');
     });
     document.getElementById('btnValidateAll').addEventListener('click', () => { const ids = appState.appointments.filter((a) => a.status === 'pending').map((a) => a.id); if (!ids.length) return; const snap = snapshotState(); ids.forEach((id) => validateAppointment(id, true)); saveState(); renderAll(); showToast(`${ids.length} RDV validé${ids.length > 1 ? 's' : ''} · CA, stocks, clientes & livre à jour !`, snap); });
@@ -2462,12 +2741,12 @@
     document.getElementById('btnCloseProdForm').addEventListener('click', () => document.getElementById('prodForm').classList.add('hidden'));
     document.getElementById('prodForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inProdId').value, name = document.getElementById('inProdName').value.trim(), price = Number(document.getElementById('inProdPrice').value), poses = Number(document.getElementById('inProdPoses').value), stockRaw = document.getElementById('inProdStock').value, alertAt = Math.max(1, Number(document.getElementById('inProdAlert').value) || 5); if (!name || price <= 0 || poses <= 0) return; const stockPoses = stockRaw !== '' && !isNaN(Number(stockRaw)) ? Math.max(0, Number(stockRaw)) : poses; if (id) { const p = appState.inventory.find((x) => x.id === id); if (p) { p.name = name; p.price = price; p.posesPerUnit = poses; p.stockPoses = stockPoses; p.alertAt = alertAt; } showToast(`${name} mis à jour`); } else { appState.inventory.push({ id: 'p_' + Date.now(), name, price, posesPerUnit: poses, stockPoses, alertAt }); showToast(`${name} ajouté`); } document.getElementById('prodForm').classList.add('hidden'); saveState(); renderAll(); });
     document.getElementById('btnCopyOrderList').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; copyTextSafe('Commande réassort Le Studio Doré :\n' + low.map((p) => `- 1× ${p.name} (~${Math.round(p.price)} €)`).join('\n'), 'Liste de commande copiée !'); });
-    document.getElementById('btnRestockAllLow').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; let spend = 0; low.forEach((p) => { p.stockPoses = Number((Number(p.stockPoses || 0) + Number(p.posesPerUnit || 0)).toFixed(1)); spend += Number(p.price || 0); }); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + spend; saveState(); renderAll(); showToast(`${plural(low.length, 'produit réassorti', 'produits réassortis')} (${fmt(spend)})`); });
+    document.getElementById('btnRestockAllLow').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; let spend = 0; low.forEach((p) => { p.stockPoses = Number((Number(p.stockPoses || 0) + Number(p.posesPerUnit || 0)).toFixed(1)); spend += Number(p.price || 0); }); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + spend; recordExpenseEntry({ date: todayIso(), supplier: `Commande réassort (${low.map((p) => p.name).join(', ').slice(0, 60)})`, category: 'Produits', amountTtc: spend, vatRate: 20 }); saveState(); renderAll(); showToast(`${plural(low.length, 'produit réassorti', 'produits réassortis')} (${fmt(spend)}) · ajouté aux achats ✓`); });
     document.getElementById('fixedForm').addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('inFixedName').value.trim(), amount = Number(document.getElementById('inFixedAmount').value) || 0; if (!name) return; appState.fixedCosts.push({ id: 'f_' + Date.now(), name, amount, enabled: true }); e.target.reset(); saveState(); renderAll(); showToast('Charge ajoutée'); });
     document.getElementById('btnSyncSimu').addEventListener('click', () => { const m = getMetrics(); if (m.avgHourly > 0) { const c = Math.min(65, Math.max(36, Math.round(m.avgHourly))); document.getElementById('sim2Price').value = c; document.getElementById('sim1Price').value = Math.min(75, Math.max(35, c)); document.getElementById('sim1Min').value = 60; renderSimulators(m); showToast(`Simulateurs alignés (${c} €/h)`); } else showToast('Valide au moins 1 RDV'); });
     ['inPubLeads', 'inPubSpend', 'inCashReserve'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { const v = Math.max(0, Number(e.target.value) || 0); if (id === 'inPubLeads') appState.pubLeads = v; if (id === 'inPubSpend') appState.pubSpend = v; if (id === 'inCashReserve') appState.cashReserve = v; saveState(); renderAll(); }));
     ['sim1Price', 'sim1Min', 'sim1Poses', 'sim2Contract', 'sim2Price', 'sim2Occ', 'sim3Days', 'sim3Pupils', 'sim3Fee', 'sim3RoomCost', 'sim3MatCost'].forEach((id) => { document.getElementById(id).addEventListener('input', () => renderSimulators(getMetrics())); document.getElementById(id).addEventListener('change', () => renderSimulators(getMetrics())); });
-    ['setStatus', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre enregistré'); }));
+    ['setStatus', 'setUrssafFreq', 'setAcreMode', 'setVersementLib', 'setCfeMonthly', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setUrssafFreq') appState.settings.urssafFreq = e.target.value; if (id === 'setAcreMode') appState.settings.acreMode = e.target.value; if (id === 'setVersementLib') appState.settings.versementLib = e.target.checked; if (id === 'setCfeMonthly') appState.settings.cfeMonthly = Math.max(0, Number(e.target.value) || 0); if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre fiscal enregistré'); }));
     function downloadFile(fn, c, t) { const b = new Blob([c], { type: t }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u); }
     document.getElementById('btnExportJson').addEventListener('click', () => { downloadFile('studio-dore-sauvegarde.json', JSON.stringify(appState, null, 2), 'application/json'); showToast('Sauvegarde JSON téléchargée'); });
     document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });

@@ -38,9 +38,9 @@
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
     .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-aura-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-    .safe-toast { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+    .safe-toast { bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
       .safe-page-pad { padding-bottom: 5.5rem; }
       .safe-aura-fab { bottom: 24px; right: 24px; }
@@ -977,7 +977,7 @@
         services: prev.services.map((s) => ({ ...s, recipe: (s.recipe || []).map((r) => ({ ...r })) })),
         fixedCosts: prev.fixedCosts.map((f) => ({ ...f })),
         clients: clearClients ? [] : prev.clients.map((c) => ({ ...c })),
-        waitlist: clearClients ? [] : (prev.waitlist || []).map((w) => ({ ...w })),
+        waitlist: [],
         ledger: [],
         restockSpendMonth: 0,
         appointments: [],
@@ -1358,7 +1358,7 @@
                   <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="sm:hidden touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFE8DC] pr-12 sm:pr-0">
-                  <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input px-2.5 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
+                  <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
                   <button type="button" data-appt-ok="${a.id}" class="touch-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">✓ Valider</button>
                   <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="hidden sm:inline-flex touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
@@ -1401,7 +1401,7 @@
               </div>
             </div>`;
           }
-          return `<div class="px-3 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="min-w-0 flex-1"><strong class="block truncate">${esc(e.name)}${e.clientName ? ` · <span class="font-normal" style="color:#9E783B;">${esc(e.clientName)}</span>` : ''}</strong><span class="tabular-nums text-[11px]" style="color:#786B5E;">${fmt(e.price)} · ${e.minutes} min · <strong>${esc(pay)}</strong> · prod. ${fmtDec(e.prodCost)}</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-edit-pose="${e.id}" class="touch-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-pdf-pose="${e.id}" class="touch-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">PDF</button><button type="button" data-del-pose="${e.id}" aria-label="Retirer cette pose" class="touch-btn px-2.5 py-1 rounded-full text-xs cursor-pointer" style="background:#F9ECEB; color:#A04444;">Retirer</button></div></div>`;
+          return `<div class="p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="min-w-0 flex-1 space-y-0.5"><strong class="block leading-snug">${esc(e.name)}${e.clientName ? ` · <span class="font-normal" style="color:#9E783B;">${esc(e.clientName)}</span>` : ''}</strong><span class="tabular-nums text-[11px] block" style="color:#786B5E;">${fmt(e.price)} · ${e.minutes} min · <strong>${esc(pay)}</strong> · prod. ${fmtDec(e.prodCost)}</span></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-edit-pose="${e.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-pdf-pose="${e.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">PDF</button><button type="button" data-del-pose="${e.id}" aria-label="Retirer cette pose" class="touch-btn px-3 py-1 rounded-full text-xs cursor-pointer" style="background:#F9ECEB; color:#A04444;">Retirer</button></div></div>`;
         }).join('');
       } else {
         document.getElementById('validatedPosesDrawer').classList.add('hidden');
@@ -1814,10 +1814,12 @@
       beacon.style.top = Math.max(8, beaconTop) + 'px';
       beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + 8)) + 'px';
 
-      const cardH = card.offsetHeight || 220;
+      const cardH = Math.min(card.offsetHeight || 220, vh - 28);
       const cardW = card.offsetWidth || Math.min(vw - 24, 370);
       if (vw < 640) {
         card.style.left = '12px';
+        card.style.right = '12px';
+        card.style.width = 'auto';
         const spaceBelow = vh - (rTop + maxRingH);
         const spaceAbove = rTop;
         if (spaceBelow >= cardH + 14 || spaceBelow >= spaceAbove) {
@@ -1828,6 +1830,8 @@
           card.style.top = '12px';
         }
       } else {
+        card.style.right = 'auto';
+        card.style.width = '370px';
         const spaceBelow = vh - (rTop + maxRingH);
         const spaceAbove = rTop;
         let cTop = (spaceBelow >= cardH + 16) ? (rTop + maxRingH + 14) : (spaceAbove >= cardH + 16 ? (rTop - cardH - 14) : Math.max(14, vh - cardH - 18));
@@ -2469,7 +2473,7 @@
     document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });
     document.getElementById('inImportCsv').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const lines = String(r.result).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim()); let added = 0; lines.forEach((line, idx) => { const sep = line.includes(';') ? ';' : ',', cols = line.split(sep).map((x) => x.trim().replace(/^"|"$/g, '')); if (idx === 0 && isNaN(Number((cols[1] || '').replace(',', '.')))) return; const ca = Number((cols[1] || '').replace(',', '.')), hours = Number((cols[2] || '').replace(',', '.')), prod = cols[4] !== undefined && !isNaN(Number(cols[4].replace(',', '.'))) ? Number(cols[4].replace(',', '.')) : (cols[3] !== undefined && cols.length <= 4 && !isNaN(Number(cols[3].replace(',', '.'))) ? Number(cols[3].replace(',', '.')) : Math.round(ca * 0.08)); if (cols[0] && ca > 0 && hours > 0) { appState.weeks.push({ id: Date.now() + idx, label: cols[0], ca, hours, prod }); added++; } }); if (added > 0) { appState.isDemo = false; saveState(); renderAll(); showToast(`${plural(added, 'semaine importée', 'semaines importées')}`); } else showToast('Format CSV non reconnu'); } catch (err) { showToast('Erreur CSV'); } e.target.value = ''; }; r.readAsText(f); });
     document.getElementById('inImportJson').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && p.settings && Array.isArray(p.services)) { appState = ensureStateShape(p); saveState(); renderAll(); showToast('Sauvegarde restaurée'); } else showToast('Format incompatible'); } catch (err) { showToast('Fichier invalide'); } e.target.value = ''; }; r.readAsText(f); });
-    document.getElementById('btnLoadDemo').addEventListener('click', () => { appState = makeDemoState(); saveState(); renderAll(); showToast('Données de découverte rechargées'); });
+    document.getElementById('btnLoadDemo').addEventListener('click', () => { openApptMenuId = null; editingPoseId = null; appState = makeDemoState(); saveState(); renderAll(); showToast('Données de découverte rechargées'); });
     const openResetBar = () => {
       document.getElementById('chkResetDemoClients').checked = !!appState.isDemo;
       const rb = document.getElementById('resetConfirmBar');
@@ -2481,10 +2485,11 @@
     document.getElementById('btnConfirmResetNo').addEventListener('click', () => document.getElementById('resetConfirmBar').classList.add('hidden'));
     document.getElementById('btnConfirmResetYes').addEventListener('click', () => {
       const clearCli = document.getElementById('chkResetDemoClients').checked;
+      openApptMenuId = null; editingPoseId = null;
       appState = makeEmptyKeepConfig(appState, clearCli);
       saveState();
       document.getElementById('resetConfirmBar').classList.add('hidden');
-      switchTab('rdv');
+      switchTab('rdv', 'queue');
       showToast('Prêt pour tes vrais RDV !');
     });
     renderAll();

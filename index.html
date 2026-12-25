@@ -38,9 +38,9 @@
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
     .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-aura-fab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 14px; }
-    .safe-toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(158px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+    .safe-toast { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
       .safe-page-pad { padding-bottom: 5.5rem; }
       .safe-aura-fab { bottom: 24px; right: 24px; }
@@ -74,8 +74,8 @@
       50% { box-shadow: 0 0 0 9999px rgba(46, 37, 31, 0.56), 0 0 0 5px rgba(244, 224, 181, 1), 0 0 34px 8px rgba(197, 155, 87, 0.65); }
     }
     .aura-orb-btn {
-      width: 58px;
-      height: 58px;
+      width: 50px;
+      height: 50px;
       border-radius: 9999px;
       position: fixed;
       display: flex;
@@ -90,7 +90,7 @@
     .aura-orb-btn:active { transform: scale(0.94); }
     .aura-halo {
       position: absolute;
-      inset: -7px;
+      inset: -6px;
       border-radius: 9999px;
       background: radial-gradient(circle, rgba(236, 205, 146, 0.58) 0%, rgba(197, 155, 87, 0.24) 48%, rgba(197, 155, 87, 0) 74%);
       animation: auraBreathe 3.4s ease-in-out infinite;
@@ -98,14 +98,18 @@
     }
     .aura-cotton {
       position: relative;
-      width: 50px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
       background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #FFFBF2 24%, #F6E2B8 54%, #D9B06A 82%, #BA8F49 100%);
       box-shadow: 0 10px 24px -6px rgba(158, 120, 59, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.92), inset 0 -4px 10px rgba(176, 129, 54, 0.35), 0 0 18px 2px rgba(235, 204, 146, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .aura-orb-btn { width: 58px; height: 58px; }
+      .aura-cotton { width: 50px; height: 50px; }
     }
     .aura-sparkle { animation: auraTwinkle 2.6s ease-in-out infinite; }
     .aura-sparkle-2 { animation: auraTwinkle 3.1s ease-in-out 0.9s infinite; }
@@ -1341,7 +1345,7 @@
             const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0), pay = a.paymentMethod || 'CB', isMenuOpen = openApptMenuId === a.id;
             return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid ${isMenuOpen ? '#DFC28C' : '#EAE0D0'};">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                   <div class="px-2.5 py-1.5 rounded-xl text-center shrink-0 tabular-nums" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="font-semibold">${esc(a.time || '—')}</div><div class="text-[11px]" style="color:#9E783B;">${fmtDateFr(a.date)}</div></div>
                   <div class="min-w-0 flex-1">
                     <div class="font-semibold text-sm truncate">${esc(a.clientName)}</div>
@@ -1351,11 +1355,12 @@
                       <span class="tabular-nums text-[11px]">· ${totMin} min</span>
                     </div>
                   </div>
+                  <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="sm:hidden touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
-                <div class="flex items-center justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#EFE8DC]">
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFE8DC] pr-12 sm:pr-0">
                   <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input px-2.5 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
                   <button type="button" data-appt-ok="${a.id}" class="touch-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">✓ Valider</button>
-                  <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
+                  <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="hidden sm:inline-flex touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
               </div>
               ${isMenuOpen ? `<div class="pt-2.5 border-t border-[#EAE0D0] flex flex-wrap items-center gap-2">
@@ -1636,13 +1641,13 @@
 
     // ==================== INTERACTIVE GUIDED TUTORIAL + 5-STEP ONBOARDING ====================
     const TUTO_STEPS = [
-      { tab: 'rdv', badge: 'Vue d’ensemble', title: 'Les 4 chiffres clés en un coup d’œil', body: '<p>Tout en haut de ton écran d’accueil, 4 cartes résument la santé réelle de ton studio sans aucun calcul :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> : ton vrai CA divisé par tes vraies heures de poses (cible La Garde : <strong>≥ 52 €/h</strong> pour absorber sereinement la TVA plus tard).</li><li><strong>Net estimé / mois</strong> : ce qu’il te reste vraiment en poche après URSSAF (~24,6 %), produits consommés et charges fixes.</li><li><strong>Demandes refusées</strong> : ton thermomètre d’embauche (objectif : <strong>15 refus/mois</strong>).</li><li><strong>Feux verts embauche</strong> : combien de conditions sur 4 sont déjà réunies avant ta 1re salariée.</li></ul>', tip: '<strong>Astuce :</strong> dès que tu valides un RDV ou modifies une charge fixe, ces 4 cartes se recalculent instantanément.' },
-      { tab: 'rdv', badge: 'Onglet Rendez-vous', title: 'Valider ta journée en 1 seul clic', body: '<p>Ta journée se résume à une seule action le soir en 10 secondes :</p><ul class="list-disc pl-4 space-y-1.5"><li>Chaque RDV affiche la cliente, la prestation, le prix et le coût produits estimé.</li><li>Si une cliente ajoute un décor, touche <strong>+ Nail Art</strong> (+10 €, +15 min). Si elle annule, touche <strong>Annulé</strong> (0 €, aucun produit déduit).</li><li>En fin de journée, touche <strong>Tout valider</strong> : en 1 clic, ça encaisse le CA, additionne tes heures, <strong>décrémente tes flacons en stock</strong> et met à jour chaque fiche cliente !</li><li>Touche <strong>Détail (N poses)</strong> pour voir ou retirer une pose précise de la semaine.</li></ul>', tip: '<strong>Sécurité anti-erreur :</strong> chaque suppression affiche un bouton <em>Annuler</em> pendant 6 secondes pour revenir en arrière en 1 tap.' },
-      { tab: 'rdv', badge: 'Zéro double saisie', title: 'Synchroniser tes RDV déjà notés & ton historique', body: '<p>Tu n’as rien à retaper à la main ! Le bouton <strong>Synchro &amp; Historique</strong> réunit 2 modes puissants :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Mode « RDV déjà notés »</strong> : aspire automatiquement tous tes rendez-vous des <strong>30, 60 ou 120 prochains jours</strong> depuis ton Calendrier iPhone (iCloud), un fichier <code>.ics</code> ou un tableau <code>.csv</code>.</li><li><strong>Mode « Tout mon historique passé »</strong> : lit tes <strong>3, 6, 12 derniers mois</strong> (ou tout ton passé), regroupe tout par semaine pour tracer ta vraie courbe <strong>€/h</strong> et remplit tout ton <strong>carnet clientes</strong> d’un coup !</li></ul>', tip: '<strong>Sécurité stock :</strong> l’import de l’historique passé laisse par défaut ton stock actuel intact.' },
-      { tab: 'rdv', badge: 'Signal d’embauche', title: 'Compteur de refus & Courbe horaire', body: '<p>Juste sous tes rendez-vous, deux outils préparent ta croissance en silence :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Demandes que tu n’as pas pu prendre</strong> : chaque fois qu’une cliente demande un créneau complet, appuie sur <strong>+1 Mer</strong>, <strong>+1 Ven</strong> ou <strong>+1 Sam</strong>. L’histogramme te prouve exactement quels jours ouvrir à ta 1re salariée.</li><li><strong>Courbe horaire &amp; suivi des semaines</strong> : compare semaine après semaine ton vrai €/h à la ligne pointillée verte (<strong>52 €/h</strong>). Le dimanche soir, touche <strong>Clôturer semaine</strong> pour archiver proprement.</li></ul>', tip: '<strong>Repère produits :</strong> la pastille verte t’indique si ton budget produits reste maîtrisé (≤ 10 % du CA).' },
-      { tab: 'clientes', badge: 'Onglet Clientes', title: 'Ton carnet clientes & relances SMS en 1 tap', body: '<p>Ton fichier clientes est 100 % privé et synchronisé uniquement entre Jade et son frère :</p><ul class="list-disc pl-4 space-y-1.5"><li>Chaque RDV validé (ou importé de l’historique) incrémente tout seul les visites, le CA cumulé et la date de dernière visite.</li><li>Note la forme, les teintes préférées ou la sensibilité cuticules sur chaque fiche.</li><li>Le filtre <strong>À relancer (&gt; 4 sem.)</strong> repère automatiquement tes habituées : touche <strong>Envoyer SMS</strong> pour ouvrir directement Messages sur ton iPhone avec le texte déjà prêt !</li></ul>', tip: '<strong>Astuce :</strong> les numéros de téléphone sont cliquables pour appeler directement.' },
-      { tab: 'studio', badge: 'Onglet Mon studio', title: 'Ta carte, tes stocks et tes charges fixes', body: '<p>C’est ici que tu règles tes vrais chiffres une seule fois — tout le reste de l’app s’adapte automatiquement :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Ma carte de prestations</strong> : ajuste tes prix, durées et doses produits (<code>0,5×</code> à <code>2×</code>). L’app classe tes prestations et te montre <strong>La plus rentable en €/h</strong>.</li><li><strong>Inventaire &amp; commande fournisseur</strong> : alerte sous ton seuil, réassort rapide avec boutons <strong>− / +</strong>, ou copie ta liste de commande en 1 clic.</li><li><strong>Charges fixes</strong> : coche/décoche ou ajuste ton loyer, RC Pro, téléphone… ton net mensuel se met à jour en direct.</li></ul>', tip: '<strong>Astuce :</strong> si tu veux indiquer un coût matière exact sans recette (ex. 3,50 €), remplis simplement <em>Coût fixe</em> sur la prestation.' },
-      { tab: 'feux', badge: 'Feux verts & Simulateur', title: 'Décider sereinement & passer à tes vrais chiffres', body: '<p>Les 2 derniers onglets servent à piloter ton avenir sans stress :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus/mois, ≥ 35 inscrites au test pub, ≥ 4 000 € de trésorerie) + 4 sécurités à cocher avant toute embauche.</li><li><strong>Simulateur</strong> : fais glisser les curseurs pour tester une hausse de tarifs, ta 1re salariée (20 h ou 24 h) ou tes <strong>journées de formation</strong> (loyer de salle réglable dès 0 €).</li><li><strong>Prête à démarrer ?</strong> Touche <em>Démarrer avec mes vrais chiffres</em> : les exemples (et clientes démo) s’effacent tout en gardant ta carte, tes stocks et tes charges !</li></ul>', tip: '<strong>Synchro temps réel :</strong> connectée dans <em>Réglages</em>, chaque modification apparaît en direct sur l’iPhone de Jade et l’ordinateur.' }
+      { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 3 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>⚙ Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 3 pilules séparent <strong>RDV</strong>, <strong>Attente</strong> et <strong>Suivi &amp; Livre</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
+      { tab: 'rdv', subTab: 'queue', badge: 'RDV du jour', title: 'Valider, modifier ou retirer une pose', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Choisis le mode de paiement (<strong>CB, Espèces, Virement</strong>) puis touche <strong>✓ Valider</strong> (ou <strong>Tout valider</strong> le soir) → CA, heures, stocks, fiche cliente et Livre des recettes se mettent à jour ensemble.</li><li>Le bouton <strong>⋯</strong> range les options (changer prestation, <strong>+ Nail Art</strong>, <strong>Annulé</strong>, Supprimer).</li><li>Dans <strong>Détail (N poses) ▾</strong>, touche <strong>Modifier</strong>, <strong>PDF</strong> ou <strong>Retirer</strong> sur une pose déjà validée : stock, fiche cliente et livre s’ajustent tout seuls !</li></ul>', tip: '<strong>Anti-erreur :</strong> chaque suppression offre un bouton <em>Annuler</em> pendant 6 secondes.' },
+      { tab: 'rdv', subTab: 'waitlist', badge: 'Attente & Refus', title: 'Liste d’attente prioritaire & refus auto-comptés', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Touche <strong>+ Liste d’attente</strong> : chaque cliente inscrite ajoute automatiquement <strong>+1 demande refusée</strong> sur le bon jour.</li><li>Si un RDV passe en <strong>Annulé</strong>, l’app t’alerte aussitôt du nombre de clientes en attente pour ce jour → 1 tap <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li></ul>', tip: '<strong>Zéro double saisie :</strong> importe aussi tes prochains RDV et tout ton historique via <em>Synchro iPhone</em>.' },
+      { tab: 'rdv', subTab: 'history', badge: 'Suivi & Livre', title: 'Livre des recettes URSSAF, Notes PDF & Courbe €/h', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Livre des recettes officiel</strong> : chaque pose validée reçoit un n° (<code>SD-2026-001</code>) avec répartition CB / Espèces / Virement et <strong>export CSV</strong>.</li><li><strong>Notes / Factures PDF</strong> : 1 tap <strong>PDF</strong> sur n’importe quelle ligne (ou <strong>+ Facture libre</strong> pour une formation) avec mention légale TVA automatique.</li><li><strong>Courbe €/h &amp; semaines</strong> : suis ton évolution face aux 52 €/h et ton ratio produits (≤ 10 %).</li></ul>', tip: '<strong>En-tête PDF :</strong> renseigne ton SIRET une fois dans <em>⚙ Réglages</em>.' },
+      { tab: 'clientes', badge: 'Clientes', title: 'Ton carnet clientes & relances SMS en 1 tap', body: '<ul class="list-disc pl-4 space-y-1.5"><li>100 % propriété de Jade : visites, CA cumulé et dernière date mis à jour (et corrigés) automatiquement.</li><li>Filtre <strong>À relancer (&gt; 4 sem.)</strong> → touche <strong>Envoyer SMS</strong> pour ouvrir Messages avec un texte prêt, ou appelle en 1 tap sur le numéro.</li></ul>', tip: '<strong>Export libre :</strong> télécharge tout ton fichier clientes en CSV à tout moment.' },
+      { tab: 'studio', subTab: 'services', badge: 'Mon studio', title: 'Prestations, Stock et Charges fixes', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Prestations</strong> : prix, durée, doses produits (<code>0,5×–2×</code>) ou coût fixe → classement automatique en €/h.</li><li><strong>Stock</strong> : alertes automatiques, liste fournisseur à copier, réassort <strong>− / +</strong> en 1 tap.</li><li><strong>Charges fixes</strong> : loyer (420 €), RC Pro, téléphone, futur comptable — déduits de ton net en direct.</li></ul>', tip: '<strong>Astuce :</strong> active/désactive une charge fixe pour tester son impact réel.' },
+      { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions business ou d’utilisation !</li></ul>', tip: '<strong>Prête ?</strong> Touche <em>Mes vrais chiffres</em> en haut pour repartir sur ton vrai studio.' }
     ];
     const ONBOARDING_ITEMS = [
       { id: 'ob_login', title: '1. Me connecter à mon espace synchronisé', desc: 'Active la sauvegarde cloud temps réel iPhone ↔ PC.', btn: 'Se connecter', action: () => { closeTuto(); openModalById('authModal'); } },
@@ -1707,37 +1712,45 @@
     document.getElementById('btnTutoTabSteps').addEventListener('click', () => { tutoTab = 'steps'; renderTuto(); });
     document.getElementById('btnTutoPrev').addEventListener('click', () => { if (tutoStepIdx > 0) { tutoStepIdx--; renderTuto(); } });
     document.getElementById('btnTutoNext').addEventListener('click', () => { if (tutoStepIdx < TUTO_STEPS.length - 1) { tutoStepIdx++; renderTuto(); } else { tutoTab = 'steps'; renderTuto(); } });
-    document.getElementById('btnTutoJump').addEventListener('click', () => { const st = TUTO_STEPS[tutoStepIdx]; closeTuto(); switchTab(st.tab); });
+    document.getElementById('btnTutoJump').addEventListener('click', () => { const st = TUTO_STEPS[tutoStepIdx]; closeTuto(); switchTab(st.tab, st.subTab); });
 
-    // ==================== VISUAL SPOTLIGHT GUIDED TOUR (PER-PAGE + FULL APP) ====================
+    // ==================== VISUAL SPOTLIGHT GUIDED TOUR (100% FULL COVERAGE · PER-PAGE + FULL APP) ====================
     const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', clientes: 'Clientes', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
-        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se met à jour en direct dès que tu valides un RDV.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '3 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente & refus, et ton Suivi + Livre des recettes officiel — sans jamais te noyer sous une page trop longue.', tip: 'Le soir, tu n’ouvres que « RDV du jour » pendant 10 secondes !' },
-        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: '1 tap « ✓ Valider » + menu « ⋯ »', body: 'Choisis le mode de paiement (CB, Esp., Vir.) et touche ✓ Valider. Le petit bouton ⋯ ouvre les options (changer prestation, + Nail Art, Annulé). Dans Détail, tu peux même modifier ou retirer une pose déjà validée !', tip: 'Modifier ou retirer une pose ajuste tout seul le stock, la fiche cliente et le livre des recettes.' },
-        { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscrire une cliente en liste d’attente compte automatiquement +1 refus et la garde prête à recevoir un SMS en 1 tap si un RDV s’annule.', tip: 'Cliquer Annulé sur un RDV te prévient aussitôt combien de clientes attendent pour ce jour.' },
-        { tab: 'rdv', subTab: 'history', selector: '#cardLedger', title: 'Livre des recettes & Notes PDF', body: 'Chaque pose validée s’enregistre avec son numéro officiel (SD-2026-001) et son mode de paiement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap.', tip: 'Utilise « + Facture libre » pour facturer facilement une journée de formation !' }
+        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se recalcule instantanément dès que tu valides un RDV ou modifies une charge.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '3 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente & refus, et ton Suivi + Livre des recettes officiel — sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « RDV » et tu valides ta journée en 10 secondes.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Valider un RDV, Synchro iPhone & menu « ⋯ »', body: 'Importe tes RDV déjà notés ou ton historique via « Synchro iPhone ». Choisis le paiement (CB, Espèces, Virement) et touche ✓ Valider. Le bouton ⋯ en haut à droite ouvre Changer prestation, + Nail Art, Annulé et Supprimer.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour les clientes et le Livre des recettes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
+        { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et la garde prête à recevoir un SMS en 1 tap dès qu’un RDV s’annule.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
+        { tab: 'rdv', subTab: 'history', selector: '#cardLedger', title: 'Livre des recettes URSSAF & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap (ou + Facture libre pour une formation).', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
+        { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' }
       ],
       clientes: [
-        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Ajoute une fiche ou exporte tout en CSV en un clic.', tip: 'Les visites et le CA cumulé se mettent à jour et se corrigent automatiquement.' },
-        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Filtre « À relancer (> 4 sem.) »', body: 'Isole toutes tes habituées qui ne sont pas revenues depuis plus de 28 jours pour remplir tes créneaux creux sans pub.', tip: 'Relancer 4 habituées par semaine suffit souvent à combler les trous.' },
-        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté & SMS en 1 tap', body: 'Notes teintes/sensibilité, appel direct sur le numéro et bouton Envoyer SMS déjà rédigé.', tip: 'Touche + RDV sur une fiche pour pré-remplir son prochain rendez-vous.' }
+        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites et CA cumulé.' },
+        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Recherche & filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique « À relancer » pour isoler toutes tes habituées sans visite depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes créneaux vides sans pub !' },
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté, Appel & SMS en 1 tap', body: 'Garde forme, teintes préférées et sensibilités sur chaque fiche. Touche le numéro pour appeler, « Envoyer SMS » pour un message déjà rédigé, ou « + RDV » pour re-réserver.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
       ],
       studio: [
-        { tab: 'studio', subTab: 'services', selector: '#cardServices', title: 'Ta carte classée en €/h', body: 'Ajuste prix, durées et doses produits (0,5× à 2×). Le classement te montre instantanément ta prestation la plus rentable.', tip: 'Gagner 10 min sur une pose monte ton €/h autant qu’une hausse de prix.' },
-        { tab: 'studio', subTab: 'stock', selector: '#stockSection', title: 'Inventaire, alertes & réassorts', body: 'Les flacons baissent tout seuls à chaque validation et remontent si tu modifies/retires une pose. Sous ton seuil, la liste fournisseur est prête à copier.', tip: 'Utilise − / + puis + Réassort à réception de ta commande.' },
-        { tab: 'studio', subTab: 'fixed', selector: '#cardFixedCosts', title: 'Charges fixes mensuelles', body: 'Loyer (420 €), RC Pro, téléphone, futur comptable : coche ou ajuste, ton net mensuel s’actualise en direct.', tip: 'Active « Expert-comptable » pour tester l’impact du passage en EURL.' }
+        { tab: 'studio', subTab: 'services', selector: '#studioSubNav', title: 'Tes 3 réglages studio réunis', body: 'Bascule simplement entre ta Carte de prestations, ton Stock de flacons et tes Charges fixes mensuelles. Tu les règles une fois, toute l’app se calcule toute seule.', tip: 'Une pastille indique ici dès qu’un produit passe en stock bas.' },
+        { tab: 'studio', subTab: 'services', selector: '#cardServices', title: 'Ta carte classée par rentabilité €/h', body: 'Ajuste prix, durées et doses produits (0,5× à 2×) — ou fixe un coût matière direct. Le tableau classe automatiquement tes prestations de la plus rentable à la moins rentable.', tip: 'Gagner 10 min sur une pose augmente ton €/h réel autant qu’une hausse de tarif !' },
+        { tab: 'studio', subTab: 'stock', selector: '#stockSection', title: 'Inventaire auto, Alertes & Réassort', body: 'Chaque flacon baisse tout seul à la validation d’un RDV. Sous ton seuil, l’encadré doré prépare ta commande fournisseur à copier, et les boutons − / + enregistrent tes réassorts.', tip: 'Le coût de tes réassorts du mois est suivi automatiquement en haut à droite.' },
+        { tab: 'studio', subTab: 'fixed', selector: '#cardFixedCosts', title: 'Charges fixes mensuelles', body: 'Coche/décoche et ajuste loyer (420 €), RC Pro, téléphone, Planity ou futur comptable : ce total est déduit automatiquement de ton net mensuel et des simulateurs.', tip: 'Ajoute n’importe quelle nouvelle charge (mutuelle, parking, pub…) en bas.' }
       ],
       croissance: [
-        { tab: 'croissance', subTab: 'feux', selector: '#goVerdictBanner', title: 'Verdict clair avant d’embaucher', body: '4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités à cocher avant de recruter.', tip: 'On attend 4/4 Feux verts pour embaucher sans stress.' },
-        { tab: 'croissance', subTab: 'feux', selector: '#cardProtectionChecklist', title: 'Les 4 sécurités La Garde', body: 'Sauvegarde clientes, accord écrit bailleur (420 €), comptable indépendant (EURL) et caisse conforme.', tip: 'Demande à Aura (petite lumière dorée) les détails sur la caisse NF525 ou l’EURL.' },
-        { tab: 'croissance', subTab: 'simu', selector: '#cardSim2', title: 'Simulateurs Tarifs, Salariée & Formations', body: 'Fais glisser les curseurs pour tester tes tarifs, ta 1re salariée (0 € de loyer) et tes journées de formation Var avant de t’engager.', tip: 'Clique « Aligner sur mon tarif actuel » en haut pour partir de tes vrais chiffres.' }
+        { tab: 'croissance', subTab: 'feux', selector: '#goVerdictBanner', title: 'Verdict clair avant d’embaucher', body: 'Ce bandeau résume en une phrase si tes 4 conditions objectives sont réunies pour ta 1re salariée (24 h) dans le bureau actuel — ou exactement ce qu’il reste à consolider.', tip: 'On n’embauche jamais au hasard : on attend 4/4 Feux verts pour se lancer sans stress.' },
+        { tab: 'croissance', subTab: 'feux', selector: '#goGaugesGrid', title: 'Les 4 jauges Feux verts', body: '1) Vrai tarif ≥ 52 €/h · 2) ≥ 15 refus/mois · 3) ≥ 35 inscrites au test pub à blanc · 4) ≥ 4 000 € de trésorerie de sécurité.', tip: 'Les jauges 1 et 2 avancent automatiquement grâce à tes RDV et ta liste d’attente.' },
+        { tab: 'croissance', subTab: 'feux', selector: '#cardPubCash', title: 'Test pub à blanc & Trésorerie', body: 'Renseigne ici les inscrites de ton test pub (250 € sur 15 jours) pour voir ton coût par prospect (bon si < 8 €), ainsi que ta trésorerie de sécurité mise de côté.', tip: '2 journées de formation/mois financent les 4 000 € d’apport en 3 à 4 mois.' },
+        { tab: 'croissance', subTab: 'feux', selector: '#cardProtectionChecklist', title: 'Les 4 sécurités La Garde', body: 'Coche chaque protection verrouillée : sauvegarde clientes, accord écrit bailleur (420 €), RDV comptable indépendant (Micro vs EURL) et préparation caisse conforme.', tip: 'Aura peut t’expliquer en détail chacune de ces 4 démarches hors-ligne.' },
+        { tab: 'croissance', subTab: 'simu', selector: '#cardSim1', title: 'Simulateur 1 : Prix, durée & seuil TVA', body: 'Glisse les curseurs pour voir ce que rapporte en net mensuel et annuel une hausse de +3 € ou 10 min gagnées par pose, avec alerte automatique au seuil TVA de 37 500 €/an.', tip: 'Clique « Aligner sur mon tarif actuel » en haut pour partir de tes vrais chiffres.' },
+        { tab: 'croissance', subTab: 'simu', selector: '#cardSim2', title: 'Simulateur 2 : 1re salariée (0 € loyer)', body: 'Compare un contrat 20 h (étudiante Campus ~1 550 €/m) ou 24 h (autonome ~1 955 €/m) sur les jours vides du bureau : vois son seuil sans perte (~70 %) et ton net en plus en EURL.', tip: 'Elle s’ajoute à ton revenu à toi tant qu’elle dépasse son seuil de rentabilité.' },
+        { tab: 'croissance', subTab: 'simu', selector: '#cardSim3', title: 'Simulateur 3 : Journées de formation Var', body: 'Ajuste jours/mois, nombre d’élèves, tarif et coût de salle (0 € si chez toi / futur salon) pour calculer en combien de mois tu bâtis ton apport de 4 000 €.', tip: 'Les étudiantes du Campus à côté sont idéales comme modèles gratuites.' }
       ],
       reglages: [
-        { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & iCloud', body: 'Connecte-toi avec ton email privé pour synchroniser en temps réel et enregistre ton lien public Calendrier iPhone.', tip: 'Une fois enregistré, tes RDV s’importent en 1 clic.' },
-        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & Mentions PDF', body: 'Bascule Micro ↔ EURL et renseigne ton nom commercial, ta ville et ton SIRET : toutes tes Notes / Factures PDF se remplissent automatiquement.', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule.' },
-        { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte semaines ou sauvegarde JSON complète, ou vide la démo pour démarrer avec ton vrai studio.', tip: 'Tout fonctionne même 100 % hors-ligne.' }
+        { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & Calendrier iCloud', body: 'Connecte-toi ici avec ton email privé pour synchroniser en direct téléphone et ordinateur, et enregistre ton lien public Calendrier iPhone (webcal://...).', tip: 'Une fois le lien enregistré, tu importes tes prochains RDV ou ton historique en 1 clic.' },
+        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & En-tête Factures PDF', body: 'Bascule Micro ↔ EURL, ajuste tes objectifs et renseigne ton nom commercial, ta ville et ton SIRET pour que chaque Note / Facture PDF soit complète.', tip: 'Tous les calculs de net dans l’appli s’adaptent immédiatement au statut choisi.' },
+        { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte semaines CSV ou sauvegarde complète JSON, restaure une sauvegarde, ou vide les exemples de découverte pour démarrer avec ton vrai planning.', tip: 'Tes données t’appartiennent à 100 % et fonctionnent même en mode avion.' },
+        { tab: 'reglages', selector: '#auraFab', title: 'Aura · Ton aide disponible sur chaque page', body: 'À tout moment si tu as un doute sur un écran ou sur ton plan de croissance (EURL/SAS, financement 0 %, caisse NF525, tarifs, embauche), touche cette petite lumière dorée !', tip: 'Aura fonctionne 100 % hors-ligne et connaît tes vrais chiffres en direct.' }
       ]
     };
     const TOUR_FULL_ORDER = ['rdv', 'clientes', 'studio', 'croissance', 'reglages'];
@@ -1753,8 +1766,14 @@
       tourMode = mode === 'full' ? 'full' : 'page';
       tourQueue = buildTourQueue(tourMode, activeTab);
       tourIdx = 0;
+      if (tourMode === 'page') {
+        const curSub = activeTab === 'rdv' ? rdvSubTab : (activeTab === 'studio' ? studioSubTab : (activeTab === 'croissance' ? croissanceSubTab : null));
+        if (curSub) {
+          const matchIdx = tourQueue.findIndex((st) => st.subTab === curSub);
+          if (matchIdx > 0) tourIdx = matchIdx;
+        }
+      }
       tourActive = true;
-      document.getElementById('auraFab').classList.add('hidden');
       document.getElementById('tourLayer').classList.remove('hidden');
       showCurrentTourStep();
     }
@@ -1822,6 +1841,8 @@
     function showCurrentTourStep() {
       const step = tourQueue[tourIdx];
       if (!step) { closeVisualTour(); return; }
+      const keepAuraVisible = step.selector === '#auraFab';
+      document.getElementById('auraFab').classList.toggle('hidden', !keepAuraVisible);
       const subChanged = (step.tab === 'rdv' && step.subTab && rdvSubTab !== step.subTab) || (step.tab === 'studio' && step.subTab && studioSubTab !== step.subTab) || (step.tab === 'croissance' && step.subTab && croissanceSubTab !== step.subTab);
       const tabChanged = activeTab !== step.tab || subChanged;
       if (tabChanged) {
@@ -1844,7 +1865,7 @@
       document.getElementById('btnTourNext').textContent = tourIdx === tourQueue.length - 1 ? 'Terminer ✓' : 'Suivant →';
 
       const target = document.querySelector(step.selector);
-      if (target) {
+      if (target && !keepAuraVisible) {
         const blockPos = window.innerWidth < 640 ? 'start' : 'center';
         target.scrollIntoView({ behavior: tabChanged ? 'instant' : 'smooth', block: blockPos });
       }

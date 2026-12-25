@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Prendre rendez-vous — Le Studio Doré</title>
+  <meta name="description" content="Réservez votre rendez-vous au Studio Doré, prothésiste ongulaire à La Garde (Var)." />
+  <meta name="theme-color" content="#ece0d3" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --f-ui: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --f-titre: "Bodoni Moda", Didot, "Bodoni MT", Georgia, serif;
+      --f-chiffre: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg: #f6f1ec;
+      --surface: #ffffff;
+      --surface-2: #faf6f2;
+      --rail: #ece0d3;
+      --rail-texte: #5c4a33;
+      --ink: #2a1f18;
+      --muted: #6e6158;
+      --border: #e7ddd4;
+      --or: #a87a1c;
+      --or-texte: #7e5a10;
+      --or-clair: #fffcee;
+      --or-clair-hover: #f5eccb;
+      --or-fond: #fbf5e8;
+      --or-bord: #e6d3a6;
+      --ok: #2f7a4a;
+      --ok-fond: #e8f3ec;
+      --bad: #a63a3a;
+      --bad-fond: #fbecec;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-x: clip; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+      font-family: var(--f-ui); font-size: 15px; line-height: 1.4;
+      -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+    .num { font-family: var(--f-chiffre); font-variant-numeric: tabular-nums; }
+
+    @keyframes monte { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes brille { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+    .resa-page { min-height: 100vh; display: flex; flex-direction: column; }
+    .resa-tete {
+      background: var(--rail); border-bottom: 1px solid var(--or-bord);
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 50px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .resa-logo { display: block; width: 164px; height: auto; user-select: none; }
+    .resa-soustitre { margin: 2px 0 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rail-texte); }
+    .resa-corps { width: 100%; max-width: 620px; margin: -34px auto 0; padding: 0 14px 32px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+    .resa-carte {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      animation: monte 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; transition: opacity 0.2s ease;
+    }
+    .resa-carte[data-inactif="true"] { opacity: 0.58; }
+    .etape-tete { display: flex; align-items: center; gap: 10px; }
+    .etape-num {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--rail); color: var(--rail-texte);
+      font-family: var(--f-chiffre); font-size: 13px; font-weight: 600;
+      transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .etape-num.fait { background: var(--ok); color: #ffffff; transform: scale(1.06); }
+    .resa-carte h1, .resa-carte h2 { margin: 0; font-family: var(--f-titre); font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
+    .resa-aide { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+    .resa-inactif-msg { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .choix {
+      appearance: none; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; color: var(--ink); cursor: pointer;
+      transition: transform 0.12s, background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .choix:hover { border-color: var(--or-bord); background: var(--surface-2); }
+    .choix:active { transform: scale(0.985); }
+    .choix[aria-pressed="true"], .choix[aria-selected="true"] {
+      background: var(--rail); border-color: var(--or); box-shadow: inset 0 0 0 1px var(--or);
+    }
+
+    .resa-prestas { display: flex; flex-direction: column; gap: 8px; }
+    .resa-presta { width: 100%; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+    .presta-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .presta-nom { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .presta-duree { font-size: 13px; color: var(--muted); }
+    .presta-prix { font-size: 15px; font-weight: 600; color: var(--or-texte); white-space: nowrap; flex-shrink: 0; }
+
+    .options { background: var(--surface-2); border: 1px dashed var(--or-bord); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .options-titre { margin: 0; font-size: 13px; font-weight: 700; color: var(--or-texte); }
+    .options-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option { min-height: 44px; padding: 0 13px; border-radius: 22px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+    .option-prix { font-size: 12px; font-weight: 500; color: var(--or-texte); }
+    .options-aide { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    .resa-jours { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+    .resa-jour { flex: 0 0 64px; min-height: 76px; border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; scroll-snap-align: start; }
+    .resa-jour-sem { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .resa-jour-num { font-size: 19px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+    .resa-jour-mois { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    .resa-creneaux { display: flex; flex-direction: column; gap: 12px; }
+    .resa-periode { display: flex; flex-direction: column; gap: 6px; }
+    .resa-periode-titre { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .resa-heures { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .resa-heure { min-height: 48px; padding: 0 8px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+
+    .resa-vide {
+      margin: 0; padding: 14px; border-radius: 14px; background: var(--or-fond);
+      border: 1px solid var(--or-bord); color: var(--ink); font-size: 13.5px; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .waitlist-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--or-bord);
+      font-size: 13px; color: var(--muted);
+    }
+    .squelette { min-height: 48px; border-radius: 12px; background: linear-gradient(90deg, #ece3da 25%, #f6efe8 37%, #ece3da 63%); background-size: 400% 100%; animation: brille 1.3s linear infinite; }
+
+    .resa-recap { background: var(--or-fond); border: 1px solid var(--or-bord); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+    .resa-recap-date { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .resa-recap-details { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+    .resa-form { display: flex; flex-direction: column; gap: 12px; }
+    .champ { display: flex; flex-direction: column; gap: 5px; }
+    .champ label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .champ input, .champ select {
+      width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface); font-size: 15px; color: var(--ink);
+    }
+    .champ input::placeholder { color: #9e9187; }
+    .champ input:focus, .champ select:focus { outline: none; border-color: var(--or); box-shadow: 0 0 0 3px rgba(135, 98, 74, 0.18); }
+    .resa-piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+    .btn {
+      appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: transform 0.12s, background-color 0.18s, border-color 0.18s, opacity 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-or { background: var(--or-clair); border: 1.5px solid #d6bd80; color: var(--ink); box-shadow: 0 1px rgba(168, 122, 28, 0.18); }
+    .btn-or:hover:not(:disabled) { background: var(--or-clair-hover); border-color: var(--or); }
+    .btn-velvet { background: #2e251f; border: 1.5px solid #2e251f; color: #faf7f2; }
+    .btn-sm { min-height: 40px; padding: 0 14px; font-size: 13px; border-radius: 99px; }
+    .btn-lg { min-height: 56px; padding: 0 22px; font-size: 15.5px; }
+    .btn-bloc { width: 100%; }
+
+    .resa-erreur { margin: 0; padding: 10px 13px; border-radius: 10px; background: var(--bad-fond); color: var(--bad); font-size: 13.5px; font-weight: 600; }
+    .resa-mention { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+    .resa-ok-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--ok-fond); color: var(--ok); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; shrink: 0; }
+    .resa-ok-tete { display: flex; align-items: center; gap: 12px; }
+    .resa-ok-meta { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .resa-ok-meta span { color: var(--muted); }
+    .resa-pied { padding: 8px 16px 32px; text-align: center; font-family: var(--f-titre); font-size: 15px; color: var(--muted); }
+    .resa-pied a { color: var(--or-texte); text-decoration: none; font-family: var(--f-ui); font-size: 12px; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body class="resa-page">
+  <header class="resa-tete">
+    <svg class="resa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" role="img" aria-label="Le Studio Doré">
+      <defs>
+        <linearGradient id="goldGrad" x1="12%" y1="6%" x2="88%" y2="94%">
+          <stop offset="0%" stop-color="#c9ac6c"/>
+          <stop offset="22%" stop-color="#e3cf99"/>
+          <stop offset="45%" stop-color="#9c7a36"/>
+          <stop offset="68%" stop-color="#d7bc7d"/>
+          <stop offset="86%" stop-color="#8b6928"/>
+          <stop offset="100%" stop-color="#c6a764"/>
+        </linearGradient>
+        <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#a88b52"/>
+          <stop offset="35%" stop-color="#bfa265"/>
+          <stop offset="65%" stop-color="#96773c"/>
+          <stop offset="100%" stop-color="#b49558"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#goldGrad)">
+        <text x="68" y="128" font-family="'Bodoni Moda', Didot, Georgia, serif" font-size="136" font-weight="400" letter-spacing="-2">L</text>
+        <text x="114" y="160" font-family="'Bodoni Moda', Didot, Georgia, serif" font-size="138" font-weight="400">S</text>
+      </g>
+      <text id="logoStudioName" x="130" y="206" text-anchor="middle" fill="url(#goldTextGrad)" font-family="'Manrope', system-ui, sans-serif" font-size="21" font-weight="300" letter-spacing="3.6">LE STUDIO DORÉ</text>
+    </svg>
+    <p id="studioSubtitle" class="resa-soustitre">Prothésiste ongulaire · La Garde (Var)</p>
+  </header>
+
+  <main id="resa-corps" class="resa-corps">
+    <!-- Step 1 -->
+    <section id="etape-1" class="resa-carte" aria-labelledby="titre-etape-1">
+      <div class="etape-tete">
+        <span id="etape-1-num" class="etape-num" aria-hidden="true">1</span>
+        <h1 id="titre-etape-1">Votre prestation</h1>
+      </div>
+      <div id="liste-prestations" class="resa-prestas" role="group" aria-label="Prestations"></div>
+      <p class="resa-aide">Vous pouvez en choisir plusieurs (par exemple une dépose et une pose).</p>
+      <div id="zone-options" class="options" hidden>
+        <p class="options-titre">Choisissez votre option</p>
+        <div id="liste-options" class="options-liste" role="group" aria-label="Options"></div>
+        <p class="options-aide">Un choix est nécessaire pour continuer. Le temps nécessaire est ajouté à votre rendez-vous. Pour une option sur devis, le studio précise le prix et la durée lors de la confirmation.</p>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section id="etape-2" class="resa-carte" data-inactif="true" aria-labelledby="titre-etape-2">
+      <div class="etape-tete">
+        <span id="etape-2-num" class="etape-num" aria-hidden="true">2</span>
+        <h2 id="titre-etape-2">Le jour et l’heure</h2>
+      </div>
+      <div id="etape-2-contenu">
+        <p class="resa-inactif-msg">Choisissez d’abord votre prestation.</p>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section id="etape-3" class="resa-carte" data-inactif="true" aria-labelledby="titre-etape-3">
+      <div class="etape-tete">
+        <span id="etape-3-num" class="etape-num" aria-hidden="true">3</span>
+        <h2 id="titre-etape-3">Vos coordonnées</h2>
+      </div>
+      <div id="etape-3-contenu">
+        <p class="resa-inactif-msg">Choisissez d’abord un créneau (ou la liste d’attente).</p>
+      </div>
+    </section>
+
+    <!-- Confirmation -->
+    <section id="resa-confirmation" class="resa-carte" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="resa-pied">
+    Le Studio Doré · La Garde (Var)
+    <a href="./index.html">Espace dirigeante →</a>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const DEFAULT_SERVICES = [
+      { id: "s_gainage", name: "Gainage couleur", minutes: 60, price: 45 },
+      { id: "s_gainage_art", name: "Gainage + French / Art", minutes: 75, price: 52 },
+      { id: "s_remplissage", name: "Remplissage gel", minutes: 65, price: 45 },
+      { id: "s_rallongement", name: "Rallongement gel", minutes: 90, price: 60 },
+      { id: "s_pieds", name: "Beauté des pieds", minutes: 45, price: 45 },
+      { id: "s_depose", name: "Dépose + soin", minutes: 30, price: 25 }
+    ];
+    const DEFAULT_OPTIONS = [
+      { id: "naturel", name: "Naturel", minutes: 0, price: 0, exclusive: true, onQuote: false },
+      { id: "french", name: "French", minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: "couleurs", name: "Couleurs", minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: "effets", name: "Effets", minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: "babyboomer", name: "Babyboomer", minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: "nails-art", name: "Nails art", minutes: 0, price: 0, exclusive: false, onQuote: true }
+    ];
+    const DEFAULT_SCHEDULE = { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+
+    const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    const JOURS_CODES = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+    const JOURS_LONGS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+    let sbClient = null;
+    const cfg = window.STUDIO_DORE_CONFIG || {};
+    const STUDIO_ID = (cfg.studioId || "studio-dore-la-garde").trim();
+    if (cfg.supabaseUrl && cfg.supabasePublishableKey && window.supabase) {
+      sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);
+    }
+
+    const state = {
+      servicesCatalog: DEFAULT_SERVICES.slice(),
+      optionsCatalog: DEFAULT_OPTIONS.slice(),
+      schedule: { ...DEFAULT_SCHEDULE },
+      busySlots: [],
+      slotHolds: [],
+      selectedServices: new Set(),
+      selectedOptions: new Set(),
+      days: [],
+      selectedDayKey: null,
+      selectedSlotMin: null,
+      waitlistMode: false,
+      waitlistPreferredDay: "Sam",
+      nom: "",
+      telephone: "",
+      note: "",
+      erreur: "",
+      submitting: false,
+      confirmation: null
+    };
+
+    const dom = {
+      step1Card: document.getElementById("etape-1"),
+      step1Num: document.getElementById("etape-1-num"),
+      prestasList: document.getElementById("liste-prestations"),
+      optionsZone: document.getElementById("zone-options"),
+      optionsList: document.getElementById("liste-options"),
+      step2Card: document.getElementById("etape-2"),
+      step2Num: document.getElementById("etape-2-num"),
+      step2Body: document.getElementById("etape-2-contenu"),
+      step3Card: document.getElementById("etape-3"),
+      step3Num: document.getElementById("etape-3-num"),
+      step3Body: document.getElementById("etape-3-contenu"),
+      confirmationCard: document.getElementById("resa-confirmation")
+    };
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const toDayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const formatDuree = (m) => m < 60 ? `${m} min` : (m % 60 === 0 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 60)} h ${pad2(m % 60)}`);
+    const formatHeure = (m) => { const h = Math.floor(m / 60), mn = m % 60; return mn === 0 ? `${h} h` : `${h} h ${pad2(mn)}`; };
+    const formatTimeIso = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+    const capitalize = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+    const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    function buildUpcomingDays() {
+      const openDays = Array.isArray(state.schedule.openDays) && state.schedule.openDays.length ? state.schedule.openDays : [3, 5, 6];
+      const daysAhead = Math.min(45, Math.max(7, Number(state.schedule.daysAhead || 21)));
+      const out = [], cur = new Date();
+      cur.setHours(12, 0, 0, 0);
+      cur.setDate(cur.getDate() + 1);
+      for (let i = 0; i < daysAhead && out.length < 14; i++) {
+        const dow = cur.getDay();
+        if (openDays.includes(dow)) {
+          const d = new Date(cur.getTime());
+          out.push({
+            key: toDayKey(d),
+            date: d,
+            dow,
+            code: JOURS_CODES[dow],
+            jourCourt: JOURS_COURTS[dow],
+            jourLong: JOURS_LONGS[dow],
+            numero: d.getDate(),
+            moisCourt: MOIS_COURTS[d.getMonth()],
+            moisLong: MOIS_LONGS[d.getMonth()]
+          });
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      state.days = out;
+    }
+
+    function getSelectedServices() { return state.servicesCatalog.filter((s) => state.selectedServices.has(s.id)); }
+    function getSelectedOptions() { return state.optionsCatalog.filter((o) => state.selectedOptions.has(o.id)); }
+    function getTotals() {
+      const svcs = getSelectedServices(), opts = getSelectedOptions();
+      const minutes = svcs.reduce((a, s) => a + Number(s.minutes || 60), 0) + opts.reduce((a, o) => a + Number(o.minutes || 0), 0);
+      const price = svcs.reduce((a, s) => a + Number(s.price || 0), 0) + opts.reduce((a, o) => a + Number(o.price || 0), 0);
+      const hasQuote = opts.some((o) => o.onQuote);
+      return { svcs, opts, minutes, price, hasQuote };
+    }
+    function buildSummaryLabels() {
+      const { svcs, opts, minutes, price, hasQuote } = getTotals();
+      const serviceLabel = svcs.map((s) => s.name).join(" + ");
+      const optNames = opts.map((o) => o.onQuote ? `${o.name} (sur devis)` : o.name);
+      const optionsLabel = optNames.join(", ");
+      const fullText = `${serviceLabel}${optionsLabel ? " · " + optionsLabel : ""} · ${formatDuree(minutes)} · ${price} €${hasQuote ? " (+ devis)" : ""}`;
+      return { serviceLabel, optionsLabel, fullText };
+    }
+
+    function overlaps(sA, eA, sB, eB) { return sA < eB && sB < eA; }
+    function computeSlots(dayKey, durationMin) {
+      const busy = [];
+      state.busySlots.forEach((b) => { if (b.date === dayKey) busy.push([Number(b.startMin), Number(b.endMin)]); });
+      state.slotHolds.forEach((h) => { if (h.slot_date === dayKey) busy.push([Number(h.start_min), Number(h.end_min)]); });
+      const sc = state.schedule;
+      const step = Math.max(15, Number(sc.stepMin || 30));
+      const matin = [], aprem = [];
+      for (let t = Number(sc.morningStart || 570); t + durationMin <= Number(sc.morningEnd || 750); t += step) {
+        if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) matin.push(t);
+      }
+      for (let t = Number(sc.afternoonStart || 840); t + durationMin <= Number(sc.afternoonEnd || 1125); t += step) {
+        if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) aprem.push(t);
+      }
+      return { matin, aprem };
+    }
+
+    function renderStep1() {
+      const hasSvc = state.selectedServices.size > 0;
+      const done = hasSvc && state.selectedOptions.size > 0;
+      dom.step1Num.classList.toggle("fait", done);
+      dom.prestasList.innerHTML = state.servicesCatalog.map((s) => {
+        const pressed = state.selectedServices.has(s.id);
+        return `<button type="button" class="choix resa-presta" data-service-id="${esc(s.id)}" aria-pressed="${pressed}">
+          <span class="presta-info"><span class="presta-nom">${esc(s.name)}</span><span class="presta-duree">${formatDuree(s.minutes)}</span></span>
+          <span class="presta-prix num">${s.price}&nbsp;€</span>
+        </button>`;
+      }).join("");
+      if (hasSvc) {
+        dom.optionsZone.hidden = false;
+        dom.optionsList.innerHTML = state.optionsCatalog.map((o) => {
+          const pressed = state.selectedOptions.has(o.id);
+          const lbl = o.exclusive ? (pressed ? `✓ ${o.name}` : o.name) : (pressed ? `✓ ${o.name}` : `+ ${o.name}`);
+          const pr = o.onQuote ? "sur devis" : (o.price === 0 ? "0&nbsp;€" : `+&nbsp;${o.price}&nbsp;€`);
+          return `<button type="button" class="choix option" data-option-id="${esc(o.id)}" aria-pressed="${pressed}"><span>${esc(lbl)}</span><span class="option-prix num">${pr}</span></button>`;
+        }).join("");
+      } else {
+        dom.optionsZone.hidden = true;
+        dom.optionsList.innerHTML = "";
+      }
+    }
+
+    function renderStep2() {
+      const hasSvc = state.selectedServices.size > 0, hasOpt = state.selectedOptions.size > 0, active = hasSvc && hasOpt;
+      const done = active && (state.waitlistMode || (state.selectedDayKey !== null && state.selectedSlotMin !== null));
+      dom.step2Card.dataset.inactif = active ? "false" : "true";
+      dom.step2Num.classList.toggle("fait", done);
+      if (!hasSvc) { dom.step2Body.innerHTML = `<p class="resa-inactif-msg">Choisissez d’abord votre prestation.</p>`; return; }
+      if (!hasOpt) { dom.step2Body.innerHTML = `<p class="resa-inactif-msg">Choisissez d’abord votre option.</p>`; return; }
+
+      const daysHtml = `<div class="resa-jours" role="listbox" aria-label="Jour">${state.days.map((j) => {
+        const sel = !state.waitlistMode && state.selectedDayKey === j.key;
+        return `<button type="button" role="option" class="choix resa-jour" data-day-key="${j.key}" aria-selected="${sel}"><span class="resa-jour-sem">${j.jourCourt}</span><span class="resa-jour-num num">${j.numero}</span><span class="resa-jour-mois">${j.moisCourt}</span></button>`;
+      }).join("")}</div>`;
+
+      let slotsHtml = "";
+      if (state.waitlistMode) {
+        slotsHtml = `<div class="resa-vide">
+          <div><strong>Liste d’attente prioritaire activée ✨</strong> — Vous serez prévenue par SMS en priorité dès qu’un créneau se libère ou s’ouvre.</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label style="font-size:13px; font-weight:600;">Jour souhaité :</label>
+            <select id="selWaitDay" style="min-height:38px; padding:6px 12px; border-radius:99px; border:1.5px solid var(--or-bord); background:#fff; font-weight:600;">
+              ${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"].map((d) => `<option value="${d}" ${state.waitlistPreferredDay === d ? "selected" : ""}>${d}</option>`).join("")}
+            </select>
+            <button type="button" id="btnExitWaitlist" class="btn btn-sm" style="background:#fff; border:1px solid var(--border); color:var(--muted);">Voir les créneaux</button>
+          </div>
+        </div>`;
+      } else if (!state.selectedDayKey) {
+        slotsHtml = `<p class="resa-aide">Choisissez un jour ci-dessus pour voir les heures disponibles.</p>`;
+      } else {
+        const dayObj = state.days.find((j) => j.key === state.selectedDayKey);
+        const { minutes } = getTotals();
+        const { matin, aprem } = computeSlots(dayObj.key, minutes);
+        if (matin.length === 0 && aprem.length === 0) {
+          slotsHtml = `<div class="resa-vide">
+            <div>Plus de créneau libre le <strong>${dayObj.jourLong} ${dayObj.numero} ${dayObj.moisLong}</strong> pour cette durée (${formatDuree(minutes)}).</div>
+            <div><button type="button" id="btnJoinWaitlistFull" class="btn btn-velvet btn-sm">M’inscrire en liste d’attente (${dayObj.jourLong}) ✨</button></div>
+          </div>`;
+        } else {
+          const blocks = [];
+          if (matin.length) blocks.push(`<div class="resa-periode"><p class="resa-periode-titre">Matin</p><div class="resa-heures">${matin.map((t) => `<button type="button" class="choix resa-heure num" data-slot-min="${t}" aria-pressed="${state.selectedSlotMin === t}">${formatHeure(t)}</button>`).join("")}</div></div>`);
+          if (aprem.length) blocks.push(`<div class="resa-periode"><p class="resa-periode-titre">Après-midi</p><div class="resa-heures">${aprem.map((t) => `<button type="button" class="choix resa-heure num" data-slot-min="${t}" aria-pressed="${state.selectedSlotMin === t}">${formatHeure(t)}</button>`).join("")}</div></div>`);
+          slotsHtml = `<div class="resa-creneaux">${blocks.join("")}</div>`;
+        }
+      }
+
+      const waitPrompt = !state.waitlistMode
+        ? `<div class="waitlist-banner"><span>Aucun créneau ne vous convient ?</span><button type="button" id="btnOpenWaitlist" class="btn btn-sm btn-or">Liste d’attente prioritaire ✨</button></div>`
+        : "";
+
+      const prevScroller = dom.step2Body.querySelector(".resa-jours");
+      const prevLeft = prevScroller ? prevScroller.scrollLeft : 0;
+      dom.step2Body.innerHTML = daysHtml + slotsHtml + waitPrompt;
+      const nextScroller = dom.step2Body.querySelector(".resa-jours");
+      if (nextScroller && prevLeft > 0) nextScroller.scrollLeft = prevLeft;
+    }
+
+    function renderStep3() {
+      const active = state.selectedServices.size > 0 && state.selectedOptions.size > 0 && (state.waitlistMode || (state.selectedDayKey !== null && state.selectedSlotMin !== null));
+      dom.step3Card.dataset.inactif = active ? "false" : "true";
+      dom.step3Num.classList.toggle("fait", Boolean(state.confirmation));
+      if (!active) { dom.step3Body.innerHTML = `<p class="resa-inactif-msg">Choisissez d’abord un créneau (ou la liste d’attente).</p>`; return; }
+
+      const { fullText } = buildSummaryLabels();
+      let dateLabel = "";
+      if (state.waitlistMode) {
+        const dMap = { Lun: "Lundi", Mar: "Mardi", Mer: "Mercredi", Jeu: "Jeudi", Ven: "Vendredi", Sam: "Samedi" };
+        dateLabel = `Liste d’attente prioritaire · Jour souhaité : ${dMap[state.waitlistPreferredDay] || state.waitlistPreferredDay}`;
+      } else {
+        const dayObj = state.days.find((j) => j.key === state.selectedDayKey);
+        dateLabel = `${capitalize(dayObj.jourLong)} ${dayObj.numero} ${dayObj.moisLong} à ${formatHeure(state.selectedSlotMin)}`;
+      }
+
+      const existingForm = dom.step3Body.querySelector("#resa-form");
+      if (existingForm) {
+        const dEl = dom.step3Body.querySelector(".resa-recap-date"), detEl = dom.step3Body.querySelector(".resa-recap-details");
+        if (dEl) dEl.textContent = dateLabel;
+        if (detEl) detEl.textContent = fullText;
+        syncFormButton();
+        return;
+      }
+
+      dom.step3Body.innerHTML = `
+        <div class="resa-recap">
+          <div class="resa-recap-date">${esc(dateLabel)}</div>
+          <div class="resa-recap-details">${esc(fullText)}</div>
+        </div>
+        <form id="resa-form" class="resa-form" novalidate>
+          <div class="resa-piege" aria-hidden="true"><label for="champ-site">Ne pas remplir</label><input id="champ-site" name="site" type="text" tabindex="-1" autocomplete="off" /></div>
+          <div class="champ"><label for="champ-nom">Prénom et nom</label><input id="champ-nom" name="nom" type="text" maxlength="80" autocomplete="name" placeholder="ex. Camille Laurent" value="${esc(state.nom)}" required /></div>
+          <div class="champ"><label for="champ-tel">Téléphone portable</label><input id="champ-tel" name="telephone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="06 12 34 56 78" value="${esc(state.telephone)}" required /></div>
+          <div class="champ"><label for="champ-note">Un mot pour le studio (facultatif)</label><input id="champ-note" name="note" type="text" maxlength="300" placeholder="ex. première visite, inspiration nail art…" value="${esc(state.note)}" /></div>
+          <p id="resa-erreur" class="resa-erreur" role="alert" hidden></p>
+          <button id="btn-envoyer" type="submit" class="btn btn-or btn-lg btn-bloc" disabled>Envoyer ma demande</button>
+          <p class="resa-mention">Le rendez-vous est définitif une fois confirmé par SMS par Jade. Vos coordonnées servent uniquement à la gestion de vos rendez-vous au Studio Doré.</p>
+        </form>`;
+      bindFormEvents();
+      syncFormButton();
+    }
+
+    function syncFormButton() {
+      const errEl = document.getElementById("resa-erreur"), btn = document.getElementById("btn-envoyer");
+      if (errEl) { errEl.hidden = !state.erreur; errEl.textContent = state.erreur; }
+      if (btn) {
+        const ok = !state.submitting && state.nom.trim().length >= 2 && state.telephone.trim().length >= 6;
+        btn.disabled = !ok;
+        btn.textContent = state.submitting ? "Envoi en cours…" : (state.waitlistMode ? "M’inscrire en liste d’attente" : "Envoyer ma demande");
+      }
+    }
+
+    function renderConfirmation() {
+      const c = state.confirmation;
+      dom.step1Card.hidden = Boolean(c);
+      dom.step2Card.hidden = Boolean(c);
+      dom.step3Card.hidden = Boolean(c);
+      dom.confirmationCard.hidden = !c;
+      if (!c) return;
+      const prenom = c.nom.trim().split(/\s+/)[0] || c.nom.trim();
+      dom.confirmationCard.innerHTML = `
+        <div class="resa-ok-tete"><span class="resa-ok-badge" aria-hidden="true">✓</span><h1>${c.isWaitlist ? "Inscrite en liste d’attente" : "Demande envoyée"}</h1></div>
+        <p class="resa-aide">${c.isWaitlist
+          ? `Merci ${esc(prenom)} ! Vous êtes inscrite en priorité. Jade vous préviendra par SMS au <strong>${esc(c.telephone)}</strong> dès qu’un créneau se libère.`
+          : `Merci ${esc(prenom)}, votre demande de rendez-vous a bien été transmise au Studio Doré. Vous recevrez un SMS de confirmation au <strong>${esc(c.telephone)}</strong>.`}</p>
+        <div class="resa-recap"><div class="resa-recap-date">${esc(c.dateLabel)}</div><div class="resa-recap-details">${esc(c.detailsLabel)}</div></div>
+        <div class="resa-ok-meta">
+          <div><span>Nom :</span> ${esc(c.nom)}</div>
+          <div><span>Téléphone :</span> ${esc(c.telephone)}</div>
+          ${c.note ? `<div><span>Votre mot :</span> ${esc(c.note)}</div>` : ""}
+        </div>
+        <button type="button" id="btn-nouveau-rdv" class="btn btn-or btn-lg btn-bloc">Prendre un autre rendez-vous</button>`;
+      document.getElementById("btn-nouveau-rdv").addEventListener("click", () => {
+        state.selectedServices.clear(); state.selectedOptions.clear(); state.selectedDayKey = null; state.selectedSlotMin = null;
+        state.waitlistMode = false; state.nom = ""; state.telephone = ""; state.note = ""; state.erreur = ""; state.confirmation = null;
+        renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderAll() {
+      renderConfirmation();
+      if (!state.confirmation) { renderStep1(); renderStep2(); renderStep3(); }
+    }
+
+    function bindFormEvents() {
+      const form = document.getElementById("resa-form");
+      const nomIn = document.getElementById("champ-nom"), telIn = document.getElementById("champ-tel"), noteIn = document.getElementById("champ-note");
+      if (!form) return;
+      nomIn.addEventListener("input", () => { state.nom = nomIn.value; state.erreur = ""; syncFormButton(); });
+      telIn.addEventListener("input", () => { state.telephone = telIn.value; state.erreur = ""; syncFormButton(); });
+      noteIn.addEventListener("input", () => { state.note = noteIn.value; });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.submitting) return;
+        const hp = form.querySelector('input[name="site"]');
+        if (hp && hp.value) return;
+        const nom = state.nom.trim(), tel = state.telephone.trim(), note = state.note.trim();
+        const digits = tel.replace(/\D/g, "");
+        if (nom.length < 2 || digits.length < 8) {
+          state.erreur = "Veuillez saisir votre prénom, votre nom et un numéro de téléphone valide.";
+          syncFormButton();
+          return;
+        }
+        state.submitting = true; state.erreur = ""; syncFormButton();
+
+        const { svcs, minutes, price, hasQuote } = getTotals();
+        const { serviceLabel, optionsLabel, fullText } = buildSummaryLabels();
+        const dayObj = state.days.find((j) => j.key === state.selectedDayKey);
+        const reqDate = state.waitlistMode ? (dayObj ? dayObj.key : toDayKey(new Date())) : dayObj.key;
+        const reqTime = state.waitlistMode ? "" : formatTimeIso(state.selectedSlotMin);
+        const prefDay = state.waitlistMode ? state.waitlistPreferredDay : dayObj.code;
+        const reqId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : undefined;
+
+        const payload = {
+          ...(reqId ? { id: reqId } : {}),
+          studio_id: STUDIO_ID,
+          request_type: state.waitlistMode ? "waitlist" : "booking",
+          status: "new",
+          client_name: nom,
+          client_phone: tel,
+          client_note: note,
+          service_ids: svcs.map((s) => s.id),
+          service_label: serviceLabel,
+          options_label: optionsLabel,
+          total_price: price,
+          total_minutes: Math.max(15, minutes),
+          has_quote: hasQuote,
+          requested_date: reqDate,
+          requested_time: reqTime,
+          preferred_day: prefDay
+        };
+
+        try {
+          if (sbClient) {
+            const { error } = await sbClient.from("booking_requests").insert(payload);
+            if (error) throw error;
+            if (!state.waitlistMode) {
+              await sbClient.from("public_slot_holds").insert({
+                studio_id: STUDIO_ID,
+                request_id: reqId || null,
+                slot_date: reqDate,
+                start_min: state.selectedSlotMin,
+                end_min: state.selectedSlotMin + Math.max(15, minutes)
+              });
+              state.slotHolds.push({ slot_date: reqDate, start_min: state.selectedSlotMin, end_min: state.selectedSlotMin + Math.max(15, minutes) });
+            }
+          }
+          const dMap = { Lun: "Lundi", Mar: "Mardi", Mer: "Mercredi", Jeu: "Jeudi", Ven: "Vendredi", Sam: "Samedi" };
+          state.confirmation = {
+            isWaitlist: state.waitlistMode,
+            nom, telephone: tel, note,
+            dateLabel: state.waitlistMode ? `Liste d’attente prioritaire (${dMap[prefDay] || prefDay})` : `${capitalize(dayObj.jourLong)} ${dayObj.numero} ${dayObj.moisLong} à ${formatHeure(state.selectedSlotMin)}`,
+            detailsLabel: fullText
+          };
+          state.submitting = false;
+          renderAll();
+        } catch (err) {
+          state.submitting = false;
+          state.erreur = "Impossible d’envoyer la demande pour le moment. Réessayez dans un instant.";
+          syncFormButton();
+        }
+      });
+    }
+
+    // Delegated click handlers
+    dom.prestasList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-service-id]"); if (!btn) return;
+      const id = btn.dataset.serviceId;
+      if (state.selectedServices.has(id)) state.selectedServices.delete(id); else state.selectedServices.add(id);
+      if (state.selectedServices.size === 0) { state.selectedOptions.clear(); state.selectedDayKey = null; state.selectedSlotMin = null; state.waitlistMode = false; }
+      else { state.selectedSlotMin = null; }
+      renderAll();
+    });
+    dom.optionsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-option-id]"); if (!btn) return;
+      const id = btn.dataset.optionId, opt = state.optionsCatalog.find((o) => o.id === id); if (!opt) return;
+      if (opt.exclusive) {
+        if (state.selectedOptions.has(id)) state.selectedOptions.delete(id); else { state.selectedOptions.clear(); state.selectedOptions.add(id); }
+      } else {
+        state.optionsCatalog.filter((o) => o.exclusive).forEach((o) => state.selectedOptions.delete(o.id));
+        if (state.selectedOptions.has(id)) state.selectedOptions.delete(id); else state.selectedOptions.add(id);
+      }
+      state.selectedSlotMin = null;
+      renderAll();
+    });
+    dom.step2Body.addEventListener("click", (e) => {
+      const dayBtn = e.target.closest("[data-day-key]");
+      if (dayBtn) {
+        state.waitlistMode = false; state.selectedDayKey = dayBtn.dataset.dayKey; state.selectedSlotMin = null;
+        const dObj = state.days.find((j) => j.key === state.selectedDayKey);
+        if (dObj) state.waitlistPreferredDay = dObj.code;
+        renderStep2(); renderStep3(); return;
+      }
+      const slotBtn = e.target.closest("[data-slot-min]");
+      if (slotBtn) {
+        state.waitlistMode = false; state.selectedSlotMin = Number(slotBtn.dataset.slotMin);
+        renderStep2(); renderStep3(); return;
+      }
+      if (e.target.closest("#btnOpenWaitlist") || e.target.closest("#btnJoinWaitlistFull")) {
+        state.waitlistMode = true; state.selectedSlotMin = null;
+        renderStep2(); renderStep3(); return;
+      }
+      if (e.target.closest("#btnExitWaitlist")) {
+        state.waitlistMode = false; renderStep2(); renderStep3(); return;
+      }
+    });
+    dom.step2Body.addEventListener("change", (e) => {
+      if (e.target.id === "selWaitDay") { state.waitlistPreferredDay = e.target.value; renderStep3(); }
+    });
+
+    async function loadPublicStudioData() {
+      buildUpcomingDays();
+      renderAll();
+      if (!sbClient) return;
+      try {
+        const [{ data: cat }, { data: holds }] = await Promise.all([
+          sbClient.from("studio_public_catalog").select("studio_name, subtitle, services, options, schedule, busy_slots").eq("studio_id", STUDIO_ID).maybeSingle(),
+          sbClient.from("public_slot_holds").select("slot_date, start_min, end_min").eq("studio_id", STUDIO_ID)
+        ]);
+        if (cat) {
+          if (cat.studio_name) document.getElementById("logoStudioName").textContent = String(cat.studio_name).toUpperCase().slice(0, 26);
+          if (cat.subtitle) document.getElementById("studioSubtitle").textContent = cat.subtitle;
+          if (Array.isArray(cat.services) && cat.services.length > 0) state.servicesCatalog = cat.services;
+          if (Array.isArray(cat.options) && cat.options.length > 0) state.optionsCatalog = cat.options;
+          if (cat.schedule && typeof cat.schedule === "object") state.schedule = { ...DEFAULT_SCHEDULE, ...cat.schedule };
+          if (Array.isArray(cat.busy_slots)) state.busySlots = cat.busy_slots;
+        }
+        if (Array.isArray(holds)) state.slotHolds = holds;
+        buildUpcomingDays();
+        renderAll();
+      } catch (e) { /* graceful offline fallback */ }
+    }
+
+    loadPublicStudioData();
+  })();
+  </script>
+</body>
+</html>

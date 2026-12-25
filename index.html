@@ -508,10 +508,29 @@
       </div>
 
       <div id="rdvPaneQueue" class="space-y-4 min-w-0">
+      <!-- Incoming Online Requests from /reserver.html (Live Supabase) -->
+      <div id="cardOnlineRequests" class="hidden dore-champagne p-4 sm:p-5 rounded-3xl space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <h2 class="font-grace text-xl sm:text-2xl font-medium tracking-tight leading-none">Demandes en ligne</h2>
+            <span id="onlineReqCountPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#E8CFA1;"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button id="btnRefreshOnlineReq" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#5C4F43; border:1px solid #DFC28C;">Actualiser</button>
+            <button id="btnCopyBookingLinkTop" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Lien /reserver</button>
+          </div>
+        </div>
+        <div id="onlineReqList" class="space-y-2.5 min-w-0"></div>
+      </div>
+
       <div id="cardRdvQueue" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-          <div class="space-y-0.5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 min-w-0">
             <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Rendez-vous du jour</h2><span id="currentWeekPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;"></span></div>
+            <div id="rdvViewToggle" class="inline-flex p-0.5 rounded-full text-[11px] shrink-0" style="background:#F5EFE6; border:1px solid #EAE0D0;">
+              <button type="button" data-rdv-view="list" class="rdv-view-btn px-3 py-1 rounded-full font-medium cursor-pointer transition">Liste</button>
+              <button type="button" data-rdv-view="agenda" class="rdv-view-btn px-3 py-1 rounded-full font-medium cursor-pointer transition">Agenda</button>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 max-w-full sm:shrink-0">
             <button id="btnOpenImportModal" type="button" class="touch-btn text-xs px-3 py-2 rounded-full font-medium cursor-pointer transition" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchro iPhone</button>
@@ -530,6 +549,7 @@
         </form>
 
         <div id="pendingApptsList" class="space-y-2.5 min-w-0"></div>
+        <div id="rdvAgendaView" class="hidden space-y-3 min-w-0"></div>
 
         <div id="cwSummaryBox" class="p-4 rounded-2xl space-y-3 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs min-w-0">
@@ -627,15 +647,15 @@
       </div>
 
       <div id="rdvPaneFiscal" class="hidden space-y-4 min-w-0">
-      <!-- Card 1: URSSAF Prêt à Recopier + Impôt 2042-C-PRO + CFE -->
+      <!-- Card 1: URSSAF (Micro) OR TVA CA3 & Provisions (EURL) -->
       <div id="cardUrssafBox" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-0.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Déclaration URSSAF prête à recopier</h2><span id="urssafRateBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;"></span></div>
-            <p class="text-xs" style="color:#786B5E;">Artisane BIC (prothésiste ongulaire · CMA) — chiffres exacts à reporter sur <strong>autoentrepreneur.urssaf.fr</strong>.</p>
+            <div class="flex flex-wrap items-center gap-2"><h2 id="fiscCardTitle" class="font-grace text-2xl font-medium tracking-tight leading-none">Déclaration URSSAF prête à recopier</h2><span id="urssafRateBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;"></span></div>
+            <p id="fiscCardSub" class="text-xs" style="color:#786B5E;">Artisane BIC (prothésiste ongulaire · CMA) — chiffres exacts à reporter sur <strong>autoentrepreneur.urssaf.fr</strong>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <select id="selFiscPeriod" aria-label="Période URSSAF" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">
+            <select id="selFiscPeriod" aria-label="Période fiscale" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">
               <option value="month">Ce mois-ci</option>
               <option value="prev_month">Mois dernier</option>
               <option value="quarter">Ce trimestre</option>
@@ -646,6 +666,30 @@
         </div>
         <div id="urssafCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs min-w-0"></div>
         <div id="irCfeBox" class="dore-champagne p-4 rounded-2xl space-y-2 text-xs leading-relaxed min-w-0"></div>
+      </div>
+
+      <!-- Card 1B: Comparateur réel Micro BIC vs EURL (IS) -->
+      <div id="cardMicroVsEurl" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl font-medium tracking-tight leading-none">Comparateur réel : Micro BIC vs EURL (IS)</h2><span id="cmpWinnerBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold"></span></div>
+            <p class="text-xs" style="color:#786B5E;">Branché sur tes vraies charges fixes et ton ratio produits — compare avant de basculer.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnCmpAlignReal" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Mon CA réel</button>
+            <button id="btnQuickSwitchStatus" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;"></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs items-end p-3.5 rounded-2xl min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex justify-between gap-2"><label for="cmpCaSlider" style="color:#786B5E;">CA mensuel TTC simulé</label><strong id="vCmpCa" class="tabular-nums"></strong></div>
+            <input id="cmpCaSlider" type="range" min="1500" max="9500" step="100" value="3200" class="w-full cursor-pointer" />
+          </div>
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer min-w-0" style="background:#FFFFFF; border:1px solid #EAE0D0;"><input id="cmpWithEmp" type="checkbox" class="cursor-pointer shrink-0" /><span><strong>+ 1re salariée 24 h</strong> (+1 955 €/m · +2 600 € CA)</span></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Comptable EURL (€ HT/m)</span><input id="cmpAccCost" type="number" min="0" max="400" step="10" value="140" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+        </div>
+        <div id="cmpResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs min-w-0"></div>
+        <div id="cmpVerdictBox" class="p-3.5 rounded-2xl text-xs leading-relaxed min-w-0" style="background:#FDF7EB; border:1px solid #E8D2A6; color:#5C4F43;"></div>
       </div>
 
       <!-- Card 2: Real 2026 VAT Thresholds (37 500 € / 41 250 € / 77 700 €) -->
@@ -693,13 +737,14 @@
             <button id="btnExportPackCompta" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Pack comptable (CSV)</button>
           </div>
         </div>
-        <form id="expenseForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+        <form id="expenseForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-3 items-end text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Date</span><input id="inExpDate" type="date" required class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Fournisseur / Libellé</span><input id="inExpSupplier" type="text" required placeholder="OA Nail / Loyer / Meta Ads" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
-          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Catégorie</span><select id="inExpCat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Produits">Produits</option><option value="Loyer & Local">Loyer &amp; Local</option><option value="Pub & Marketing">Pub &amp; Marketing</option><option value="Matériel">Matériel</option><option value="Assurance & Banque">Assurance &amp; Banque</option><option value="Autre">Autre</option></select></label>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Catégorie</span><select id="inExpCat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Produits">Produits</option><option value="Loyer & Local">Loyer &amp; Local</option><option value="Pub & Marketing">Pub &amp; Marketing</option><option value="Matériel">Matériel</option><option value="Comptable & Conseil">Comptable &amp; Conseil</option><option value="Assurance & Banque">Assurance &amp; Banque</option><option value="Autre">Autre</option></select></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inExpAmt" type="number" min="0.5" step="0.5" required placeholder="64" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
-          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">TVA incluse</span><select id="inExpVat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="20">20 % (standard)</option><option value="0">0 % (loyer/assur.)</option></select></label>
-          <div class="col-span-2 sm:col-span-5 flex items-center justify-end gap-2"><button id="btnCancelExpForm" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer l’achat</button></div>
+          <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">TVA incluse</span><select id="inExpVat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="20">20 % (standard)</option><option value="10">10 % (réduit)</option><option value="5.5">5,5 % (réduit)</option><option value="0">0 % (loyer/assur.)</option></select></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">N° facture (opt.)</span><input id="inExpRef" type="text" placeholder="FAC-2026-..." class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
+          <div class="col-span-2 sm:col-span-6 flex items-center justify-end gap-2"><button id="btnCancelExpForm" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer l’achat</button></div>
         </form>
         <div id="expensesSummaryPills" class="flex flex-wrap items-center gap-2 text-xs"></div>
         <div id="expensesList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5 min-w-0"></div>
@@ -716,10 +761,11 @@
         <form id="clientForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
           <input id="inCliId" type="hidden" value="" />
           <div class="flex items-center justify-between"><strong id="cliFormTitle" class="text-sm">Ajouter une cliente</strong><button id="btnCloseCliForm" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Fermer ✕</button></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prénom &amp; Nom</span><input id="inCliName" type="text" required placeholder="Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Téléphone ou Instagram</span><input id="inCliContact" type="text" placeholder="06 12 34 56 78 / @camille" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;"></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Anniversaire (JJ/MM · opt.)</span><input id="inCliBirthday" type="text" maxlength="5" placeholder="ex. 14/05" class="dore-input w-full px-3 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           </div>
           <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
           <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
@@ -904,14 +950,58 @@
         </details>
       </div>
 
+      <div id="cardPublicBooking" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="min-w-0">
+            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">Page cliente 0 €/mois · Reliée au Cockpit</span>
+            <h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Ma page de réservation en ligne (/reserver)</h2>
+            <p class="text-xs mt-0.5 leading-relaxed" style="color:#786B5E;">Partage ce lien en bio Instagram ou sur ta fiche Google : ta carte, tes horaires et ta liste d’attente se synchronisent automatiquement.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+            <button id="btnCopyBookingUrl" type="button" class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier le lien</button>
+            <a id="btnOpenBookingPreview" href="./reserver.html" target="_blank" rel="noopener" class="touch-btn px-3.5 py-2 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Aperçu client ↗</a>
+          </div>
+        </div>
+        <input id="publicBookingUrlInput" type="text" readonly class="dore-input w-full px-3.5 py-2 rounded-xl text-xs tabular-nums" style="background:#FAF7F2; color:#5C4F43;" />
+        <div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+          <div class="space-y-1.5">
+            <span class="font-medium block" style="color:#2E251F;">Jours ouverts à la réservation en ligne :</span>
+            <div id="bookingOpenDaysRow" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end min-w-0">
+            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Matin début</span><input id="inBookMorningStart" type="time" class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Matin fin</span><input id="inBookMorningEnd" type="time" class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Après-midi début</span><input id="inBookAfternoonStart" type="time" class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Après-midi fin</span><input id="inBookAfternoonEnd" type="time" class="dore-input w-full px-2.5 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Créneaux</span><select id="inBookStepMin" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="15">Toutes les 15 min</option><option value="30">Toutes les 30 min</option><option value="45">Toutes les 45 min</option></select></label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px]" style="color:#786B5E;">Se met à jour automatiquement quand tu modifies ta carte ou valides un RDV (connectée).</span>
+            <button id="btnPublishCatalog" type="button" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">Publier mes créneaux ✓</button>
+          </div>
+        </div>
+      </div>
+
       <div id="cardFiscalParams" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-5 min-w-0">
-        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Fiscalité BIC 2026 &amp; Mentions PDF</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal, options URSSAF &amp; identité studio</h2></div>
+        <div><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">Fiscalité Micro ↔ EURL &amp; Mentions PDF</span><h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Statut fiscal, options déclaratives &amp; identité studio</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
-          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actuel</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise BIC artisanale (~22 %, franchise TVA)</option><option value="eurl">EURL / SARL (TVA 20 %, cotisations TNS ~45 %)</option></select></label>
-          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Déclaration URSSAF</span><select id="setUrssafFreq" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="monthly">Mensuelle (fin du mois suivant)</option><option value="quarterly">Trimestrielle (fin avr./juil./oct./janv.)</option></select></label>
-          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Exonération ACRE (1re année)</span><select id="setAcreMode" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="none">Aucune (taux plein 21,2 %)</option><option value="50">ACRE 50 % (créée avant 07/2026)</option><option value="25">ACRE 25 % (créée dès 07/2026)</option></select></label>
-          <label class="sm:col-span-2 flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer" style="background:#FAF7F2; border:1px solid #EAE0D0;"><input id="setVersementLib" type="checkbox" class="cursor-pointer shrink-0" /><span><strong>Versement libératoire de l’impôt sur le revenu</strong> (+1,7 % prestations / +1,0 % ventes · payé directement avec l’URSSAF)</span></label>
+          <label class="sm:col-span-2 space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Statut juridique actif (adapte toute l’application)</span><select id="setStatus" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium"><option value="micro">Micro-entreprise BIC artisanale (~22 %, franchise TVA)</option><option value="eurl">EURL / SARL à l’IS (TVA 20 %, cotisations gérante TNS ~45 %)</option></select></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Provision CFE / mois (€ · 0 € an 1)</span><input id="setCfeMonthly" type="number" min="0" max="300" step="5" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
+        </div>
+        <div id="microSettingsGroup" class="p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Déclaration URSSAF (Micro)</span><select id="setUrssafFreq" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="monthly">Mensuelle (fin du mois suivant)</option><option value="quarterly">Trimestrielle (fin avr./juil./oct./janv.)</option></select></label>
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Exonération ACRE (1re année)</span><select id="setAcreMode" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="none">Aucune (taux plein 21,2 %)</option><option value="50">ACRE 50 % (créée avant 07/2026)</option><option value="25">ACRE 25 % (créée dès 07/2026)</option></select></label>
+          <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer" style="background:#FFFFFF; border:1px solid #EAE0D0;"><input id="setVersementLib" type="checkbox" class="cursor-pointer shrink-0" /><span><strong>Versement libératoire IR</strong> (+1,7 % prest. / +1,0 % ventes)</span></label>
+        </div>
+        <div id="eurlSettingsGroup" class="hidden p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FDF7EB; border:1px solid #E5CFA8;">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0">
+            <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Régime TVA (EURL)</span><select id="setTvaFreq" class="dore-input w-full px-3.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="monthly">Réel normal · CA3 mensuelle</option><option value="quarterly">Réel normal · CA3 trimestrielle</option><option value="yearly">Réel simplifié · CA12 annuelle</option></select></label>
+            <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Rémunération nette cible (€/m)</span><input id="setEurlSalaryNet" type="number" min="0" max="10000" step="100" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Cotisations gérante TNS (%)</span><input id="setEurlTnsRate" type="number" min="25" max="60" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color:#7A4E16;"><strong>Mode EURL actif :</strong> tes factures PDF passent en TVA 20 %, l’onglet <em>Fiscalité</em> calcule ta TVA nette (CA3), tes provisions TNS et ton IS 15 %. Pense à relier une caisse certifiée NF525 (Hiboutik / Planity) dès le passage en TVA réelle.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif heures de poses / semaine</span><input id="setTargetHours" type="number" min="5" max="45" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif tarif horaire (Feu vert · €/h)</span><input id="setTargetHourly" type="number" min="35" max="75" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Nom commercial (en-tête PDF)</span><input id="setBizName" type="text" placeholder="Le Studio Doré — Jade" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
@@ -978,6 +1068,26 @@
       const dMap = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi' };
       return `Coucou ${first} ! Un créneau vient de se libérer ${dMap[day] || day} au Studio Doré, tu es prioritaire sur ma liste d’attente ✨ Dis-moi vite si tu le veux ! Jade`;
     }
+    function buildReminderSmsText(name, dateIso, timeStr, svcName) {
+      const first = String(name || '').split(' ')[0] || '';
+      const tomorrow = isoDaysFromNow(1);
+      const whenLbl = dateIso === tomorrow ? 'demain' : `le ${fmtDateFr(dateIso)}`;
+      return `Coucou ${first} ! Petit rappel pour ton RDV au Studio Doré ${whenLbl}${timeStr ? ' à ' + timeStr.replace(':', 'h') : ''}${svcName ? ' (' + svcName + ')' : ''} ✨ À très vite, Jade`;
+    }
+    function buildConfirmOnlineSmsText(name, dateIso, timeStr, svcName) {
+      const first = String(name || '').split(' ')[0] || '';
+      return `Coucou ${first} ! Ton rendez-vous au Studio Doré le ${fmtDateFr(dateIso)}${timeStr ? ' à ' + timeStr.replace(':', 'h') : ''} (${svcName}) est bien confirmé ✨ Hâte de te retrouver ! Jade`;
+    }
+    function buildBirthdaySmsText(name) {
+      const first = String(name || '').split(' ')[0] || '';
+      return `Coucou ${first} ! Joyeux anniversaire ✨ Pour fêter ça, je t’offre −10 % sur ta prochaine pose au Studio Doré ce mois-ci ! Belle journée, Jade`;
+    }
+    function minToTimeStr(m) { const v = Math.max(0, Number(m || 0)); return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; }
+    function timeStrToMin(t, fallback) { const p = String(t || '').split(':').map(Number); return p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]) ? (p[0] * 60 + p[1]) : fallback; }
+    function getPublicBookingUrl() {
+      try { return new URL('./reserver.html', window.location.href).href; }
+      catch (e) { return 'https://jijifrediani-art.github.io/studio-dore-cockpit/reserver.html'; }
+    }
     function getWeekdayLabelFromIso(iso) {
       const p = String(iso || '').split('-').map(Number);
       if (p.length !== 3) return 'Sam';
@@ -999,8 +1109,8 @@
 
     function defaultInventory() { return [{ id: 'p_gel', name: 'Gel Builder / Gainage (30 ml)', price: 24, posesPerUnit: 25, stockPoses: 18, alertAt: 5 }, { id: 'p_base', name: 'Base Rubber & Top Coat (duo)', price: 28, posesPerUnit: 45, stockPoses: 30, alertAt: 6 }, { id: 'p_color', name: 'Couleurs VSP / Gel', price: 14, posesPerUnit: 25, stockPoses: 20, alertAt: 5 }, { id: 'p_limes', name: 'Limes, blocs & embouts', price: 20, posesPerUnit: 30, stockPoses: 14, alertAt: 5 }, { id: 'p_hygiene', name: 'Cleaner, gants, coton, désinf.', price: 18, posesPerUnit: 40, stockPoses: 26, alertAt: 6 }, { id: 'p_chablon', name: 'Chablons / Capsules / Popits', price: 22, posesPerUnit: 25, stockPoses: 9, alertAt: 5 }, { id: 'p_art', name: 'Nail Art / Chrome / Strass', price: 18, posesPerUnit: 30, stockPoses: 16, alertAt: 5 }, { id: 'p_pieds', name: 'Soin pieds & râpe jetable', price: 21, posesPerUnit: 25, stockPoses: 4, alertAt: 5 }]; }
     function defaultServices() { return [{ id: 's_gainage', name: 'Gainage couleur', price: 45, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gainage_art', name: 'Gainage + French / Art', price: 52, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_art', qty: 1 }] }, { id: 's_remplissage', name: 'Remplissage gel', price: 45, minutes: 65, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_rallongement', name: 'Rallongement gel', price: 60, minutes: 90, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1.5 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_chablon', qty: 1 }] }, { id: 's_pieds', name: 'Beauté des pieds', price: 45, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }, { id: 's_depose', name: 'Dépose + soin', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }]; }
-    function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false }]; }
-    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gainage', notes: 'Amande courte, milky pink / nude doré', visits: 8, noShows: 0, totalSpent: 375, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_rallongement', notes: 'Forme ballerine, adore les effets chrome', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pieds', notes: 'Pieds + gainage rouge bordeaux, très ponctuelle', visits: 6, noShows: 0, totalSpent: 285, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_gainage_art', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_remplissage', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
+    function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true, vatRate: 0 }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true, vatRate: 20 }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false, vatRate: 20 }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false, vatRate: 20 }]; }
+    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gainage', birthday: '14/12', notes: 'Amande courte, milky pink / nude doré', visits: 9, noShows: 0, totalSpent: 420, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_rallongement', birthday: '', notes: 'Forme ballerine, adore les effets chrome', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pieds', birthday: '28/03', notes: 'Pieds + gainage rouge bordeaux, très ponctuelle', visits: 10, noShows: 0, totalSpent: 465, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_gainage_art', birthday: '', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_remplissage', birthday: '', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
     function defaultWaitlist() {
       return [
         { id: 'w_1', name: 'Manon Vidal', contact: '06 42 18 90 15', day: 'Sam', serviceId: 's_gainage_art', createdAt: isoDaysAgo(2), status: 'waiting' },
@@ -1030,6 +1140,20 @@
       if (!st.settings.acreMode) st.settings.acreMode = 'none';
       if (st.settings.versementLib === undefined) st.settings.versementLib = false;
       if (st.settings.cfeMonthly === undefined) st.settings.cfeMonthly = 35;
+      if (!st.settings.tvaFreq) st.settings.tvaFreq = 'quarterly';
+      if (st.settings.eurlSalaryNet === undefined) st.settings.eurlSalaryNet = 1800;
+      if (st.settings.eurlTnsRate === undefined) st.settings.eurlTnsRate = 45;
+      if (!st.bookingConfig || typeof st.bookingConfig !== 'object') {
+        st.bookingConfig = { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+      }
+      if (Array.isArray(st.fixedCosts)) {
+        st.fixedCosts.forEach((f) => {
+          if (f.vatRate === undefined) {
+            const low = String(f.name || '').toLowerCase();
+            f.vatRate = (low.includes('loyer') || low.includes('assur') || low.includes('banq') || low.includes('mutuel')) ? 0 : 20;
+          }
+        });
+      }
       return st;
     }
     function makeDemoState() {
@@ -1070,7 +1194,7 @@
       });
     }
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
-    let activeTab = 'rdv', rdvSubTab = 'queue', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [];
+    let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'list', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
     const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const fmt = (n) => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
@@ -1125,6 +1249,21 @@
     function getProductUnitCost(p) { return p && p.posesPerUnit > 0 ? (p.price / p.posesPerUnit) : 0; }
     function getServiceProdCost(svc) { if (!svc) return 0; if (svc.manualProdCost !== null && svc.manualProdCost !== '' && svc.manualProdCost !== undefined && !isNaN(Number(svc.manualProdCost))) return Number(svc.manualProdCost); return (svc.recipe || []).reduce((sum, it) => { const p = appState.inventory.find((x) => x.id === it.productId); return sum + getProductUnitCost(p) * (Number(it.qty) || 1); }, 0); }
     function getMonthlyFixedCosts() { return appState.fixedCosts.reduce((sum, f) => sum + (f.enabled ? Number(f.amount || 0) : 0), 0); }
+    function getMonthlyFixedBreakdown() {
+      let totalTtc = 0, totalHt = 0, totalVat = 0;
+      (appState.fixedCosts || []).forEach((f) => {
+        if (!f.enabled) return;
+        const amt = Number(f.amount || 0), vr = Number(f.vatRate || 0);
+        const ht = vr > 0 ? amt / (1 + vr / 100) : amt;
+        totalTtc += amt; totalHt += ht; totalVat += (amt - ht);
+      });
+      return { totalTtc, totalHt, totalVat };
+    }
+    function calcVatSplit(ttc, vatRate) {
+      const amt = Number(ttc || 0), vr = Number(vatRate || 0);
+      const ht = vr > 0 ? amt / (1 + vr / 100) : amt;
+      return { ht, tva: amt - ht, ttc: amt, rate: vr };
+    }
     function getMicroRates() {
       const s = (appState && appState.settings) ? appState.settings : {};
       const acreMult = s.acreMode === '50' ? 0.5 : (s.acreMode === '25' ? 0.75 : 1);
@@ -1136,13 +1275,39 @@
       const prodTotal = prodUrssaf + 0.001 + 0.0022 + vlProd;
       return { svcUrssaf, prodUrssaf, vlSvc, vlProd, svcTotal, prodTotal, pctLabel: (svcTotal * 100).toFixed(2).replace('.', ',') + ' %' };
     }
+    function calcEurlMonthly(caTtc, prodTtc, fixedBrk, opts) {
+      const s = (appState && appState.settings) ? appState.settings : {};
+      const o = opts || {};
+      const tnsRate = Number(s.eurlTnsRate !== undefined ? s.eurlTnsRate : 45) / 100;
+      const cfeM = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
+      const accHt = Number(o.extraAccountantHt || 0);
+      const empCost = Number(o.employeeCost || 0);
+      const caHt = caTtc / 1.2, tvaColl = caTtc - caHt;
+      const prodHt = prodTtc / 1.2, tvaProd = prodTtc - prodHt;
+      const tvaDed = tvaProd + fixedBrk.totalVat + (accHt * 0.2);
+      const tvaNet = tvaColl - tvaDed;
+      const chargesHt = prodHt + fixedBrk.totalHt + accHt + empCost + cfeM;
+      const ebit = caHt - chargesHt;
+      const maxNet = ebit > 0 ? ebit / (1 + tnsRate) : ebit;
+      const targetSal = o.salaryTarget !== undefined ? Number(o.salaryTarget) : Number(s.eurlSalaryNet || 1800);
+      const salaryNet = ebit > 0 ? Math.min(targetSal > 0 ? targetSal : maxNet, maxNet) : ebit;
+      const tnsCotis = salaryNet > 0 ? salaryNet * tnsRate : 0;
+      const profitBeforeIs = Math.max(0, ebit - salaryNet - tnsCotis);
+      const isTax = profitBeforeIs * 0.15;
+      const reserveAfterIs = profitBeforeIs - isTax;
+      return { caHt, tvaColl, tvaDed, tvaNet, chargesHt, ebit, maxNet, salaryNet, tnsCotis, profitBeforeIs, isTax, reserveAfterIs, totalWealth: salaryNet + reserveAfterIs };
+    }
     function calcPeriodNet(ca, prod, fixedCost, status) {
       if (status === 'micro') {
         const mr = getMicroRates();
         return ca * (1 - mr.svcTotal) - prod - fixedCost;
       }
-      const avail = (ca / 1.2) - prod - fixedCost;
-      return avail > 0 ? avail / 1.45 : avail;
+      const s = (appState && appState.settings) ? appState.settings : {};
+      const tnsMult = 1 + (Number(s.eurlTnsRate !== undefined ? s.eurlTnsRate : 45) / 100);
+      const fb = getMonthlyFixedBreakdown();
+      const vatRatio = fb.totalTtc > 0 ? (fb.totalHt / fb.totalTtc) : 0.96;
+      const avail = (ca / 1.2) - (prod / 1.2) - (fixedCost * vatRatio);
+      return avail > 0 ? avail / tnsMult : avail;
     }
     function calcWeekNet(ca, prod, status) { return calcPeriodNet(ca, prod, getMonthlyFixedCosts() / 4.0, status); }
     function getWeekTotals(w) { if (w.entries && w.entries.length > 0) return { ca: w.entries.reduce((a, e) => a + e.price, 0), hours: w.entries.reduce((a, e) => a + e.minutes, 0) / 60, prod: w.entries.reduce((a, e) => a + e.prodCost, 0), posesCount: w.entries.length, isEntries: true }; return { ca: Number(w.ca || 0), hours: Number(w.hours || 0), prod: Number(w.prod || 0), posesCount: 0, isEntries: false }; }
@@ -1199,13 +1364,15 @@
     }
     function recordExpenseEntry(info) {
       if (!Array.isArray(appState.expenses)) appState.expenses = [];
+      const vr = info.vatRate !== undefined && !isNaN(Number(info.vatRate)) ? Number(info.vatRate) : 20;
       appState.expenses.unshift({
         id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         date: info.date || todayIso(),
         supplier: info.supplier || 'Fournisseur',
         category: info.category || 'Produits',
         amountTtc: Math.max(0, Number(info.amountTtc || 0)),
-        vatRate: info.vatRate === 0 ? 0 : 20
+        vatRate: vr,
+        invoiceRef: String(info.invoiceRef || '').trim()
       });
     }
     function validateAppointment(apptId, silent) {
@@ -1447,10 +1614,47 @@
       if (!document.getElementById('inApptDate').value) document.getElementById('inApptDate').value = todayIso();
 
       const artSvcRef = appState.services.find((x) => x.id === 's_art') || { price: 10, minutes: 15, recipe: [{ productId: 'p_art', qty: 1 }] };
+      const getClientPhoneByName = (nm) => { const c = appState.clients.find((x) => norm(x.name) === norm(nm)); return c ? extractPhoneDigits(c.contact) : ''; };
+
+      document.querySelectorAll('.rdv-view-btn').forEach((b) => { const act = b.dataset.rdvView === rdvViewMode; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
+      document.getElementById('pendingApptsList').classList.toggle('hidden', rdvViewMode !== 'list');
+      document.getElementById('rdvAgendaView').classList.toggle('hidden', rdvViewMode !== 'agenda');
+
+      const onlineBox = document.getElementById('cardOnlineRequests');
+      onlineBox.classList.toggle('hidden', onlineRequests.length === 0);
+      if (onlineRequests.length > 0) {
+        document.getElementById('onlineReqCountPill').textContent = `${onlineRequests.length} à traiter`;
+        document.getElementById('onlineReqList').innerHTML = onlineRequests.map((req) => {
+          const isWl = req.request_type === 'waitlist', phone = extractPhoneDigits(req.client_phone);
+          const confSmsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildConfirmOnlineSmsText(req.client_name, req.requested_date, req.requested_time, req.service_label))}` : '';
+          return `<div class="p-3.5 rounded-2xl space-y-2 text-xs min-w-0" style="background:#FFFFFF; border:1px solid #E5CFA8;">
+            <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${isWl ? '#FDF7EB' : '#EAF3EE'}; color:${isWl ? '#8A6225' : '#2F6B54'}; border:1px solid ${isWl ? '#E5CFA8' : '#C6DEC9'};">${isWl ? 'Liste d’attente' : 'Demande RDV'}</span>
+                  <strong>${esc(req.client_name)}</strong>
+                  ${phone ? `<a href="tel:${esc(phone)}" class="underline" style="color:#786B5E;">${esc(req.client_phone)}</a>` : `<span style="color:#786B5E;">${esc(req.client_phone)}</span>`}
+                </div>
+                <div style="color:#5C4F43;"><strong>${isWl ? `Jour souhaité : ${esc(req.preferred_day || 'Sam')}` : `${fmtDateFr(req.requested_date)} à ${esc(req.requested_time)}`}</strong> · ${esc(req.service_label)}${req.options_label ? ` (${esc(req.options_label)})` : ''} · <strong class="tabular-nums">${fmt(req.total_price)}</strong>${req.has_quote ? ` <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold" style="background:#FBF2E1; color:#9B641E;">Sur devis</span>` : ''}</div>
+                ${req.client_note ? `<div class="text-[11px] italic" style="color:#786B5E;">« ${esc(req.client_note)} »</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                ${isWl
+                  ? `<button type="button" data-oreq-wait="${req.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Ajouter attente (+1 refus)</button>`
+                  : `<button type="button" data-oreq-ok="${req.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">✓ Confirmer</button>${confSmsHref ? `<a href="${confSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS</a>` : ''}`}
+                <button type="button" data-oreq-no="${req.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F9ECEB; color:#A04444;">Refuser</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
       document.getElementById('pendingApptsList').innerHTML = pending.length === 0
         ? `<div class="p-5 rounded-2xl text-center space-y-3 text-xs" style="background:#FAF7F2; border:1px dashed #DFD2BE; color:#786B5E;"><div>Aucun rendez-vous en attente.</div><div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-empty-import class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchroniser mon calendrier</button><button type="button" data-empty-new-rdv class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Ajouter mon 1er RDV</button></div></div>`
         : pending.map((a) => {
             const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0), pay = a.paymentMethod || 'CB', isMenuOpen = openApptMenuId === a.id;
+            const cPhone = extractPhoneDigits(a.clientPhone || '') || getClientPhoneByName(a.clientName);
+            const remSmsHref = cPhone ? `sms:${encodeURIComponent(cPhone)}?&body=${encodeURIComponent(buildReminderSmsText(a.clientName, a.date, a.time, svc ? svc.name : ''))}` : '';
             return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid ${isMenuOpen ? '#DFC28C' : '#EAE0D0'};">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
                 <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
@@ -1473,10 +1677,51 @@
               </div>
               ${isMenuOpen ? `<div class="pt-2.5 border-t border-[#EAE0D0] flex flex-wrap items-center gap-2">
                 <select data-appt-svc="${a.id}" class="dore-input flex-1 min-w-[160px] px-2.5 py-1.5 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${appState.services.map((sv) => `<option value="${sv.id}" ${sv.id === a.serviceId ? 'selected' : ''}>${esc(sv.name)} (${fmt(sv.price)})</option>`).join('')}</select>
+                ${remSmsHref ? `<a href="${remSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">SMS J-1</a>` : `<button type="button" data-appt-sms="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:#2E251F; color:#FAF7F2;">Copier SMS J-1</button>`}
                 <button type="button" data-appt-art="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer font-medium" style="background:${a.extraArt ? '#FDF7EB' : '#FFFFFF'}; color:${a.extraArt ? '#9E783B' : '#5C4F43'}; border:1px solid ${a.extraArt ? '#DFC28C' : '#E6DCCB'};">${a.extraArt ? '✓ Nail Art' : '+ Nail Art'}</button>
                 <button type="button" data-appt-noshow="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">Annulé</button>
                 <button type="button" data-appt-del="${a.id}" class="touch-btn px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#8F8173; border:1px solid #EAE0D0;">Supprimer</button>
               </div>` : ''}
+            </div>`;
+          }).join('');
+
+      // Agenda visual view grouped by day
+      const agendaMap = new Map();
+      pending.forEach((a) => {
+        const key = a.date || todayIso();
+        if (!agendaMap.has(key)) agendaMap.set(key, []);
+        agendaMap.get(key).push(a);
+      });
+      const agendaDays = Array.from(agendaMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      document.getElementById('rdvAgendaView').innerHTML = agendaDays.length === 0
+        ? `<div class="p-5 rounded-2xl text-center text-xs" style="background:#FAF7F2; border:1px dashed #DFD2BE; color:#786B5E;">Aucun RDV planifié dans ton agenda.</div>`
+        : agendaDays.map(([dateKey, items]) => {
+            const dObj = new Date(dateKey + 'T12:00:00');
+            const dayName = isNaN(dObj.getTime()) ? dateKey : dObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+            const dayTag = dateKey === todayIso() ? 'Aujourd’hui' : (dateKey === isoDaysFromNow(1) ? 'Demain · Rappels J-1' : '');
+            const dayCa = items.reduce((sum, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return sum + (sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0); }, 0);
+            const dayMin = items.reduce((sum, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return sum + Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0); }, 0);
+            return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EAE0D0;">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EAE0D0]">
+                <div class="flex flex-wrap items-center gap-2"><strong class="capitalize text-sm">${esc(dayName)}</strong>${dayTag ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">${dayTag}</span>` : ''}</div>
+                <span class="tabular-nums font-medium" style="color:#786B5E;">${items.length} RDV · ${(dayMin / 60).toFixed(1).replace('.', ',')} h · <strong style="color:#2E251F;">${fmt(dayCa)}</strong></span>
+              </div>
+              <div class="space-y-2">${items.map((a) => {
+                const sv = appState.services.find((x) => x.id === a.serviceId) || appState.services[0];
+                const totP = (sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0), totM = Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0);
+                const cPhone = extractPhoneDigits(a.clientPhone || '') || getClientPhoneByName(a.clientName);
+                const smsHref = cPhone ? `sms:${encodeURIComponent(cPhone)}?&body=${encodeURIComponent(buildReminderSmsText(a.clientName, a.date, a.time, sv ? sv.name : ''))}` : '';
+                return `<div class="p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2" style="background:#FFFFFF; border:1px solid #EFE8DC;">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span class="px-2 py-1 rounded-lg font-semibold tabular-nums shrink-0" style="background:#F5EFE6; color:#8A6225;">${esc(a.time || '—')}</span>
+                    <div class="min-w-0"><strong class="block truncate">${esc(a.clientName)}</strong><span class="text-[11px] block truncate" style="color:#786B5E;">${esc(sv ? sv.name : '')}${a.extraArt ? ' + Art' : ''} · ${totM} min · ${fmt(totP)}</span></div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${smsHref ? `<a href="${smsHref}" class="touch-btn px-3 py-1 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS J-1</a>` : `<button type="button" data-appt-sms="${a.id}" class="touch-btn px-3 py-1 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS J-1</button>`}
+                    <button type="button" data-appt-ok="${a.id}" class="touch-btn px-3 py-1 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">✓</button>
+                  </div>
+                </div>`;
+              }).join('')}</div>
             </div>`;
           }).join('');
 
@@ -1581,12 +1826,17 @@
       document.getElementById('btnFilterRelance').textContent = `À relancer (> 4 sem. · ${relanceCount})`;
       document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2E251F' : '#F5EFE6'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
       const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => { if (clientFilter === 'relance' && (!c.lastVisit || daysSince(c.lastVisit) < 28)) return false; if (!q) return true; return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q); }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
+      const curMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
       document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente enregistrée. Clique sur <strong>+ Nouvelle cliente</strong> ou importe ton historique calendrier !</div>` : filteredClients.map((c) => {
         const dAgo = c.lastVisit ? daysSince(c.lastVisit) : null, needsRelance = dAgo !== null && dAgo >= 28, statusLabel = dAgo === null ? 'Nouvelle' : (needsRelance ? `À relancer (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`)), fav = appState.services.find((x) => x.id === c.favoriteServiceId);
         const phone = extractPhoneDigits(c.contact);
         const contactHtml = phone ? `<a href="tel:${esc(phone)}" class="underline" style="color:#786B5E;">${esc(c.contact)}</a>` : esc(c.contact || 'Contact non renseigné');
         const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name))}` : '';
-        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="font-semibold text-sm">${esc(c.name)}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(c.visits, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">✕</button></div></div></div>`;
+        const bdayParts = String(c.birthday || '').split('/');
+        const isBdayMonth = bdayParts.length === 2 && bdayParts[1].padStart(2, '0') === curMonthStr;
+        const bdaySmsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildBirthdaySmsText(c.name))}` : '';
+        const vCnt = Number(c.visits || 0), loyMod = vCnt % 10, loyReward = vCnt > 0 && loyMod === 0, loyDisplay = loyReward ? 10 : loyMod;
+        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span>${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">🎂 ${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '🎁 10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">✕</button></div></div></div>`;
       }).join('');
 
       const rankedServices = [...appState.services].map((svc) => { const pCost = getServiceProdCost(svc); return { ...svc, pCost, hrNet: svc.minutes > 0 ? ((svc.price - pCost) / (svc.minutes / 60)) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
@@ -1604,7 +1854,10 @@
       }).join('');
 
       document.getElementById('fixedTotalDisplay').textContent = fmt(m.monthFixed) + ' / mois';
-      document.getElementById('fixedCostsList').innerHTML = appState.fixedCosts.map((f) => `<div class="p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0" style="background:${f.enabled ? '#FAF7F2' : '#F8F6F3'}; border:1px solid ${f.enabled ? '#EAE0D0' : '#EFECE6'}; opacity:${f.enabled ? '1' : '0.68'};"><label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1"><input type="checkbox" data-toggle-fixed="${f.id}" ${f.enabled ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="font-medium leading-snug">${esc(f.name)}</span></label><div class="flex items-center justify-end gap-2 shrink-0 pl-7 sm:pl-0"><input type="number" min="0" step="5" data-amt-fixed="${f.id}" value="${f.amount}" class="dore-input w-24 px-2.5 py-1.5 rounded-lg text-right font-semibold tabular-nums" style="background:#FFFFFF;" /><span style="color:#786B5E;">€/m</span><button type="button" data-del-fixed="${f.id}" aria-label="Supprimer cette charge" class="touch-btn w-9 h-9 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`).join('');
+      document.getElementById('fixedCostsList').innerHTML = appState.fixedCosts.map((f) => {
+        const vr = Number(f.vatRate || 0);
+        return `<div class="p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0" style="background:${f.enabled ? '#FAF7F2' : '#F8F6F3'}; border:1px solid ${f.enabled ? '#EAE0D0' : '#EFECE6'}; opacity:${f.enabled ? '1' : '0.68'};"><label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1"><input type="checkbox" data-toggle-fixed="${f.id}" ${f.enabled ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="font-medium leading-snug">${esc(f.name)}</span></label><div class="flex items-center justify-end gap-1.5 shrink-0 pl-7 sm:pl-0"><button type="button" data-vat-fixed="${f.id}" title="TVA incluse (utile en EURL)" class="touch-btn px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer" style="background:${vr > 0 ? '#EAF3EE' : '#FFFFFF'}; color:${vr > 0 ? '#2F6B54' : '#8F8173'}; border:1px solid ${vr > 0 ? '#C6DEC9' : '#EAE0D0'};">TVA ${vr}%</button><input type="number" min="0" step="5" data-amt-fixed="${f.id}" value="${f.amount}" class="dore-input w-20 px-2 py-1.5 rounded-lg text-right font-semibold tabular-nums" style="background:#FFFFFF;" /><span style="color:#786B5E;">€/m</span><button type="button" data-del-fixed="${f.id}" aria-label="Supprimer cette charge" class="touch-btn w-9 h-9 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`;
+      }).join('');
 
       const vBanner = document.getElementById('goVerdictBanner');
       if (m.goCount === 4) { vBanner.className = 'dore-champagne p-5 sm:p-6 rounded-3xl space-y-2 min-w-0'; vBanner.innerHTML = `<span class="inline-block text-xs px-3 py-0.5 rounded-full font-semibold" style="background:#FFFFFF; color:#2F6B54;">4 / 4 Feux verts · Feu vert atteint</span><h2 class="font-grace text-2xl sm:text-3xl font-medium tracking-tight">Tu es prête pour ta 1re salariée (24 h).</h2><p class="text-xs leading-relaxed" style="color:#5C4F43;">Tous les indicateurs sont réunis : tu peux lancer le recrutement sur les jours les plus demandés (<strong>${m.topDays.join(', ') || 'Mer, Ven, Sam'}</strong>) dans ton bureau actuel.</p>`; }
@@ -1628,7 +1881,23 @@
       setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
       setInputIfNotFocused('setBizName', s.bizName || ''); setInputIfNotFocused('setBizAddress', s.bizAddress || ''); setInputIfNotFocused('setBizSiret', s.bizSiret || '');
       setInputIfNotFocused('setUrssafFreq', s.urssafFreq || 'monthly'); setInputIfNotFocused('setAcreMode', s.acreMode || 'none'); setInputIfNotFocused('setCfeMonthly', s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
+      setInputIfNotFocused('setTvaFreq', s.tvaFreq || 'quarterly'); setInputIfNotFocused('setEurlSalaryNet', s.eurlSalaryNet !== undefined ? s.eurlSalaryNet : 1800); setInputIfNotFocused('setEurlTnsRate', s.eurlTnsRate !== undefined ? s.eurlTnsRate : 45);
       const vlEl = document.getElementById('setVersementLib'); if (vlEl) vlEl.checked = !!s.versementLib;
+      document.getElementById('microSettingsGroup').classList.toggle('hidden', s.status !== 'micro');
+      document.getElementById('eurlSettingsGroup').classList.toggle('hidden', s.status !== 'eurl');
+      // Public booking /reserver settings UI
+      const bc = appState.bookingConfig || { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+      setInputIfNotFocused('publicBookingUrlInput', getPublicBookingUrl());
+      setInputIfNotFocused('inBookMorningStart', minToTimeStr(bc.morningStart));
+      setInputIfNotFocused('inBookMorningEnd', minToTimeStr(bc.morningEnd));
+      setInputIfNotFocused('inBookAfternoonStart', minToTimeStr(bc.afternoonStart));
+      setInputIfNotFocused('inBookAfternoonEnd', minToTimeStr(bc.afternoonEnd));
+      setInputIfNotFocused('inBookStepMin', String(bc.stepMin || 30));
+      const dayDefs = [{ dow: 1, l: 'Lun' }, { dow: 2, l: 'Mar' }, { dow: 3, l: 'Mer' }, { dow: 4, l: 'Jeu' }, { dow: 5, l: 'Ven' }, { dow: 6, l: 'Sam' }];
+      document.getElementById('bookingOpenDaysRow').innerHTML = dayDefs.map((dd) => {
+        const on = (bc.openDays || []).includes(dd.dow);
+        return `<button type="button" data-book-dow="${dd.dow}" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:${on ? '#2E251F' : '#FFFFFF'}; color:${on ? '#FAF7F2' : '#786B5E'}; border:1px solid ${on ? '#2E251F' : '#EAE0D0'};">${dd.l}</button>`;
+      }).join('');
       if (!document.getElementById('inExpDate').value) document.getElementById('inExpDate').value = todayIso();
       bindDynamicEvents();
       if (typeof updateAuraBadgeAndPulse === 'function') updateAuraBadgeAndPulse();
@@ -1656,8 +1925,81 @@
       return { start: `${y}-${pad2(mo + 1)}-01`, end: lastDay(y, mo), label: now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), deadline: `Fin ${nextM.toLocaleDateString('fr-FR', { month: 'long' })}` };
     }
 
-    function renderFiscalHub(m) {
+    function renderMicroVsEurlComparator(m) {
       const s = appState.settings, mr = getMicroRates();
+      const slider = document.getElementById('cmpCaSlider');
+      if (!slider) return;
+      const baseCa = Number(slider.value || 3200);
+      const withEmp = !!document.getElementById('cmpWithEmp').checked;
+      const accInput = Number(document.getElementById('cmpAccCost').value || 0);
+      const totalCa = baseCa + (withEmp ? 2600 : 0);
+      const prodRate = m.prodRatio > 0 ? (m.prodRatio / 100) : 0.08;
+      const prodTtc = totalCa * prodRate;
+      const cfeM = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
+      const fb = getMonthlyFixedBreakdown();
+      const hasComptaAlready = appState.fixedCosts.some((f) => f.enabled && /comptab/i.test(f.name));
+      const extraAccHt = hasComptaAlready ? 0 : accInput;
+      const empCost = withEmp ? 1955 : 0;
+
+      document.getElementById('vCmpCa').textContent = fmt(totalCa) + ' / m';
+      document.getElementById('btnQuickSwitchStatus').textContent = s.status === 'micro' ? 'Passer en mode EURL →' : 'Revenir en mode Micro';
+
+      // Micro BIC side
+      const microUrssaf = totalCa * mr.svcTotal;
+      const microNet = totalCa - microUrssaf - prodTtc - fb.totalTtc - cfeM - empCost;
+      const microOverVat = (totalCa * 11) > 37500;
+      const microAlert = withEmp
+        ? '⚠️ En Micro, tu ne peux déduire ni le salaire ni les charges patronales : l’embauche crée une perte sèche.'
+        : (microOverVat ? `⚠️ À ${fmt(totalCa * 11)}/an, tu dépasses le seuil TVA de 37 500 € : TVA 20 % obligatoire.` : '✓ Sous le seuil TVA (37 500 €/an) : simplicité maximale, 0 € de comptable.');
+
+      // EURL IS side
+      const eurl = calcEurlMonthly(totalCa, prodTtc, fb, { extraAccountantHt: extraAccHt, employeeCost: empCost, salaryTarget: s.eurlSalaryNet });
+      const diffTotal = eurl.totalWealth - microNet;
+      const eurlBetter = withEmp || microOverVat || diffTotal > 0;
+      const wb = document.getElementById('cmpWinnerBadge');
+      if (withEmp) { wb.textContent = 'EURL indispensable (salariée)'; wb.style.background = '#EAF3EE'; wb.style.color = '#2F6B54'; }
+      else if (microOverVat) { wb.textContent = 'Cap TVA atteint → Préparer EURL'; wb.style.background = '#FBF2E1'; wb.style.color = '#9B641E'; }
+      else if (diffTotal > 40) { wb.textContent = `EURL +${fmt(diffTotal)}/m`; wb.style.background = '#EAF3EE'; wb.style.color = '#2F6B54'; }
+      else { wb.textContent = `Micro +${fmt(Math.abs(diffTotal))}/m`; wb.style.background = '#FDF7EB'; wb.style.color = '#8A6225'; }
+
+      document.getElementById('cmpResultsGrid').innerHTML = `
+        <div class="p-4 rounded-2xl space-y-2 min-w-0" style="background:${!eurlBetter ? '#FDF7EB' : '#FAF7F2'}; border:1.5px solid ${!eurlBetter ? '#C59B57' : '#EDE6DA'};">
+          <div class="flex items-center justify-between gap-2"><strong class="text-sm">Micro-entreprise BIC</strong><span class="text-[11px] px-2 py-0.5 rounded-full" style="background:#FFFFFF; color:#8A6225;">${mr.pctLabel}</span></div>
+          <div class="space-y-1 text-[11px] tabular-nums" style="color:#5C4F43;">
+            <div class="flex justify-between"><span>CA encaissé</span><strong>${fmt(totalCa)}</strong></div>
+            <div class="flex justify-between"><span>URSSAF BIC (${mr.pctLabel})</span><span>−${fmt(microUrssaf)}</span></div>
+            <div class="flex justify-between"><span>Produits + Fixes + CFE${withEmp ? ' + Salariée' : ''}</span><span>−${fmt(prodTtc + fb.totalTtc + cfeM + empCost)}</span></div>
+            <div class="flex justify-between"><span>TVA récupérable</span><span>0 € (franchise)</span></div>
+          </div>
+          <div class="pt-2 border-t border-[#EAE0D0] flex items-baseline justify-between">
+            <span class="font-medium">Net réel / mois</span>
+            <strong class="text-xl tabular-nums" style="color:${microNet >= 0 ? '#2E251F' : '#A04444'};">${fmt(microNet)}</strong>
+          </div>
+          <div class="text-[11px] leading-snug" style="color:${(withEmp || microOverVat) ? '#9B5814' : '#2F6B54'};">${microAlert}</div>
+        </div>
+        <div class="p-4 rounded-2xl space-y-2 min-w-0" style="background:${eurlBetter ? '#EAF3EE' : '#FAF7F2'}; border:1.5px solid ${eurlBetter ? '#2F6B54' : '#EDE6DA'};">
+          <div class="flex items-center justify-between gap-2"><strong class="text-sm">EURL à l’IS (gérante TNS)</strong><span class="text-[11px] px-2 py-0.5 rounded-full" style="background:#FFFFFF; color:#2F6B54;">TVA 20 % · TNS ${s.eurlTnsRate || 45} %</span></div>
+          <div class="space-y-1 text-[11px] tabular-nums" style="color:#455A50;">
+            <div class="flex justify-between"><span>CA HT (hors TVA 20 %)</span><strong>${fmt(eurl.caHt)}</strong></div>
+            <div class="flex justify-between"><span>Charges déduites HT (dont comptable${withEmp ? ' + salariée' : ''})</span><span>−${fmt(eurl.chargesHt)}</span></div>
+            <div class="flex justify-between"><span>TVA récupérée sur achats/charges</span><strong style="color:#2F6B54;">+${fmt(eurl.tvaDed)}</strong></div>
+            <div class="flex justify-between"><span>Cotisations TNS (${s.eurlTnsRate || 45} %) + IS (15 %)</span><span>−${fmt(eurl.tnsCotis + eurl.isTax)}</span></div>
+          </div>
+          <div class="pt-2 border-t border-[#C6DEC9] space-y-1">
+            <div class="flex items-baseline justify-between"><span class="font-medium">Net gérante / mois</span><strong class="text-xl tabular-nums" style="color:${eurl.salaryNet >= 0 ? '#2F6B54' : '#A04444'};">${fmt(eurl.salaryNet)}</strong></div>
+            ${eurl.reserveAfterIs > 5 ? `<div class="flex justify-between text-[11px] tabular-nums" style="color:#2F6B54;"><span>+ Réserve société (après IS 15 %)</span><strong>+${fmt(eurl.reserveAfterIs)} / m</strong></div>` : ''}
+          </div>
+        </div>`;
+
+      document.getElementById('cmpVerdictBox').innerHTML = withEmp
+        ? `<strong>Verdict embauche :</strong> dès ta 1re salariée, l’<strong>EURL</strong> te laisse <strong>${fmtSign(diffTotal)}/mois</strong> de plus que la Micro (et c’est le seul statut où salaires, loyer et produits sont 100 % déductibles).`
+        : (microOverVat
+          ? `<strong>Verdict cap TVA :</strong> à <strong>${fmt(totalCa)}/mois</strong> (~${fmt(totalCa * 11)}/an), la franchise TVA saute — en EURL tu récupères <strong>${fmt(eurl.tvaDed)}/mois de TVA</strong> et déduis tes charges réelles (écart : <strong>${fmtSign(diffTotal)}/mois</strong>).`
+          : `<strong>Verdict actuel :</strong> à <strong>${fmt(totalCa)}/mois</strong> seule, la <strong>Micro BIC</strong> te laisse <strong>${fmt(Math.abs(diffTotal))}/mois de plus</strong> grâce à la franchise TVA et 0 € de comptable. Garde la Micro tant que tu restes sous 37 500 €/an et sans salariée, puis bascule en EURL au feu vert !`);
+    }
+
+    function renderFiscalHub(m) {
+      const s = appState.settings, mr = getMicroRates(), isEurl = s.status === 'eurl';
       const selEl = document.getElementById('selFiscPeriod');
       const pKey = selEl ? selEl.value : 'month';
       const bounds = getPeriodBounds(pKey);
@@ -1666,45 +2008,87 @@
       const inPeriod = allLed.filter((l) => l.date >= bounds.start && l.date <= bounds.end);
       const caSvc = inPeriod.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
       const caProd = inPeriod.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
-      const dueSvc = caSvc * mr.svcTotal;
-      const dueProd = caProd * mr.prodTotal;
-      const dueTotal = dueSvc + dueProd;
-
-      document.getElementById('urssafRateBadge').textContent = s.status === 'micro' ? `Taux BIC ${mr.pctLabel}${s.versementLib ? ' (IR inclus)' : ''}` : 'Mode EURL · TVA 20 %';
-      document.getElementById('urssafCardsGrid').innerHTML = `
-        <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
-          <div style="color:#786B5E;">Case « Prestations BIC » (${esc(bounds.label)})</div>
-          <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caSvc))}</div>
-          <div class="text-[11px]" style="color:#8F8173;">Taux ${mr.pctLabel} → <strong>${fmtDec(dueSvc)}</strong> à prévoir</div>
-        </div>
-        <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
-          <div style="color:#786B5E;">Case « Ventes produits BIC »</div>
-          <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caProd))}</div>
-          <div class="text-[11px]" style="color:#8F8173;">Taux ${(mr.prodTotal * 100).toFixed(2).replace('.', ',')} % → <strong>${fmtDec(dueProd)}</strong> à prévoir</div>
-        </div>
-        <div class="dore-velvet p-4 rounded-2xl space-y-1 min-w-0">
-          <div style="color:#E8CFA1;">Total URSSAF à laisser sur le compte</div>
-          <div class="text-2xl font-semibold tabular-nums" style="color:#FAF7F2;">${fmtDec(dueTotal)}</div>
-          <div class="text-[11px]" style="color:#D7C7B2;">Échéance : <strong>${esc(bounds.deadline)}</strong></div>
-        </div>`;
-
-      const yearLed = allLed.filter((l) => String(l.date || '').startsWith(yrStr));
-      const yearSvc = yearLed.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
-      const yearProd = yearLed.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
-      const yearCaReal = yearSvc + yearProd;
+      const caTotPeriod = caSvc + caProd;
       const cfeM = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
-      const irBoxCode = s.versementLib ? '5TB (versement libératoire déjà payé)' : '5KP (abattement forfaitaire 50 % BIC)';
-      const taxableEst = s.versementLib ? 0 : Math.round(yearSvc * 0.50 + yearProd * 0.29);
-      document.getElementById('irCfeBox').innerHTML = `
-        <div><strong>Impôt sur le revenu (2042-C-PRO · cumul ${yrStr}) :</strong> reporte <strong>${fmt(Math.round(yearSvc))}</strong> en case <strong>${irBoxCode}</strong>${yearProd > 0 ? ` et <strong>${fmt(Math.round(yearProd))}</strong> en ventes` : ''}.${!s.versementLib ? ` Revenu imposable estimé après abattement : <strong>${fmt(taxableEst)}</strong>.` : ''}</div>
-        <div><strong>CFE (impôt local La Garde) :</strong> exonérée la 1re année civile, puis payable le <strong>15 décembre</strong> (~250 à 600 €/an). Provision réglée : <strong>${fmt(cfeM)}/mois</strong> (${fmt(cfeM * 12)}/an).</div>`;
+      const periodMonths = pKey === 'year' ? 12 : (pKey === 'quarter' ? 3 : 1);
+
+      if (!isEurl) {
+        const dueSvc = caSvc * mr.svcTotal, dueProd = caProd * mr.prodTotal, dueTotal = dueSvc + dueProd;
+        document.getElementById('fiscCardTitle').textContent = 'Déclaration URSSAF prête à recopier';
+        document.getElementById('fiscCardSub').innerHTML = 'Artisane BIC (prothésiste ongulaire · CMA) — chiffres exacts à reporter sur <strong>autoentrepreneur.urssaf.fr</strong>.';
+        document.getElementById('urssafRateBadge').textContent = `Taux BIC ${mr.pctLabel}${s.versementLib ? ' (IR inclus)' : ''}`;
+        document.getElementById('urssafCardsGrid').innerHTML = `
+          <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#786B5E;">Case « Prestations BIC » (${esc(bounds.label)})</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caSvc))}</div>
+            <div class="text-[11px]" style="color:#8F8173;">Taux ${mr.pctLabel} → <strong>${fmtDec(dueSvc)}</strong> à prévoir</div>
+          </div>
+          <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#786B5E;">Case « Ventes produits BIC »</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmt(Math.round(caProd))}</div>
+            <div class="text-[11px]" style="color:#8F8173;">Taux ${(mr.prodTotal * 100).toFixed(2).replace('.', ',')} % → <strong>${fmtDec(dueProd)}</strong> à prévoir</div>
+          </div>
+          <div class="dore-velvet p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#E8CFA1;">Total URSSAF à laisser sur le compte</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:#FAF7F2;">${fmtDec(dueTotal)}</div>
+            <div class="text-[11px]" style="color:#D7C7B2;">Échéance : <strong>${esc(bounds.deadline)}</strong></div>
+          </div>`;
+
+        const yearLed = allLed.filter((l) => String(l.date || '').startsWith(yrStr));
+        const yearSvc = yearLed.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+        const yearProd = yearLed.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+        const irBoxCode = s.versementLib ? '5TB (versement libératoire déjà payé)' : '5KP (abattement forfaitaire 50 % BIC)';
+        const taxableEst = s.versementLib ? 0 : Math.round(yearSvc * 0.50 + yearProd * 0.29);
+        document.getElementById('irCfeBox').innerHTML = `
+          <div><strong>Impôt sur le revenu (2042-C-PRO · cumul ${yrStr}) :</strong> reporte <strong>${fmt(Math.round(yearSvc))}</strong> en case <strong>${irBoxCode}</strong>${yearProd > 0 ? ` et <strong>${fmt(Math.round(yearProd))}</strong> en ventes` : ''}.${!s.versementLib ? ` Revenu imposable estimé après abattement : <strong>${fmt(taxableEst)}</strong>.` : ''}</div>
+          <div><strong>CFE (impôt local La Garde) :</strong> exonérée la 1re année civile, puis payable le <strong>15 décembre</strong> (~250 à 600 €/an). Provision réglée : <strong>${fmt(cfeM)}/mois</strong> (${fmt(cfeM * 12)}/an).</div>`;
+      } else {
+        const caHt = caTotPeriod / 1.2, tvaColl = caTotPeriod - caHt;
+        const expsInP = (appState.expenses || []).filter((x) => x.date >= bounds.start && x.date <= bounds.end);
+        const expVat = expsInP.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).tva, 0);
+        const expHt = expsInP.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).ht, 0);
+        const fb = getMonthlyFixedBreakdown();
+        const fixVat = fb.totalVat * periodMonths;
+        const tvaDed = expVat + fixVat;
+        const tvaNet = tvaColl - tvaDed;
+        const tvaDeadline = s.tvaFreq === 'yearly' ? 'CA12 · début mai N+1' : `CA3 · 15–24 du mois suivant`;
+        const eurlEst = calcEurlMonthly(m.monthCa, m.monthProd, fb, { salaryTarget: s.eurlSalaryNet });
+
+        document.getElementById('fiscCardTitle').textContent = 'Déclaration TVA (CA3) & Provisions EURL';
+        document.getElementById('fiscCardSub').innerHTML = 'EURL à l’IS (TVA 20 % · gérante TNS) — prêt pour <strong>impots.gouv.fr</strong> et ton expert-comptable.';
+        document.getElementById('urssafRateBadge').textContent = `EURL IS · TVA 20 % · TNS ${s.eurlTnsRate || 45} %`;
+        document.getElementById('urssafCardsGrid').innerHTML = `
+          <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#786B5E;">TVA collectée 20 % (${esc(bounds.label)})</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:#2E251F;">${fmtDec(tvaColl)}</div>
+            <div class="text-[11px]" style="color:#8F8173;">Sur CA HT : <strong>${fmtDec(caHt)}</strong> (TTC ${fmt(Math.round(caTotPeriod))})</div>
+          </div>
+          <div class="dore-ivory p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#786B5E;">TVA déductible (achats + fixes)</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:#2F6B54;">${fmtDec(tvaDed)}</div>
+            <div class="text-[11px]" style="color:#8F8173;">Achats HT ${fmtDec(expHt)} · Fixes TVA ${fmtDec(fixVat)}</div>
+          </div>
+          <div class="dore-velvet p-4 rounded-2xl space-y-1 min-w-0">
+            <div style="color:#E8CFA1;">${tvaNet >= 0 ? 'TVA nette à reverser (CA3)' : 'Crédit de TVA à reporter'}</div>
+            <div class="text-2xl font-semibold tabular-nums" style="color:${tvaNet >= 0 ? '#FAF7F2' : '#B7E4C7'};">${fmtDec(Math.abs(tvaNet))}</div>
+            <div class="text-[11px]" style="color:#D7C7B2;">Échéance : <strong>${esc(tvaDeadline)}</strong></div>
+          </div>`;
+
+        document.getElementById('irCfeBox').innerHTML = `
+          <div><strong>Provision cotisations gérante TNS (~${s.eurlTnsRate || 45} %) :</strong> laisse <strong>${fmt(eurlEst.tnsCotis)}/mois</strong> sur le compte pro pour ta rémunération nette estimée de <strong>${fmt(Math.max(0, eurlEst.salaryNet))}/mois</strong> (zéro mauvaise surprise à la régul. URSSAF N+1 !).</div>
+          <div><strong>IS (15 % taux réduit PME) &amp; CFE :</strong> provision IS estimée <strong>${fmt(eurlEst.isTax)}/mois</strong> sur réserve société · CFE <strong>${fmt(cfeM)}/mois</strong> · <em>Rappel : caisse certifiée NF525 obligatoire en TVA réelle.</em></div>`;
+      }
+
+      renderMicroVsEurlComparator(m);
 
       // Card 2: Real 2026 VAT Thresholds (37 500 € / 41 250 € / 77 700 €)
+      const yearLed2 = allLed.filter((l) => String(l.date || '').startsWith(yrStr));
+      const yearCaReal = yearLed2.reduce((a, l) => a + Number(l.amount || 0), 0);
       const pctBase = Math.min(100, Math.round((yearCaReal / 41250) * 100));
       const rem375 = Math.max(0, 37500 - yearCaReal);
       const rem412 = Math.max(0, 41250 - yearCaReal);
       const pill = document.getElementById('vatStatusPill');
-      if (s.status === 'eurl') {
+      if (isEurl) {
         pill.textContent = 'EURL · TVA 20 % active'; pill.style.background = '#EAF3EE'; pill.style.color = '#2F6B54';
       } else if (yearCaReal >= 41250) {
         pill.textContent = 'Seuil majoré dépassé · TVA immédiate !'; pill.style.background = '#F9ECEB'; pill.style.color = '#A04444';
@@ -1715,32 +2099,32 @@
       }
       document.getElementById('vatThresholdsBody').innerHTML = `
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div>CA encaissé réel ${yrStr} (Livre) : <strong class="text-base tabular-nums">${fmt(yearCaReal)}</strong></div>
+          <div>CA encaissé réel ${yrStr} (Livre) : <strong class="text-base tabular-nums">${fmt(yearCaReal)}</strong>${isEurl ? ` <span style="color:#786B5E;">(soit ${fmt(yearCaReal / 1.2)} HT)</span>` : ''}</div>
           <div style="color:#786B5E;">Rythme annuel projeté : <strong class="tabular-nums">${fmt(m.annualProjected)}</strong> / an</div>
         </div>
         <div class="w-full h-3 rounded-full overflow-hidden relative" style="background:#EFE8DC;">
-          <div class="h-full rounded-full transition-all duration-300" style="width:${pctBase}%; background:${yearCaReal >= 41250 ? '#A04444' : (yearCaReal >= 37500 ? '#C5822B' : 'linear-gradient(90deg, #D9B97E, #2F6B54)')};"></div>
+          <div class="h-full rounded-full transition-all duration-300" style="width:${pctBase}%; background:${isEurl ? '#2F6B54' : (yearCaReal >= 41250 ? '#A04444' : (yearCaReal >= 37500 ? '#C5822B' : 'linear-gradient(90deg, #D9B97E, #2F6B54)'))};"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums">
-          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil TVA : 37 500 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${rem375 > 0 ? `Reste ${fmt(rem375)} · au-delà, TVA au 1er janv. suivant.` : 'Franchi · TVA au 1er janvier suivant.'}</div></div>
-          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil majoré : 41 250 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${rem412 > 0 ? `Reste ${fmt(rem412)} · au-delà, TVA dès le jour même !` : 'Franchi · TVA obligatoire dès aujourd’hui !'}</div></div>
-          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Plafond Micro : 77 700 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">Reste ${fmt(Math.max(0, 77700 - yearCaReal))} en prestations BIC.</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil TVA : 37 500 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${isEurl ? 'Déjà en TVA 20 % (EURL).' : (rem375 > 0 ? `Reste ${fmt(rem375)} · au-delà, TVA au 1er janv. suivant.` : 'Franchi · TVA au 1er janvier suivant.')}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Seuil majoré : 41 250 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${isEurl ? 'TVA récupérée sur tes achats pros.' : (rem412 > 0 ? `Reste ${fmt(rem412)} · au-delà, TVA dès le jour même !` : 'Franchi · TVA obligatoire dès aujourd’hui !')}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="font-semibold">Plafond Micro : 77 700 €</div><div class="text-[11px] mt-0.5" style="color:#786B5E;">${isEurl ? 'En EURL, aucun plafond de CA !' : `Reste ${fmt(Math.max(0, 77700 - yearCaReal))} en prestations BIC.`}</div></div>
         </div>`;
 
       // Card 4: Carnet des achats & Pack comptable
       const exps = appState.expenses || [];
       const totExpTtc = exps.reduce((a, x) => a + Number(x.amountTtc || 0), 0);
-      const totExpVat = exps.reduce((a, x) => a + (x.vatRate === 20 ? Number(x.amountTtc || 0) - (Number(x.amountTtc || 0) / 1.2) : 0), 0);
+      const totExpVat = exps.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).tva, 0);
       document.getElementById('expensesSummaryPills').innerHTML = [
         `<span class="px-3 py-1 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#FAF7F2;">Achats TTC : ${fmt(totExpTtc)}</span>`,
-        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#EAF3EE; color:#2F6B54;">TVA déductible (si EURL) : ${fmtDec(totExpVat)}</span>`,
+        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#EAF3EE; color:#2F6B54;">TVA déductible${isEurl ? '' : ' (si EURL)'} : ${fmtDec(totExpVat)}</span>`,
         `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">${plural(exps.length, 'facture', 'factures')}</span>`
       ].join('');
       document.getElementById('expensesList').innerHTML = exps.length === 0
         ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Aucun achat enregistré. Chaque réassort dans <em>Mon studio → Stock</em> s’ajoutera ici automatiquement !</div>`
         : exps.slice(0, 40).map((ex) => {
-            const ht = ex.vatRate === 20 ? ex.amountTtc / 1.2 : ex.amountTtc;
-            return `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><strong class="truncate">${esc(ex.supplier)}</strong><span class="text-[11px] px-2 py-0.5 rounded-full" style="background:#FFFFFF; color:#9E783B; border:1px solid #EAE0D0;">${esc(ex.category)}</span></div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(ex.date)} · HT ${fmtDec(ht)} · TVA ${ex.vatRate}%</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmtDec(ex.amountTtc)}</strong><button type="button" data-del-exp="${ex.id}" aria-label="Supprimer cet achat" class="touch-btn w-9 h-9 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`;
+            const sp = calcVatSplit(ex.amountTtc, ex.vatRate);
+            return `<div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><strong class="truncate">${esc(ex.supplier)}</strong><span class="text-[11px] px-2 py-0.5 rounded-full" style="background:#FFFFFF; color:#9E783B; border:1px solid #EAE0D0;">${esc(ex.category)}</span>${ex.invoiceRef ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full tabular-nums" style="background:#F5EFE6; color:#5C4F43;">${esc(ex.invoiceRef)}</span>` : ''}</div><div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${fmtDateFr(ex.date)} · HT ${fmtDec(sp.ht)} · TVA ${String(sp.rate).replace('.', ',')}%</div></div><div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums">${fmtDec(sp.ttc)}</strong><button type="button" data-del-exp="${ex.id}" aria-label="Supprimer cet achat" class="touch-btn w-9 h-9 rounded-full cursor-pointer" style="background:#F9ECEB; color:#A04444;">✕</button></div></div>`;
           }).join('');
     }
 
@@ -1752,6 +2136,24 @@
       document.querySelectorAll('[data-appt-svc]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptSvc); if (a) { a.serviceId = sel.value; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-art]').forEach((b) => b.addEventListener('click', () => { const a = appState.appointments.find((x) => x.id === b.dataset.apptArt); if (a) { a.extraArt = !a.extraArt; saveState(); renderAll(); } }));
       document.querySelectorAll('[data-appt-ok]').forEach((b) => b.addEventListener('click', () => validateAppointment(b.dataset.apptOk, false)));
+      document.querySelectorAll('[data-appt-sms]').forEach((b) => b.addEventListener('click', () => {
+        const a = appState.appointments.find((x) => x.id === b.dataset.apptSms); if (!a) return;
+        const sv = appState.services.find((x) => x.id === a.serviceId);
+        copyTextSafe(buildReminderSmsText(a.clientName, a.date, a.time, sv ? sv.name : ''), `Rappel SMS J-1 copié pour ${a.clientName.split(' ')[0]} !`);
+      }));
+      document.querySelectorAll('[data-oreq-ok]').forEach((b) => b.addEventListener('click', () => handleOnlineRequest(b.dataset.oreqOk, 'confirmed')));
+      document.querySelectorAll('[data-oreq-wait]').forEach((b) => b.addEventListener('click', () => handleOnlineRequest(b.dataset.oreqWait, 'imported')));
+      document.querySelectorAll('[data-oreq-no]').forEach((b) => b.addEventListener('click', () => handleOnlineRequest(b.dataset.oreqNo, 'declined')));
+      document.querySelectorAll('[data-cli-bday-sms]').forEach((b) => b.addEventListener('click', () => {
+        const c = appState.clients.find((x) => x.id === b.dataset.cliBdaySms); if (c) copyTextSafe(buildBirthdaySmsText(c.name), `SMS anniversaire copié pour ${c.name.split(' ')[0]} 🎂`);
+      }));
+      document.querySelectorAll('[data-book-dow]').forEach((b) => b.addEventListener('click', () => {
+        const dow = Number(b.dataset.bookDow);
+        const cur = new Set(appState.bookingConfig.openDays || []);
+        if (cur.has(dow)) cur.delete(dow); else cur.add(dow);
+        appState.bookingConfig.openDays = Array.from(cur).sort((a, b) => a - b);
+        saveState(); renderAll();
+      }));
       document.querySelectorAll('[data-edit-pose]').forEach((b) => b.addEventListener('click', () => { editingPoseId = String(b.dataset.editPose); renderAll(); }));
       document.querySelectorAll('[data-ep-cancel]').forEach((b) => b.addEventListener('click', () => { editingPoseId = null; renderAll(); }));
       document.querySelectorAll('[data-ep-svc]').forEach((sel) => sel.addEventListener('change', () => {
@@ -1838,12 +2240,13 @@
       document.querySelectorAll('[data-restock-prod]').forEach((b) => b.addEventListener('click', () => { const p = appState.inventory.find((x) => x.id === b.dataset.restockProd); if (!p) return; const qty = Math.max(1, Number(restockQtyMap[p.id] || 1)); const cost = qty * Number(p.price || 0); p.stockPoses = Number((Number(p.stockPoses || 0) + qty * Number(p.posesPerUnit || 0)).toFixed(1)); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + cost; recordExpenseEntry({ date: todayIso(), supplier: `Réassort ${p.name} (×${qty})`, category: 'Produits', amountTtc: cost, vatRate: 20 }); restockQtyMap[p.id] = 1; saveState(); renderAll(); showToast(`+${qty} réassort ${p.name} · ajouté au carnet achats ✓`); }));
       document.querySelectorAll('[data-del-prod]').forEach((b) => b.addEventListener('click', () => { const pid = b.dataset.delProd, p = appState.inventory.find((x) => x.id === pid); if (!p) return; const snap = snapshotState(); if (document.getElementById('inProdId').value === pid) document.getElementById('prodForm').classList.add('hidden'); appState.inventory = appState.inventory.filter((x) => x.id !== pid); appState.services.forEach((sv) => { sv.recipe = (sv.recipe || []).filter((r) => r.productId !== pid); }); saveState(); renderAll(); showToast(`Produit « ${p.name} » supprimé`, snap); }));
       document.querySelectorAll('[data-toggle-fixed]').forEach((cb) => cb.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === cb.dataset.toggleFixed); if (f) { f.enabled = cb.checked; saveState(); renderAll(); } }));
+      document.querySelectorAll('[data-vat-fixed]').forEach((b) => b.addEventListener('click', () => { const f = appState.fixedCosts.find((x) => x.id === b.dataset.vatFixed); if (f) { f.vatRate = Number(f.vatRate || 0) > 0 ? 0 : 20; saveState(); renderAll(); showToast(`${f.name} : TVA ${f.vatRate} %`); } }));
       document.querySelectorAll('[data-amt-fixed]').forEach((inp) => inp.addEventListener('change', () => { const f = appState.fixedCosts.find((x) => x.id === inp.dataset.amtFixed); if (f) { f.amount = Math.max(0, Number(inp.value) || 0); saveState(); renderAll(); showToast(`${f.name} mis à jour`); } }));
       document.querySelectorAll('[data-del-fixed]').forEach((b) => b.addEventListener('click', () => { const f = appState.fixedCosts.find((x) => x.id === b.dataset.delFixed); if (!f) return; const snap = snapshotState(); appState.fixedCosts = appState.fixedCosts.filter((x) => x.id !== b.dataset.delFixed); saveState(); renderAll(); showToast(`Charge « ${f.name} » supprimée`, snap); }));
       document.querySelectorAll('[data-check-id]').forEach((cb) => cb.addEventListener('change', () => { const it = appState.checklist.find((x) => x.id === cb.dataset.checkId); if (it) { it.done = cb.checked; saveState(); renderAll(); } }));
     }
 
-    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">— Choisir —</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
+    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliBirthday').value = existing ? (existing.birthday || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">— Choisir —</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
     function updateSvcCostPreview() { const manual = document.getElementById('inSvcManualProd').value; if (manual !== '' && !isNaN(Number(manual))) { document.getElementById('svcPreviewCost').textContent = `Coût produits fixé : ${fmtDec(Number(manual))}`; return; } let tot = 0; document.querySelectorAll('input[name="svcProd"]:checked').forEach((cb) => { const p = appState.inventory.find((x) => x.id === cb.value), sel = document.querySelector(`[data-svc-dose="${cb.value}"]`); tot += getProductUnitCost(p) * (sel ? Number(sel.value) : 1); }); document.getElementById('svcPreviewCost').textContent = `Coût produits calculé : ${fmtDec(tot)}`; }
     function openServiceForm(svcId) { const f = document.getElementById('serviceForm'); f.classList.remove('hidden'); const existing = svcId ? appState.services.find((x) => x.id === svcId) : null; document.getElementById('svcFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter une prestation'; document.getElementById('inSvcId').value = existing ? existing.id : ''; document.getElementById('inSvcName').value = existing ? existing.name : ''; document.getElementById('inSvcPrice').value = existing ? existing.price : ''; document.getElementById('inSvcMin').value = existing ? existing.minutes : ''; document.getElementById('inSvcManualProd').value = existing && existing.manualProdCost !== null && existing.manualProdCost !== undefined ? existing.manualProdCost : ''; const recMap = new Map((existing ? (existing.recipe || []) : [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }]).map((r) => [r.productId, r.qty])); document.getElementById('svcProductsCheckboxes').innerHTML = appState.inventory.map((p) => { const checked = recMap.has(p.id), qty = recMap.get(p.id) || 1; return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs" style="background:#FFFFFF; border:1px solid #E6DCCB;"><label class="flex items-center gap-2 cursor-pointer min-w-0"><input type="checkbox" name="svcProd" value="${p.id}" ${checked ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="truncate">${esc(p.name)} (${fmtDec(getProductUnitCost(p))})</span></label><select data-svc-dose="${p.id}" class="dore-input px-2 py-1 rounded-lg text-xs tabular-nums shrink-0">${[0.5, 1, 1.5, 2].map((d) => `<option value="${d}" ${Number(qty) === d ? 'selected' : ''}>${String(d).replace('.', ',')}×</option>`).join('')}</select></div>`; }).join(''); document.querySelectorAll('input[name="svcProd"], [data-svc-dose]').forEach((el) => el.addEventListener('change', updateSvcCostPreview)); updateSvcCostPreview(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inSvcName').focus(); }
     function openProdForm(prodId) { const f = document.getElementById('prodForm'); f.classList.remove('hidden'); const existing = prodId ? appState.inventory.find((x) => x.id === prodId) : null; document.getElementById('prodFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter un produit au stock'; document.getElementById('inProdId').value = existing ? existing.id : ''; document.getElementById('inProdName').value = existing ? existing.name : ''; document.getElementById('inProdPrice').value = existing ? existing.price : ''; document.getElementById('inProdPoses').value = existing ? existing.posesPerUnit : ''; document.getElementById('inProdStock').value = existing ? existing.stockPoses : ''; document.getElementById('inProdAlert').value = existing ? (existing.alertAt || 5) : 5; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inProdName').focus(); }
@@ -1871,13 +2274,13 @@
 
     // ==================== INTERACTIVE GUIDED TUTORIAL + 5-STEP ONBOARDING ====================
     const TUTO_STEPS = [
-      { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 3 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>⚙ Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 3 pilules séparent <strong>RDV</strong>, <strong>Attente</strong> et <strong>Suivi &amp; Livre</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
-      { tab: 'rdv', subTab: 'queue', badge: 'RDV du jour', title: 'Valider, modifier ou retirer une pose', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Choisis le mode de paiement (<strong>CB, Espèces, Virement</strong>) puis touche <strong>✓ Valider</strong> (ou <strong>Tout valider</strong> le soir) → CA, heures, stocks, fiche cliente et Livre des recettes se mettent à jour ensemble.</li><li>Le bouton <strong>⋯</strong> range les options (changer prestation, <strong>+ Nail Art</strong>, <strong>Annulé</strong>, Supprimer).</li><li>Dans <strong>Détail (N poses) ▾</strong>, touche <strong>Modifier</strong>, <strong>PDF</strong> ou <strong>Retirer</strong> sur une pose déjà validée : stock, fiche cliente et livre s’ajustent tout seuls !</li></ul>', tip: '<strong>Anti-erreur :</strong> chaque suppression offre un bouton <em>Annuler</em> pendant 6 secondes.' },
-      { tab: 'rdv', subTab: 'waitlist', badge: 'Attente & Refus', title: 'Liste d’attente prioritaire & refus auto-comptés', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Touche <strong>+ Liste d’attente</strong> : chaque cliente inscrite ajoute automatiquement <strong>+1 demande refusée</strong> sur le bon jour.</li><li>Si un RDV passe en <strong>Annulé</strong>, l’app t’alerte aussitôt du nombre de clientes en attente pour ce jour → 1 tap <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li></ul>', tip: '<strong>Zéro double saisie :</strong> importe aussi tes prochains RDV et tout ton historique via <em>Synchro iPhone</em>.' },
-      { tab: 'rdv', subTab: 'fiscal', badge: 'Fiscalité & Livre', title: 'URSSAF BIC 2026, TVA, 2042-C-PRO & Notes PDF', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Déclaration URSSAF prête à recopier</strong> : taux exact artisane BIC (<strong>21,2 % + CFP/CMA ≈ 22 %</strong>, option Versement libératoire ou ACRE) avec cases Prestations vs Ventes (12,3 %).</li><li><strong>Seuils TVA 2026</strong> (<code>37 500 €</code> / <code>41 250 €</code>) suivis sur ton vrai CA annuel + aide <strong>case 5KP / 5TB</strong> et rappel <strong>CFE</strong>.</li><li><strong>Livre des recettes, Notes PDF &amp; Carnet d’achats</strong> : pack comptable exportable en 1 clic !</li></ul>', tip: '<strong>Réglages :</strong> coche Versement libératoire / ACRE et saisis ton SIRET une fois dans <em>⚙ Réglages</em>.' },
-      { tab: 'clientes', badge: 'Clientes', title: 'Ton carnet clientes & relances SMS en 1 tap', body: '<ul class="list-disc pl-4 space-y-1.5"><li>100 % propriété de Jade : visites, CA cumulé et dernière date mis à jour (et corrigés) automatiquement.</li><li>Filtre <strong>À relancer (&gt; 4 sem.)</strong> → touche <strong>Envoyer SMS</strong> pour ouvrir Messages avec un texte prêt, ou appelle en 1 tap sur le numéro.</li></ul>', tip: '<strong>Export libre :</strong> télécharge tout ton fichier clientes en CSV à tout moment.' },
-      { tab: 'studio', subTab: 'services', badge: 'Mon studio', title: 'Prestations, Stock et Charges fixes', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Prestations</strong> : prix, durée, doses produits (<code>0,5×–2×</code>) ou coût fixe → classement automatique en €/h.</li><li><strong>Stock</strong> : alertes automatiques, liste fournisseur à copier, réassort <strong>− / +</strong> en 1 tap.</li><li><strong>Charges fixes</strong> : loyer (420 €), RC Pro, téléphone, futur comptable — déduits de ton net en direct.</li></ul>', tip: '<strong>Astuce :</strong> active/désactive une charge fixe pour tester son impact réel.' },
-      { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions business ou d’utilisation !</li></ul>', tip: '<strong>Prête ?</strong> Touche <em>Mes vrais chiffres</em> en haut pour repartir sur ton vrai studio.' }
+      { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 4 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>⚙ Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 4 pilules séparent <strong>RDV</strong>, <strong>Attente</strong>, <strong>Suivi</strong> et <strong>Fiscalité</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
+      { tab: 'rdv', subTab: 'queue', badge: 'RDV · Agenda & /reserver', title: 'Demandes en ligne, Agenda, SMS J-1 & Validation', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Tes clientes réservent sur ta page <strong>/reserver.html</strong> → leurs demandes arrivent en direct ici : touche <strong>✓ Confirmer</strong> (+ SMS) ou <strong>Refuser</strong>.</li><li>Bascule entre <strong>Liste</strong> et <strong>Agenda</strong> pour voir tes journées et envoyer un <strong>SMS J-1</strong> en 1 tap.</li><li>Touche <strong>✓ Valider</strong> (ou <strong>Tout valider</strong>) : CA, stocks, fiche cliente, fidélité et Livre des recettes se mettent à jour ensemble.</li></ul>', tip: '<strong>Anti-erreur :</strong> ouvre <em>Détail</em> pour Modifier, imprimer en PDF ou Retirer une pose déjà validée.' },
+      { tab: 'rdv', subTab: 'waitlist', badge: 'Attente & Refus', title: 'Liste d’attente prioritaire & refus auto-comptés', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Les clientes sur ta page <strong>/reserver.html</strong> ou ajoutées via <strong>+ Liste d’attente</strong> comptent automatiquement <strong>+1 demande refusée</strong> sur le bon jour.</li><li>Si un RDV passe en <strong>Annulé</strong>, l’app t’alerte aussitôt → 1 tap <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li></ul>', tip: '<strong>Zéro double saisie :</strong> importe aussi tes anciens RDV iPhone via <em>Synchro iPhone</em>.' },
+      { tab: 'rdv', subTab: 'fiscal', badge: 'Fiscalité Micro ↔ EURL', title: 'URSSAF BIC, Comparateur réel Micro/EURL & TVA CA3', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>En Micro BIC :</strong> déclarations URSSAF prêtes à recopier (<strong>21,98 %</strong> prestations / <strong>12,62 %</strong> ventes), case impôt <strong>5KP/5TB</strong> et suivi des 2 seuils TVA (<code>37 500 €</code> / <code>41 250 €</code>).</li><li><strong>Comparateur réel Micro vs EURL (IS) :</strong> teste ton vrai CA ou l’ajout d’une salariée et bascule en <strong>Mode EURL</strong> (TVA CA3 collectée − déductible, provisions TNS 45 % &amp; IS 15 %).</li><li><strong>Livre, PDF &amp; Achats :</strong> exporte ton <strong>Pack comptable HT/TVA/TTC</strong> en 1 clic !</li></ul>', tip: '<strong>Réglages :</strong> choisis Micro ou EURL et règle tes options dans <em>⚙ Réglages</em>.' },
+      { tab: 'clientes', badge: 'Clientes · Fidélité', title: 'Carnet 100 % à toi, Fidélité 10 poses & Anniversaires', body: '<ul class="list-disc pl-4 space-y-1.5"><li>100 % propriété de Jade : visites, CA cumulé, <strong>jauge Fidélité (10e pose)</strong> et badge <strong>🎂 Anniversaire</strong> automatiques.</li><li>Filtre <strong>À relancer (&gt; 4 sem.)</strong> → touche <strong>Envoyer SMS</strong> (ou <strong>🎂 SMS Anniv.</strong>) pour un message déjà rédigé.</li></ul>', tip: '<strong>Export libre :</strong> télécharge tout ton fichier clientes en CSV à tout moment.' },
+      { tab: 'studio', subTab: 'services', badge: 'Mon studio', title: 'Prestations, Stock et Charges fixes (avec TVA)', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Prestations :</strong> reliées en direct à ta page publique <code>/reserver.html</code> et classées par rentabilité €/h.</li><li><strong>Stock :</strong> alertes automatiques, liste fournisseur à copier, réassorts ajoutés au Carnet des achats.</li><li><strong>Charges fixes :</strong> loyer, RC Pro, tél., comptable avec pastille <strong>TVA 0 % / 20 %</strong> pour le calcul EURL.</li></ul>', tip: '<strong>Astuce :</strong> active/désactive une charge fixe pour tester son impact réel.' },
+      { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions !</li></ul>', tip: '<strong>Prête ?</strong> Partage ton lien <code>/reserver.html</code> en bio Instagram depuis <em>⚙ Réglages</em> !' }
     ];
     const ONBOARDING_ITEMS = [
       { id: 'ob_login', title: '1. Me connecter à mon espace synchronisé', desc: 'Active la sauvegarde cloud temps réel iPhone ↔ PC.', btn: 'Se connecter', action: () => { closeTuto(); openModalById('authModal'); } },
@@ -1950,19 +2353,20 @@
       rdv: [
         { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se recalcule instantanément dès que tu valides un RDV ou modifies une charge.' },
         { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) — sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « RDV » et tu valides ta journée en 10 secondes.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Valider un RDV, Synchro iPhone & menu « ⋯ »', body: 'Importe tes RDV déjà notés ou ton historique via « Synchro iPhone ». Choisis le paiement (CB, Espèces, Virement) et touche ✓ Valider. Le bouton ⋯ en haut à droite ouvre Changer prestation, + Nail Art, Annulé et Supprimer.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour les clientes et le Livre des recettes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Valider un RDV, Agenda & SMS J-1', body: 'Bascule entre Liste et Agenda pour voir tes journées et envoyer un SMS J-1 en 1 tap. Choisis le paiement (CB, Espèces, Virement) et touche ✓ Valider ; les demandes reçues depuis /reserver.html apparaissent juste au-dessus.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
-        { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et la garde prête à recevoir un SMS en 1 tap dès qu’un RDV s’annule.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
+        { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) — ou reçois-les depuis ta page /reserver.html : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et prépare le SMS créneau libre.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
         { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
-        { tab: 'rdv', subTab: 'fiscal', selector: '#cardUrssafBox', title: 'Déclaration URSSAF prête à recopier & 2042-C-PRO', body: 'Choisis le mois ou le trimestre : l’appli calcule au centime près les cases Prestations BIC (21,2 % + CFP/CMA) et Ventes (12,3 %) à reporter sur urssaf.fr, ta case impôt 5KP/5TB et ta provision CFE.', tip: 'Touche « Copier récap » pour garder le résumé sur ton téléphone avant de déclarer !' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardUrssafBox', title: 'URSSAF (Micro) ou TVA CA3 (EURL) prêt à recopier', body: 'En Micro : cases Prestations BIC (21,98 %) et Ventes (12,62 %), case impôt 5KP/5TB et CFE. En EURL : TVA collectée − TVA déductible = CA3 prête, provisions TNS (45 %) et IS (15 %) !', tip: 'Touche « Copier récap » pour garder ton récap prêt avant de déclarer.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardMicroVsEurl', title: 'Comparateur réel : Micro BIC vs EURL (IS)', body: 'Branché sur tes vrais chiffres : fais glisser ton CA mensuel ou coche « + 1re salariée 24 h » pour voir au centime près quand l’EURL bat la Micro, et bascule le statut en 1 tap.', tip: 'En Micro les charges ne sont pas déductibles ; dès le cap TVA ou la 1re salariée, l’EURL prend l’avantage !' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardVatThresholds', title: 'Suivi réel des 2 seuils TVA 2026', body: 'Visualise ton vrai CA cumulé de l’année face au seuil de franchise (37 500 € → TVA au 1er janv. suivant), au seuil majoré (41 250 € → TVA dès le jour même) et au plafond Micro (77 700 €).', tip: 'Zéro mauvaise surprise : tu vois exactement combien d’euros il te reste avant chaque cap.' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardLedger', title: 'Livre des recettes URSSAF & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap (ou + Facture / Vente pour formations et produits).', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
-        { tab: 'rdv', subTab: 'fiscal', selector: '#cardExpensesBook', title: 'Carnet des achats & Pack comptable', body: 'Tous tes réassorts de stock s’y ajoutent automatiquement ! Ajoute aussi loyer, pub ou matériel et exporte ton Pack comptable CSV en 1 clic pour ton futur expert-comptable EURL.', tip: 'L’app calcule même la TVA déductible potentielle pour préparer ton passage en EURL.' }
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardExpensesBook', title: 'Carnet des achats & Pack comptable HT/TVA/TTC', body: 'Tous tes réassorts de stock s’y ajoutent automatiquement ! Renseigne TVA (0 / 5,5 / 10 / 20 %) et n° facture pour exporter ton Pack comptable HT/TVA/TTC complet en 1 clic.', tip: 'Alimente automatiquement ta TVA déductible en mode EURL.' }
       ],
       clientes: [
-        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites et CA cumulé.' },
+        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente avec date d’anniversaire) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites, fidélité et CA cumulé.' },
         { tab: 'clientes', selector: '#clientsFilterRow', title: 'Recherche & filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique « À relancer » pour isoler toutes tes habituées sans visite depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes créneaux vides sans pub !' },
-        { tab: 'clientes', selector: '#clientsGrid', title: 'Notes beauté, Appel & SMS en 1 tap', body: 'Garde forme, teintes préférées et sensibilités sur chaque fiche. Touche le numéro pour appeler, « Envoyer SMS » pour un message déjà rédigé, ou « + RDV » pour re-réserver.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Fidélité 10 poses, Anniversaires & SMS en 1 tap', body: 'Suis automatiquement la jauge Fidélité (10e pose), repère les anniversaires du mois (🎂 SMS −10 % en 1 tap), garde tes notes beauté et appelle en 1 tap.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
       ],
       studio: [
         { tab: 'studio', subTab: 'services', selector: '#studioSubNav', title: 'Tes 3 réglages studio réunis', body: 'Bascule simplement entre ta Carte de prestations, ton Stock de flacons et tes Charges fixes mensuelles. Tu les règles une fois, toute l’app se calcule toute seule.', tip: 'Une pastille indique ici dès qu’un produit passe en stock bas.' },
@@ -1981,7 +2385,8 @@
       ],
       reglages: [
         { tab: 'reglages', selector: '#cardCloudSync', title: 'Synchro iPhone ↔ PC & Calendrier iCloud', body: 'Connecte-toi ici avec ton email privé pour synchroniser en direct téléphone et ordinateur, et enregistre ton lien public Calendrier iPhone (webcal://...).', tip: 'Une fois le lien enregistré, tu importes tes prochains RDV ou ton historique en 1 clic.' },
-        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut fiscal & En-tête Factures PDF', body: 'Bascule Micro ↔ EURL, ajuste tes objectifs et renseigne ton nom commercial, ta ville et ton SIRET pour que chaque Note / Facture PDF soit complète.', tip: 'Tous les calculs de net dans l’appli s’adaptent immédiatement au statut choisi.' },
+        { tab: 'reglages', selector: '#cardPublicBooking', title: 'Ta page de réservation publique (/reserver)', body: 'Copie ton lien à mettre en bio Instagram / Google, choisis tes jours ouverts et horaires matin/après-midi, et publie ta carte : toutes les demandes tombent directement dans ton Cockpit (0 €/mois) !', tip: 'Si un jour est complet, les clientes s’inscrivent toutes seules en liste d’attente prioritaire.' },
+        { tab: 'reglages', selector: '#cardFiscalParams', title: 'Statut Micro ↔ EURL & En-tête Factures PDF', body: 'Bascule Micro BIC ↔ EURL (IS) : les options URSSAF/ACRE ou TVA CA3/TNS s’adaptent toutes seules, ainsi que la mention légale sur tes Notes / Factures PDF.', tip: 'Compare d’abord les deux régimes sur tes vrais chiffres dans Aujourd’hui → Fiscalité.' },
         { tab: 'reglages', selector: '#cardBackupReset', title: 'Sauvegardes & passage aux vrais chiffres', body: 'Exporte semaines CSV ou sauvegarde complète JSON, restaure une sauvegarde, ou vide les exemples de découverte pour démarrer avec ton vrai planning.', tip: 'Tes données t’appartiennent à 100 % et fonctionnent même en mode avion.' },
         { tab: 'reglages', selector: '#auraFab', title: 'Aura · Ton aide disponible sur chaque page', body: 'À tout moment si tu as un doute sur un écran ou sur ton plan de croissance (EURL/SAS, financement 0 %, caisse NF525, tarifs, embauche), touche cette petite lumière dorée !', tip: 'Aura fonctionne 100 % hors-ligne et connaît tes vrais chiffres en direct.' }
       ]
@@ -2331,20 +2736,33 @@
         },
         {
           id: 'fiscal_urssaf',
-          sc: score(['urssaf', 'impot', 'fiscal', 'declarer', 'declaration', 'cfe', '2042', '5kp', '5tb', 'acre', 'liberatoire', 'bic', '41250', '41 250', 'seuil', 'achat', 'comptable', 'compta']),
+          sc: score(['urssaf', 'impot', 'fiscal', 'declarer', 'declaration', 'cfe', '2042', '5kp', '5tb', 'acre', 'liberatoire', 'bic', '41250', '41 250', 'seuil', 'achat', 'comptable', 'compta', 'ca3', 'tns', 'comparer micro', 'comparateur']),
           build: () => {
             const mr = getMicroRates();
             return {
-              title: 'Fiscalité Micro BIC 2026 : tout est prémâché !',
+              title: s.status === 'eurl' ? 'Mode EURL (IS · TVA 20 %) : CA3, TNS & Pack comptable' : 'Fiscalité Micro BIC 2026 & Comparateur EURL',
               html: `<ul>
-                <li><strong>Ton vrai taux artisane BIC (prothésiste ongulaire · CMA) :</strong> <strong>21,2 %</strong> URSSAF + <strong>0,3 %</strong> CFP + <strong>0,48 %</strong> CMA = <strong>~22,0 %</strong> (et <strong>+1,7 %</strong> si tu as coché le versement libératoire). Ton taux actif actuel dans l’appli : <strong>${mr.pctLabel}</strong>.</li>
-                <li><strong>Ventes de produits (huiles cuticules, kits) :</strong> taxées à seulement <strong>12,3 %</strong> (+ CFP/CMA) — sélectionne <em>Vente produit</em> dans <em>+ Facture / Vente</em> pour ne pas trop payer !</li>
-                <li><strong>Les 2 seuils TVA 2026 :</strong> <strong>37 500 €</strong> (TVA au 1er janvier suivant) et <strong>41 250 €</strong> (TVA <strong>dès le jour même</strong>). Plafond Micro BIC : <strong>77 700 €</strong>.</li>
-                <li><strong>Impôts &amp; CFE :</strong> reporte ton CA annuel en case <strong>${s.versementLib ? '5TB' : '5KP (abattement 50 %)'}</strong> de la <code>2042-C-PRO</code>, et prévois ~35 €/m pour la <strong>CFE</strong> (exonérée l’année 1, payable au 15 décembre).</li>
+                <li><strong>En Micro BIC (artisane CMA) :</strong> <strong>21,2 %</strong> URSSAF + <strong>0,3 %</strong> CFP + <strong>0,48 %</strong> CMA = <strong>~22,0 %</strong> (taux actif : <strong>${mr.pctLabel}</strong>), et <strong>12,3 %</strong> (+ CFP/CMA) sur ventes de produits. Impôts : case <strong>${s.versementLib ? '5TB' : '5KP (abattement 50 %)'}</strong> sur la <code>2042-C-PRO</code>.</li>
+                <li><strong>Les 2 seuils TVA 2026 :</strong> <strong>37 500 €</strong> (TVA au 1er janv. suivant) et <strong>41 250 €</strong> (TVA <strong>dès le jour même</strong>). Plafond Micro BIC : <strong>77 700 €</strong>.</li>
+                <li><strong>Comparateur réel &amp; Mode EURL (IS) :</strong> compare Micro vs EURL sur tes vrais chiffres (ou avec 1 salariée) dans <em>Aujourd’hui → Fiscalité</em>. En mode EURL, l’appli calcule ta <strong>TVA CA3</strong> (collectée − déductible), ta provision <strong>TNS (~${s.eurlTnsRate || 45} %)</strong>, ton <strong>IS 15 %</strong> et sort le <strong>Pack comptable HT/TVA/TTC</strong> !</li>
+                <li><strong>CFE (La Garde) :</strong> exonérée l’année 1, puis payable le 15 décembre (~250–600 €/an).</li>
               </ul>`,
-              actions: [{ label: 'Ouvrir mon espace Fiscalité', tab: 'rdv', subTab: 'fiscal' }, { label: 'Régler mes options BIC', tab: 'reglages' }]
+              actions: [{ label: 'Ouvrir Fiscalité & Comparateur', tab: 'rdv', subTab: 'fiscal' }, { label: 'Basculer Micro / EURL', tab: 'reglages' }]
             };
           }
+        },
+        {
+          id: 'online_booking',
+          sc: score(['reserver', 'reservation', 'lien', 'instagram', 'bio', 'en ligne', 'demande', 'agenda', 'rappel', 'j-1', 'fidelite', 'anniversaire', 'tampon']),
+          build: () => ({
+            title: 'Page publique /reserver.html, Agenda, SMS J-1 & Fidélité',
+            html: `<ul>
+              <li><strong>Ta propre page de réservation (0 €/mois) :</strong> copie ton lien <code>/reserver.html</code> dans <em>⚙ Réglages</em> pour ta bio Instagram et ta fiche Google. Ta carte et tes horaires s’y synchronisent automatiquement !</li>
+              <li><strong>Zéro friction :</strong> chaque demande client arrive en direct dans <em>Aujourd’hui → RDV</em> (1 tap <strong>✓ Confirmer + SMS</strong>). Et si un jour est complet, les clientes s’inscrivent en <strong>liste d’attente</strong> (+1 refus auto !).</li>
+              <li><strong>Agenda, SMS J-1 &amp; Fidélité :</strong> bascule en vue <strong>Agenda</strong> pour envoyer tes rappels <strong>SMS J-1</strong> en 1 tap, et suis automatiquement les <strong>10 poses fidélité</strong> + <strong>🎂 anniversaires</strong> dans <em>Clientes</em> !</li>
+            </ul>`,
+            actions: [{ label: 'Régler ma page /reserver', tab: 'reglages' }, { label: 'Voir mes RDV & Agenda', tab: 'rdv', subTab: 'queue' }]
+          })
         },
         {
           id: 'caisse_nf525',
@@ -2645,6 +3063,22 @@
     // ==================== GENERAL UI EVENTS ====================
     document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.querySelectorAll('.rdv-sub-btn').forEach((btn) => btn.addEventListener('click', () => { rdvSubTab = btn.dataset.rdvSub; renderAll(); }));
+    document.querySelectorAll('.rdv-view-btn').forEach((btn) => btn.addEventListener('click', () => { rdvViewMode = btn.dataset.rdvView; renderAll(); }));
+    document.getElementById('btnCopyBookingUrl').addEventListener('click', () => copyTextSafe(getPublicBookingUrl(), 'Lien de réservation copié (prêt pour Instagram / Google) !'));
+    document.getElementById('btnCopyBookingLinkTop').addEventListener('click', () => copyTextSafe(getPublicBookingUrl(), 'Lien /reserver copié !'));
+    document.getElementById('btnRefreshOnlineReq').addEventListener('click', () => fetchOnlineRequests(false));
+    document.getElementById('btnPublishCatalog').addEventListener('click', () => syncPublicCatalogToSupabase(true));
+    ['inBookMorningStart', 'inBookMorningEnd', 'inBookAfternoonStart', 'inBookAfternoonEnd', 'inBookStepMin'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        const bc = appState.bookingConfig;
+        if (id === 'inBookMorningStart') bc.morningStart = timeStrToMin(e.target.value, 570);
+        if (id === 'inBookMorningEnd') bc.morningEnd = timeStrToMin(e.target.value, 750);
+        if (id === 'inBookAfternoonStart') bc.afternoonStart = timeStrToMin(e.target.value, 840);
+        if (id === 'inBookAfternoonEnd') bc.afternoonEnd = timeStrToMin(e.target.value, 1125);
+        if (id === 'inBookStepMin') bc.stepMin = Math.max(15, Number(e.target.value) || 30);
+        saveState(); renderAll(); showToast('Horaires de réservation mis à jour');
+      });
+    });
     document.querySelectorAll('.studio-sub-btn').forEach((btn) => btn.addEventListener('click', () => { studioSubTab = btn.dataset.studioSub; renderAll(); }));
     document.querySelectorAll('.croissance-sub-btn').forEach((btn) => btn.addEventListener('click', () => { croissanceSubTab = btn.dataset.croissanceSub; renderAll(); }));
     document.getElementById('btnGoStock').addEventListener('click', () => switchTab('studio', 'stock'));
@@ -2662,9 +3096,35 @@
       saveState(); renderAll(); openInvoiceModal(rec);
     });
     document.getElementById('selFiscPeriod').addEventListener('change', () => renderFiscalHub(getMetrics()));
+    ['cmpCaSlider', 'cmpWithEmp', 'cmpAccCost'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener('input', () => renderMicroVsEurlComparator(getMetrics())); el.addEventListener('change', () => renderMicroVsEurlComparator(getMetrics())); }
+    });
+    document.getElementById('btnCmpAlignReal').addEventListener('click', () => {
+      const m = getMetrics();
+      const target = Math.min(9500, Math.max(1500, Math.round((m.monthCa || 3200) / 100) * 100));
+      document.getElementById('cmpCaSlider').value = target;
+      document.getElementById('cmpWithEmp').checked = false;
+      renderMicroVsEurlComparator(m);
+      showToast(`Comparateur aligné sur ton CA réel (${fmt(target)}/m)`);
+    });
+    document.getElementById('btnQuickSwitchStatus').addEventListener('click', () => {
+      appState.settings.status = appState.settings.status === 'micro' ? 'eurl' : 'micro';
+      saveState(); renderAll();
+      showToast(appState.settings.status === 'eurl' ? 'Mode EURL (TVA 20 % + CA3 + TNS) activé ✓' : 'Mode Micro BIC (franchise TVA) activé ✓');
+    });
     document.getElementById('btnCopyUrssaf').addEventListener('click', () => {
-      const mr = getMicroRates(), bounds = getPeriodBounds(document.getElementById('selFiscPeriod').value);
+      const s = appState.settings, mr = getMicroRates(), pKey = document.getElementById('selFiscPeriod').value, bounds = getPeriodBounds(pKey);
       const inP = (appState.ledger || []).filter((l) => l.date >= bounds.start && l.date <= bounds.end);
+      if (s.status === 'eurl') {
+        const caTtc = inP.reduce((a, l) => a + Number(l.amount || 0), 0), caHt = caTtc / 1.2, tvaColl = caTtc - caHt;
+        const expsInP = (appState.expenses || []).filter((x) => x.date >= bounds.start && x.date <= bounds.end);
+        const pm = pKey === 'year' ? 12 : (pKey === 'quarter' ? 3 : 1);
+        const tvaDed = expsInP.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).tva, 0) + getMonthlyFixedBreakdown().totalVat * pm;
+        const tvaNet = tvaColl - tvaDed;
+        copyTextSafe(`Récap EURL / TVA CA3 (${bounds.label}) — Le Studio Doré\n- CA HT : ${fmtDec(caHt)} (TTC ${fmtDec(caTtc)})\n- TVA collectée (20 %) : ${fmtDec(tvaColl)}\n- TVA déductible (achats + fixes) : ${fmtDec(tvaDed)}\n- ${tvaNet >= 0 ? 'TVA nette à reverser' : 'Crédit de TVA'} : ${fmtDec(Math.abs(tvaNet))}`, 'Récap TVA / EURL copié !');
+        return;
+      }
       const cSvc = Math.round(inP.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0));
       const cProd = Math.round(inP.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0));
       const due = cSvc * mr.svcTotal + cProd * mr.prodTotal;
@@ -2674,21 +3134,24 @@
     document.getElementById('btnCancelExpForm').addEventListener('click', () => document.getElementById('expenseForm').classList.add('hidden'));
     document.getElementById('expenseForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const date = document.getElementById('inExpDate').value || todayIso(), supplier = document.getElementById('inExpSupplier').value.trim(), category = document.getElementById('inExpCat').value || 'Produits', amountTtc = Number(document.getElementById('inExpAmt').value), vatRate = Number(document.getElementById('inExpVat').value);
+      const date = document.getElementById('inExpDate').value || todayIso(), supplier = document.getElementById('inExpSupplier').value.trim(), category = document.getElementById('inExpCat').value || 'Produits', amountTtc = Number(document.getElementById('inExpAmt').value), vatRate = Number(document.getElementById('inExpVat').value), invoiceRef = (document.getElementById('inExpRef').value || '').trim();
       if (!supplier || amountTtc <= 0) return;
-      recordExpenseEntry({ date, supplier, category, amountTtc, vatRate });
+      recordExpenseEntry({ date, supplier, category, amountTtc, vatRate, invoiceRef });
       appState.isDemo = false; e.target.reset(); document.getElementById('inExpDate').value = todayIso(); document.getElementById('expenseForm').classList.add('hidden');
       saveState(); renderAll(); showToast(`Achat « ${supplier} » enregistré ✓`);
     });
     document.getElementById('btnExportPackCompta').addEventListener('click', () => {
-      const safe = (str) => String(str || '').replace(/;/g, ',');
-      const recRows = (appState.ledger || []).map((l) => `RECETTE;${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${l.category === 'product' ? 'Vente BIC' : 'Prestation BIC'};${Number(l.amount || 0).toFixed(2).replace('.', ',')};0,00;${safe(l.paymentMethod)}`);
-      const expRows = (appState.expenses || []).map((ex) => {
-        const ttc = Number(ex.amountTtc || 0), tva = ex.vatRate === 20 ? ttc - (ttc / 1.2) : 0;
-        return `ACHAT;;${safe(ex.date)};${safe(ex.supplier)};${safe(ex.category)};Dépense;-${ttc.toFixed(2).replace('.', ',')};${tva.toFixed(2).replace('.', ',')};TVA ${ex.vatRate}%`;
+      const safe = (str) => String(str || '').replace(/;/g, ','), n2 = (v) => Number(v || 0).toFixed(2).replace('.', ',');
+      const recRows = (appState.ledger || []).map((l) => {
+        const isE = l.status === 'eurl', sp = calcVatSplit(l.amount, isE ? 20 : 0);
+        return `VENTES;${safe(l.number)};${safe(l.date)};${safe(l.clientName)};${safe(l.description)};${l.category === 'product' ? 'Vente BIC' : 'Prestation BIC'};${n2(sp.ht)};${isE ? '20%' : '0%'};${n2(sp.tva)};${n2(sp.ttc)};${safe(l.paymentMethod)};${isE ? 'EURL TVA 20%' : 'Micro art. 293 B'}`;
       });
-      downloadFile('studio-dore-pack-comptable.csv', '\uFEFFType;Numero;Date;Tiers;Libelle;Categorie;Montant_TTC;TVA_Deductible;Details\n' + [...recRows, ...expRows].join('\n'), 'text/csv;charset=utf-8');
-      showToast('Pack comptable complet (Recettes + Achats) exporté ✓');
+      const expRows = (appState.expenses || []).map((ex) => {
+        const sp = calcVatSplit(ex.amountTtc, ex.vatRate);
+        return `ACHATS;${safe(ex.invoiceRef || '')};${safe(ex.date)};${safe(ex.supplier)};${safe(ex.category)};Charge pro;-${n2(sp.ht)};${String(sp.rate).replace('.', ',') + '%'};${n2(sp.tva)};-${n2(sp.ttc)};Facture;${appState.settings.status === 'eurl' ? 'TVA déductible' : 'Suivi préparatoire'}`;
+      });
+      downloadFile('studio-dore-pack-comptable.csv', '\uFEFFJournal;Piece;Date;Tiers;Libelle;Categorie;Montant_HT;Taux_TVA;Montant_TVA;Montant_TTC;Mode_Reglement;Statut_Fiscal\n' + [...recRows, ...expRows].join('\n'), 'text/csv;charset=utf-8');
+      showToast('Pack comptable complet (HT / TVA / TTC) exporté ✓');
     });
     document.getElementById('btnExportLedgerCsv').addEventListener('click', () => {
       const safe = (str) => String(str || '').replace(/;/g, ',');
@@ -2731,7 +3194,7 @@
     document.getElementById('btnCloseCliForm').addEventListener('click', () => document.getElementById('clientForm').classList.add('hidden'));
     document.getElementById('inClientSearch').addEventListener('input', (e) => { clientSearch = e.target.value; renderAll(); });
     document.querySelectorAll('.cli-filter-btn').forEach((b) => b.addEventListener('click', () => { clientFilter = b.dataset.cliFilter; renderAll(); }));
-    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, birthday = (document.getElementById('inCliBirthday').value || '').trim(), notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.birthday = birthday; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, birthday, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
     document.getElementById('btnExportClientsCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = appState.clients.map((c) => { const fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `${safe(c.name)};${safe(c.contact)};${safe(fav ? fav.name : '')};${c.visits};${Math.round(c.totalSpent)};${c.lastVisit || ''};${safe(c.notes)}`; }).join('\n'); downloadFile('studio-dore-clientes.csv', '\uFEFFCliente;Contact;Prestation_Habituelle;Visites;CA_Cumule;Derniere_Visite;Notes\n' + rows, 'text/csv;charset=utf-8'); showToast('Carnet clientes exporté'); });
     document.getElementById('btnToggleAddService').addEventListener('click', () => openServiceForm(null));
     document.getElementById('btnCloseSvcForm').addEventListener('click', () => document.getElementById('serviceForm').classList.add('hidden'));
@@ -2742,11 +3205,11 @@
     document.getElementById('prodForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inProdId').value, name = document.getElementById('inProdName').value.trim(), price = Number(document.getElementById('inProdPrice').value), poses = Number(document.getElementById('inProdPoses').value), stockRaw = document.getElementById('inProdStock').value, alertAt = Math.max(1, Number(document.getElementById('inProdAlert').value) || 5); if (!name || price <= 0 || poses <= 0) return; const stockPoses = stockRaw !== '' && !isNaN(Number(stockRaw)) ? Math.max(0, Number(stockRaw)) : poses; if (id) { const p = appState.inventory.find((x) => x.id === id); if (p) { p.name = name; p.price = price; p.posesPerUnit = poses; p.stockPoses = stockPoses; p.alertAt = alertAt; } showToast(`${name} mis à jour`); } else { appState.inventory.push({ id: 'p_' + Date.now(), name, price, posesPerUnit: poses, stockPoses, alertAt }); showToast(`${name} ajouté`); } document.getElementById('prodForm').classList.add('hidden'); saveState(); renderAll(); });
     document.getElementById('btnCopyOrderList').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; copyTextSafe('Commande réassort Le Studio Doré :\n' + low.map((p) => `- 1× ${p.name} (~${Math.round(p.price)} €)`).join('\n'), 'Liste de commande copiée !'); });
     document.getElementById('btnRestockAllLow').addEventListener('click', () => { const low = appState.inventory.filter((p) => Number(p.stockPoses) <= Number(p.alertAt || 5)); if (!low.length) return; let spend = 0; low.forEach((p) => { p.stockPoses = Number((Number(p.stockPoses || 0) + Number(p.posesPerUnit || 0)).toFixed(1)); spend += Number(p.price || 0); }); appState.restockSpendMonth = Number(appState.restockSpendMonth || 0) + spend; recordExpenseEntry({ date: todayIso(), supplier: `Commande réassort (${low.map((p) => p.name).join(', ').slice(0, 60)})`, category: 'Produits', amountTtc: spend, vatRate: 20 }); saveState(); renderAll(); showToast(`${plural(low.length, 'produit réassorti', 'produits réassortis')} (${fmt(spend)}) · ajouté aux achats ✓`); });
-    document.getElementById('fixedForm').addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('inFixedName').value.trim(), amount = Number(document.getElementById('inFixedAmount').value) || 0; if (!name) return; appState.fixedCosts.push({ id: 'f_' + Date.now(), name, amount, enabled: true }); e.target.reset(); saveState(); renderAll(); showToast('Charge ajoutée'); });
+    document.getElementById('fixedForm').addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('inFixedName').value.trim(), amount = Number(document.getElementById('inFixedAmount').value) || 0; if (!name) return; const low = name.toLowerCase(); const vatRate = (low.includes('loyer') || low.includes('assur') || low.includes('banq') || low.includes('mutuel')) ? 0 : 20; appState.fixedCosts.push({ id: 'f_' + Date.now(), name, amount, enabled: true, vatRate }); e.target.reset(); saveState(); renderAll(); showToast('Charge ajoutée'); });
     document.getElementById('btnSyncSimu').addEventListener('click', () => { const m = getMetrics(); if (m.avgHourly > 0) { const c = Math.min(65, Math.max(36, Math.round(m.avgHourly))); document.getElementById('sim2Price').value = c; document.getElementById('sim1Price').value = Math.min(75, Math.max(35, c)); document.getElementById('sim1Min').value = 60; renderSimulators(m); showToast(`Simulateurs alignés (${c} €/h)`); } else showToast('Valide au moins 1 RDV'); });
     ['inPubLeads', 'inPubSpend', 'inCashReserve'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { const v = Math.max(0, Number(e.target.value) || 0); if (id === 'inPubLeads') appState.pubLeads = v; if (id === 'inPubSpend') appState.pubSpend = v; if (id === 'inCashReserve') appState.cashReserve = v; saveState(); renderAll(); }));
     ['sim1Price', 'sim1Min', 'sim1Poses', 'sim2Contract', 'sim2Price', 'sim2Occ', 'sim3Days', 'sim3Pupils', 'sim3Fee', 'sim3RoomCost', 'sim3MatCost'].forEach((id) => { document.getElementById(id).addEventListener('input', () => renderSimulators(getMetrics())); document.getElementById(id).addEventListener('change', () => renderSimulators(getMetrics())); });
-    ['setStatus', 'setUrssafFreq', 'setAcreMode', 'setVersementLib', 'setCfeMonthly', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setUrssafFreq') appState.settings.urssafFreq = e.target.value; if (id === 'setAcreMode') appState.settings.acreMode = e.target.value; if (id === 'setVersementLib') appState.settings.versementLib = e.target.checked; if (id === 'setCfeMonthly') appState.settings.cfeMonthly = Math.max(0, Number(e.target.value) || 0); if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre fiscal enregistré'); }));
+    ['setStatus', 'setUrssafFreq', 'setAcreMode', 'setVersementLib', 'setCfeMonthly', 'setTvaFreq', 'setEurlSalaryNet', 'setEurlTnsRate', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setUrssafFreq') appState.settings.urssafFreq = e.target.value; if (id === 'setAcreMode') appState.settings.acreMode = e.target.value; if (id === 'setVersementLib') appState.settings.versementLib = e.target.checked; if (id === 'setCfeMonthly') appState.settings.cfeMonthly = Math.max(0, Number(e.target.value) || 0); if (id === 'setTvaFreq') appState.settings.tvaFreq = e.target.value; if (id === 'setEurlSalaryNet') appState.settings.eurlSalaryNet = Math.max(0, Number(e.target.value) || 0); if (id === 'setEurlTnsRate') appState.settings.eurlTnsRate = Math.min(65, Math.max(20, Number(e.target.value) || 45)); if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre fiscal enregistré'); }));
     function downloadFile(fn, c, t) { const b = new Blob([c], { type: t }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u); }
     document.getElementById('btnExportJson').addEventListener('click', () => { downloadFile('studio-dore-sauvegarde.json', JSON.stringify(appState, null, 2), 'application/json'); showToast('Sauvegarde JSON téléchargée'); });
     document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });
@@ -2820,6 +3283,76 @@
       btnAuth.classList.add('hidden'); btnOut.classList.remove('hidden'); btnSync.classList.remove('hidden');
     }
 
+    async function syncPublicCatalogToSupabase(forceToast) {
+      if (!sbClient || !sbUser) { if (forceToast) showToast('Connecte-toi d’abord à ton compte Supabase dans Synchro cloud'); return; }
+      const cfg = getSbConfig();
+      const pubServices = (appState.services || []).filter((sv) => sv.id !== 's_art').map((sv) => ({ id: sv.id, name: sv.name, price: Number(sv.price || 0), minutes: Number(sv.minutes || 60) }));
+      const today = todayIso();
+      const busySlots = (appState.appointments || []).filter((a) => (a.status === 'pending' || a.status === 'validated') && a.date >= today).map((a) => {
+        const sv = appState.services.find((x) => x.id === a.serviceId);
+        const startMin = timeStrToMin(a.time, 600);
+        const dur = Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0);
+        return { date: a.date, startMin, endMin: startMin + dur };
+      });
+      const payload = {
+        studio_id: cfg.studioId,
+        studio_name: (appState.settings.bizName || 'Le Studio Doré').split('—')[0].trim() || 'Le Studio Doré',
+        subtitle: `Prothésiste ongulaire · ${appState.settings.bizAddress || 'La Garde (Var)'}`,
+        services: pubServices,
+        schedule: appState.bookingConfig || { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 },
+        busy_slots: busySlots,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sbClient.from('studio_public_catalog').upsert(payload, { onConflict: 'studio_id' });
+      if (forceToast) showToast(error ? 'Erreur publication catalogue public' : 'Ta page /reserver.html est à jour ✓');
+    }
+
+    async function fetchOnlineRequests(silent) {
+      if (!sbClient || !sbUser) return;
+      const cfg = getSbConfig();
+      const { data, error } = await sbClient.from('booking_requests').select('*').eq('studio_id', cfg.studioId).eq('status', 'new').order('created_at', { ascending: false }).limit(40);
+      if (error) { if (!silent) showToast('Erreur chargement demandes en ligne'); return; }
+      onlineRequests = Array.isArray(data) ? data : [];
+      renderAll();
+      if (!silent) showToast(onlineRequests.length ? `${plural(onlineRequests.length, 'demande en ligne', 'demandes en ligne')}` : 'Aucune nouvelle demande en ligne');
+    }
+
+    async function handleOnlineRequest(reqId, newStatus) {
+      const req = onlineRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      const snap = snapshotState();
+      const firstSvcId = (Array.isArray(req.service_ids) && req.service_ids[0]) ? req.service_ids[0] : (matchServiceWithScore(req.service_label).service || appState.services[0] || {}).id;
+      if (newStatus === 'confirmed') {
+        const hasArt = /art|french|babyboomer|effets/i.test(req.options_label || '');
+        appState.appointments.push({
+          id: 'web_' + Date.now(), uid: 'web_' + req.id, clientName: req.client_name, clientPhone: req.client_phone,
+          serviceId: firstSvcId || '', date: req.requested_date || todayIso(), time: req.requested_time || '10:00',
+          customMinutes: Number(req.total_minutes || 60), paymentMethod: 'CB', extraArt: hasArt, status: 'pending'
+        });
+        const existingCli = appState.clients.find((c) => norm(c.name) === norm(req.client_name));
+        if (existingCli) { if (!existingCli.contact && req.client_phone) existingCli.contact = req.client_phone; }
+        else appState.clients.push({ id: 'c_' + Date.now(), name: req.client_name, contact: req.client_phone || '', favoriteServiceId: firstSvcId || '', birthday: '', notes: req.client_note || '', visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' });
+        appState.isDemo = false;
+      } else if (newStatus === 'imported') {
+        const wlId = 'w_' + Date.now(), prefDay = DAYS.includes(req.preferred_day) ? req.preferred_day : getWeekdayLabelFromIso(req.requested_date);
+        appState.waitlist.unshift({ id: wlId, name: req.client_name, contact: req.client_phone || '', day: prefDay, serviceId: firstSvcId || '', createdAt: todayIso(), status: 'waiting' });
+        appState.refusals.push({ id: Date.now() + Math.random(), day: prefDay, waitlistId: wlId });
+        appState.isDemo = false;
+      } else if (newStatus === 'declined') {
+        const dLbl = DAYS.includes(req.preferred_day) ? req.preferred_day : getWeekdayLabelFromIso(req.requested_date);
+        appState.refusals.push({ id: Date.now() + Math.random(), day: dLbl });
+      }
+      if (sbClient && sbUser) {
+        await sbClient.from('booking_requests').update({ status: newStatus, handled_at: new Date().toISOString() }).eq('id', req.id);
+        if (newStatus === 'declined') await sbClient.from('public_slot_holds').delete().eq('request_id', req.id);
+      }
+      onlineRequests = onlineRequests.filter((r) => r.id !== reqId);
+      saveState(); renderAll();
+      if (newStatus === 'confirmed') showToast(`${req.client_name} confirmée dans tes RDV ✓`, snap);
+      else if (newStatus === 'imported') showToast(`${req.client_name} ajoutée à ta liste d’attente (+1 refus auto) ✓`, snap);
+      else showToast(`Demande de ${req.client_name} refusée · créneau libéré`, snap);
+    }
+
     async function pushToCloud(forceToast) {
       if (!sbClient || !sbUser) return;
       const cfg = getSbConfig();
@@ -2827,7 +3360,7 @@
       const payload = { studio_id: cfg.studioId, state: { ...appState, _writer: TAB_ID }, ical_url: cloudIcalUrl, updated_by: sbUser.id };
       const { error } = await sbClient.from('studio_workspaces').upsert(payload, { onConflict: 'studio_id' });
       if (error) { cloudSyncLabel = 'Erreur synchro'; updateCloudUI(); showToast('Accès refusé ou erreur réseau (vérifie studio_members)'); }
-      else { cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI(); if (forceToast) showToast('Données synchronisées dans le cloud ✓'); }
+      else { cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI(); syncPublicCatalogToSupabase(false); if (forceToast) showToast('Données synchronisées dans le cloud ✓'); }
     }
 
     function scheduleCloudPush() {
@@ -2853,8 +3386,9 @@
         renderAll();
         isApplyingRemote = false;
         cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI();
+        fetchOnlineRequests(true);
         if (!silent) showToast('Studio chargé depuis le cloud ✓');
-      } else { await pushToCloud(!silent); }
+      } else { await pushToCloud(!silent); fetchOnlineRequests(true); }
     }
 
     function subscribeRealtime() {
@@ -2875,6 +3409,11 @@
           isApplyingRemote = false;
           cloudSyncLabel = 'Synchronisé ✓'; updateCloudUI();
           showToast('Mise à jour reçue en direct ✓');
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'booking_requests', filter: `studio_id=eq.${cfg.studioId}` }, (payload) => {
+          fetchOnlineRequests(true);
+          const nm = payload.new && payload.new.client_name ? payload.new.client_name : 'une cliente';
+          showToast(`Nouvelle demande en ligne de ${nm} ✨`);
         })
         .subscribe();
     }

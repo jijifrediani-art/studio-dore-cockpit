@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /vitrine.html
+Allow: /reserver.html
+Allow: /reserver/
+Disallow: /cockpit/
+
+Sitemap: https://jijifrediani-art.github.io/studio-dore-cockpit/sitemap.xml

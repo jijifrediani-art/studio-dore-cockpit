@@ -131,8 +131,10 @@
     .sub-pill-bar { background-color: #EFE8DC; border: 1px solid #E5DAC7; }
     @media print {
       body * { visibility: hidden !important; }
-      #invoicePrintSheet, #invoicePrintSheet * { visibility: visible !important; }
-      #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+      body:not(.printing-bilan) #invoicePrintSheet, body:not(.printing-bilan) #invoicePrintSheet * { visibility: visible !important; }
+      body:not(.printing-bilan) #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+      body.printing-bilan #bilanPrintSheet, body.printing-bilan #bilanPrintSheet * { visibility: visible !important; }
+      body.printing-bilan #bilanPrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 22px 28px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
       .no-print { display: none !important; }
     }
   </style>
@@ -263,6 +265,29 @@
         <div class="flex items-center gap-2">
           <button id="btnCopyInvoiceText" type="button" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">Copier texte</button>
           <button id="btnPrintInvoice" type="button" class="touch-btn px-4 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Imprimer / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable 1-Page Financial Bilan PDF Modal -->
+  <div id="bilanModal" data-backdrop-close="bilanModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(46,37,31,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="no-print p-4 pb-3 border-b border-[#EFE8DC] flex items-center justify-between gap-2 shrink-0" style="background:#FAF7F2;">
+        <div>
+          <span class="text-xs font-medium" style="color:#9E783B;">Synthèse comptable &amp; bancaire · 1 page A4</span>
+          <h2 class="font-grace text-2xl font-medium leading-tight">Bilan financier PDF</h2>
+        </div>
+        <button id="btnCloseBilanModal" type="button" aria-label="Fermer le bilan" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1" style="background:#FAF7F2;">
+        <div id="bilanPrintSheet" class="bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE0D0] space-y-4 text-xs" style="color:#2E251F;"></div>
+      </div>
+      <div class="no-print p-4 border-t border-[#EFE8DC] flex flex-wrap items-center justify-between gap-2 shrink-0" style="background:#FAF7F2;">
+        <span class="text-[11px]" style="color:#786B5E;">Idéal pour ton comptable, ta banque ou Initiative Var (choisis « Enregistrer en PDF »).</span>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyBilanText" type="button" class="touch-btn px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#2E251F; border:1px solid #E6DCCB;">Copier synthèse</button>
+          <button id="btnPrintBilan" type="button" class="touch-btn px-4 py-2 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Imprimer / PDF</button>
         </div>
       </div>
     </div>
@@ -661,6 +686,7 @@
               <option value="quarter">Ce trimestre</option>
               <option value="year">Année en cours</option>
             </select>
+            <button id="btnOpenBilanPdf" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">Bilan PDF</button>
             <button id="btnCopyUrssaf" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier récap</button>
           </div>
         </div>
@@ -709,6 +735,7 @@
             <p class="text-xs" style="color:#786B5E;">Rempli à chaque pose validée (mode de paiement + note PDF conforme).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnQuickGiftCard" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#8A6225; border:1px solid #DFC28C;">🎁 Carte cadeau</button>
             <button id="btnToggleFreeInvoice" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">+ Facture / Vente</button>
             <button id="btnExportLedgerCsv" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Livre (CSV)</button>
           </div>
@@ -767,7 +794,10 @@
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;"></select></label>
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Anniversaire (JJ/MM · opt.)</span><input id="inCliBirthday" type="text" maxlength="5" placeholder="ex. 14/05" class="dore-input w-full px-3 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           </div>
-          <label class="space-y-1 block"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="sm:col-span-2 space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Parrainée par (opt. · −10 %)</span><input id="inCliReferrer" list="clientsDatalist" type="text" placeholder="ex. Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+          </div>
           <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
         </form>
         <div id="clientsFilterRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
@@ -1095,6 +1125,11 @@
       const first = String(name || '').split(' ')[0] || '';
       return `Coucou ${first} ! Joyeux anniversaire ✨ Pour fêter ça, je t’offre −10 % sur ta prochaine pose au Studio Doré ce mois-ci ! Belle journée, Jade`;
     }
+    function buildReferralThanksSmsText(name, friendName) {
+      const first = String(name || '').split(' ')[0] || '';
+      const fFirst = String(friendName || '').split(' ')[0] || '';
+      return `Coucou ${first} ! Merci infiniment d’avoir recommandé Le Studio Doré${fFirst ? ' à ' + fFirst : ''} ✨ Pour te remercier, je t’offre −10 % sur ta prochaine pose (et elle aussi) ! Belle journée, Jade`;
+    }
     function minToTimeStr(m) { const v = Math.max(0, Number(m || 0)); return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; }
     function timeStrToMin(t, fallback) { const p = String(t || '').split(':').map(Number); return p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]) ? (p[0] * 60 + p[1]) : fallback; }
     function getPublicBookingUrl() {
@@ -1127,7 +1162,7 @@
     function defaultInventory() { return [{ id: 'p_gel', name: 'Gel Builder / Gainage (30 ml)', price: 24, posesPerUnit: 25, stockPoses: 18, alertAt: 5 }, { id: 'p_base', name: 'Base Rubber & Top Coat (duo)', price: 28, posesPerUnit: 45, stockPoses: 30, alertAt: 6 }, { id: 'p_color', name: 'Couleurs VSP / Gel', price: 14, posesPerUnit: 25, stockPoses: 20, alertAt: 5 }, { id: 'p_limes', name: 'Limes, blocs & embouts', price: 20, posesPerUnit: 30, stockPoses: 14, alertAt: 5 }, { id: 'p_hygiene', name: 'Cleaner, gants, coton, désinf.', price: 18, posesPerUnit: 40, stockPoses: 26, alertAt: 6 }, { id: 'p_chablon', name: 'Chablons / Capsules / Popits', price: 22, posesPerUnit: 25, stockPoses: 9, alertAt: 5 }, { id: 'p_art', name: 'Nail Art / Chrome / Strass', price: 18, posesPerUnit: 30, stockPoses: 16, alertAt: 5 }, { id: 'p_pieds', name: 'Soin pieds & râpe jetable', price: 21, posesPerUnit: 25, stockPoses: 4, alertAt: 5 }]; }
     function defaultServices() { return [{ id: 's_semi', name: 'Semi-permanent', price: 35, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gel', name: 'Gel (pose ou remplissage)', price: 45, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_forfait_gel', name: 'Forfait mains + pieds gel', price: 80, minutes: 120, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1.5 }, { productId: 'p_color', qty: 1.5 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1.5 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_forfait_semi', name: 'Forfait mains + pieds semi', price: 70, minutes: 105, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1.5 }, { productId: 'p_color', qty: 1.5 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1.5 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_pedicure', name: 'Pédicure', price: 35, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_manucure', name: 'Manucure', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_depose', name: 'Dépose, Soin et Manucure', price: 25, minutes: 20, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }]; }
     function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true, vatRate: 0 }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true, vatRate: 20 }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false, vatRate: 20 }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false, vatRate: 20 }]; }
-    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gel', birthday: '14/12', notes: 'Amande courte, milky pink / nude doré', visits: 9, noShows: 0, totalSpent: 420, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_forfait_gel', birthday: '', notes: 'Forme ballerine, adore les feuilles d’or', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pedicure', birthday: '28/03', notes: 'Pieds + gel beige nacré, très ponctuelle', visits: 10, noShows: 0, totalSpent: 465, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_semi', birthday: '', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_gel', birthday: '', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
+    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gel', birthday: '14/12', referredBy: '', notes: 'Amande courte, milky pink / nude doré', visits: 9, noShows: 0, totalSpent: 420, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_forfait_gel', birthday: '', referredBy: '', notes: 'Forme ballerine, adore les feuilles d’or', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pedicure', birthday: '28/03', referredBy: '', notes: 'Pieds + gel beige nacré, très ponctuelle', visits: 10, noShows: 0, totalSpent: 465, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_semi', birthday: '', referredBy: '', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_gel', birthday: '', referredBy: 'Camille Laurent', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
     function defaultWaitlist() {
       return [
         { id: 'w_1', name: 'Manon Vidal', contact: '06 42 18 90 15', day: 'Ven', serviceId: 's_gel', createdAt: isoDaysAgo(2), status: 'waiting' },
@@ -1211,7 +1246,7 @@
       });
     }
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
-    let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'list', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
+    let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'list', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, currentBilanText = '', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
     const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const fmt = (n) => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('fr-FR') + ' €';
@@ -1243,7 +1278,7 @@
     function snapshotState() { return JSON.stringify(appState); }
 
     // Modal Lifecycle Helpers (Backdrop + Escape + Body Scroll Lock)
-    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal'];
+    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal', 'bilanModal'];
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'));
       document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -1256,7 +1291,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (typeof tourActive !== 'undefined' && tourActive) { closeVisualTour(); return; }
-      ['invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
+      ['bilanModal', 'invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModalById(id);
       });
     });
@@ -1507,6 +1542,120 @@
           ${isEurl ? 'Facture acquittée. Merci pour votre confiance au Studio Doré.' : 'TVA non applicable, art. 293 B du CGI. Note acquittée — merci pour votre confiance au Studio Doré.'}
         </div>`;
       openModalById('invoiceModal');
+    }
+
+    function openBilanModal() {
+      const s = appState.settings, mr = getMicroRates(), isEurl = s.status === 'eurl';
+      const selEl = document.getElementById('selFiscPeriod');
+      const pKey = selEl ? selEl.value : 'month';
+      const bounds = getPeriodBounds(pKey);
+      const periodMonths = pKey === 'year' ? 12 : (pKey === 'quarter' ? 3 : 1);
+      const yrStr = String(new Date().getFullYear());
+      const allLed = appState.ledger || [];
+      const inP = allLed.filter((l) => l.date >= bounds.start && l.date <= bounds.end);
+      const caSvc = inP.filter((l) => l.category !== 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const caProd = inP.filter((l) => l.category === 'product').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const caTtc = caSvc + caProd;
+      const caHt = isEurl ? (caTtc / 1.2) : caTtc;
+      const tvaColl = isEurl ? (caTtc - caHt) : 0;
+      const payTotals = { CB: 0, Espèces: 0, Virement: 0 };
+      inP.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : 'CB'; payTotals[k] += Number(l.amount || 0); });
+
+      const expsInP = (appState.expenses || []).filter((x) => x.date >= bounds.start && x.date <= bounds.end);
+      const expTtc = expsInP.reduce((a, x) => a + Number(x.amountTtc || 0), 0);
+      const expHt = expsInP.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).ht, 0);
+      const expVat = expsInP.reduce((a, x) => a + calcVatSplit(x.amountTtc, x.vatRate).tva, 0);
+      const fb = getMonthlyFixedBreakdown();
+      const fixedTtcP = fb.totalTtc * periodMonths, fixedHtP = fb.totalHt * periodMonths, fixedVatP = fb.totalVat * periodMonths;
+      const cfeP = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35) * periodMonths;
+      const yearCaReal = allLed.filter((l) => String(l.date || '').startsWith(yrStr)).reduce((a, l) => a + Number(l.amount || 0), 0);
+      const todayFr = todayIso().split('-').reverse().join('/');
+
+      let fiscLabel = '', fiscAmount = 0, netPeriod = 0, fiscRowsHtml = '';
+      if (!isEurl) {
+        const dueSvc = caSvc * mr.svcTotal, dueProd = caProd * mr.prodTotal;
+        fiscAmount = dueSvc + dueProd;
+        fiscLabel = `URSSAF BIC (${mr.pctLabel})`;
+        netPeriod = caTtc - fiscAmount - expTtc - fixedTtcP - cfeP;
+        fiscRowsHtml = `
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Cotisations URSSAF Prestations BIC (${mr.pctLabel})</td><td class="py-1.5 text-right tabular-nums">${fmtDec(dueSvc)}</td></tr>
+          ${caProd > 0 ? `<tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Cotisations URSSAF Ventes BIC (${(mr.prodTotal * 100).toFixed(2).replace('.', ',')} %)</td><td class="py-1.5 text-right tabular-nums">${fmtDec(dueProd)}</td></tr>` : ''}
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Achats &amp; réassorts enregistrés (${plural(expsInP.length, 'facture', 'factures')})</td><td class="py-1.5 text-right tabular-nums">${fmtDec(expTtc)}</td></tr>
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Charges fixes actives (${periodMonths} mois × ${fmt(fb.totalTtc)})</td><td class="py-1.5 text-right tabular-nums">${fmtDec(fixedTtcP)}</td></tr>
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Provision CFE (${periodMonths} mois)</td><td class="py-1.5 text-right tabular-nums">${fmtDec(cfeP)}</td></tr>`;
+      } else {
+        const tvaDed = expVat + fixedVatP, tvaNet = tvaColl - tvaDed;
+        const ebit = caHt - expHt - fixedHtP - cfeP;
+        const tnsRate = Number(s.eurlTnsRate !== undefined ? s.eurlTnsRate : 45) / 100;
+        const maxNet = ebit > 0 ? (ebit / (1 + tnsRate)) : ebit;
+        const salTarget = Number(s.eurlSalaryNet || 1800) * periodMonths;
+        const salNet = ebit > 0 ? Math.min(salTarget > 0 ? salTarget : maxNet, maxNet) : ebit;
+        const tnsCotis = salNet > 0 ? salNet * tnsRate : 0;
+        const profBeforeIs = Math.max(0, ebit - salNet - tnsCotis);
+        const isTax = profBeforeIs * 0.15;
+        fiscLabel = tvaNet >= 0 ? 'TVA nette CA3' : 'Crédit TVA CA3';
+        fiscAmount = Math.abs(tvaNet);
+        netPeriod = salNet + (profBeforeIs - isTax);
+        fiscRowsHtml = `
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">TVA collectée (20 %) − TVA déductible (${fmtDec(tvaDed)})</td><td class="py-1.5 text-right tabular-nums font-medium">${tvaNet >= 0 ? fmtDec(tvaNet) : '−' + fmtDec(Math.abs(tvaNet)) + ' (crédit)'}</td></tr>
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Achats HT (${plural(expsInP.length, 'facture', 'factures')}) + Charges fixes HT</td><td class="py-1.5 text-right tabular-nums">${fmtDec(expHt + fixedHtP)}</td></tr>
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Provision cotisations gérante TNS (${s.eurlTnsRate || 45} %)</td><td class="py-1.5 text-right tabular-nums">${fmtDec(tnsCotis)}</td></tr>
+          <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Impôt sur les sociétés estimé (IS 15 %) + CFE</td><td class="py-1.5 text-right tabular-nums">${fmtDec(isTax + cfeP)}</td></tr>`;
+      }
+
+      document.getElementById('bilanPrintSheet').innerHTML = `
+        <div class="flex items-start justify-between gap-4 pb-3.5 border-b border-[#EAE0D0]">
+          <div class="space-y-0.5">
+            <div class="text-[10px] uppercase tracking-widest font-semibold" style="color:#9E783B;">Bilan financier de gestion</div>
+            <div class="font-grace text-2xl font-medium" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré — Jade')}</div>
+            <div style="color:#786B5E;">${esc(s.bizAddress || 'La Garde (83130), Var')}${s.bizSiret ? ' · SIRET ' + esc(s.bizSiret) : ''}</div>
+          </div>
+          <div class="text-right space-y-0.5 shrink-0">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">${isEurl ? 'EURL à l’IS · TVA 20 %' : 'Micro-entreprise BIC'}</span>
+            <div class="font-semibold capitalize">${esc(bounds.label)}</div>
+            <div class="text-[11px] tabular-nums" style="color:#8F8173;">Édité le ${esc(todayFr)}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
+          <div class="p-3 rounded-xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="text-[10px]" style="color:#786B5E;">CA ${isEurl ? 'HT (TTC ' + fmt(caTtc) + ')' : 'encaissé TTC'}</div><div class="text-lg font-semibold mt-0.5">${fmt(isEurl ? caHt : caTtc)}</div></div>
+          <div class="p-3 rounded-xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="text-[10px]" style="color:#786B5E;">${esc(fiscLabel)}</div><div class="text-lg font-semibold mt-0.5" style="color:#9E783B;">${fmtDec(fiscAmount)}</div></div>
+          <div class="p-3 rounded-xl" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="text-[10px]" style="color:#786B5E;">Achats + Fixes</div><div class="text-lg font-semibold mt-0.5">${fmt(isEurl ? (expHt + fixedHtP) : (expTtc + fixedTtcP))}</div></div>
+          <div class="p-3 rounded-xl" style="background:#2E251F; color:#FAF7F2;"><div class="text-[10px]" style="color:#E8CFA1;">Net estimé période</div><div class="text-lg font-semibold mt-0.5" style="color:${netPeriod >= 0 ? '#E8CFA1' : '#F4B6B6'};">${fmt(netPeriod)}</div></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[11px] uppercase tracking-wider" style="color:#9E783B;">Recettes de la période (${plural(inP.length, 'pièce', 'pièces')})</div>
+            <table class="w-full text-left border-collapse">
+              <tbody>
+                <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Prestations de services BIC</td><td class="py-1.5 text-right tabular-nums font-medium">${fmtDec(caSvc)}</td></tr>
+                <tr style="border-bottom:1px solid #F2ECE1;"><td class="py-1.5">Ventes de produits BIC</td><td class="py-1.5 text-right tabular-nums font-medium">${fmtDec(caProd)}</td></tr>
+                <tr style="border-bottom:1px solid #EAE0D0;"><td class="py-1.5 font-semibold">Total encaissé TTC</td><td class="py-1.5 text-right tabular-nums font-semibold">${fmtDec(caTtc)}</td></tr>
+              </tbody>
+            </table>
+            <div class="text-[11px] pt-1 tabular-nums" style="color:#786B5E;">CB : <strong>${fmt(payTotals.CB)}</strong> · Espèces : <strong>${fmt(payTotals.Espèces)}</strong> · Virement : <strong>${fmt(payTotals.Virement)}</strong></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[11px] uppercase tracking-wider" style="color:#9E783B;">Charges &amp; Fiscalité estimée</div>
+            <table class="w-full text-left border-collapse"><tbody>${fiscRowsHtml}</tbody></table>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums" style="background:#FDF7EB; border:1px solid #E8D2A6; color:#5C4F43;">
+          <span><strong>Cumul réel ${yrStr} :</strong> ${fmt(yearCaReal)} TTC</span>
+          <span>Seuils TVA 2026 : <strong>37 500 €</strong> (base) · <strong>41 250 €</strong> (majoré) · Plafond Micro : <strong>77 700 €</strong></span>
+        </div>
+        <div class="pt-2 border-t border-[#EAE0D0] flex flex-wrap items-center justify-between gap-2 text-[10px]" style="color:#8F8173;">
+          <span>Document de synthèse généré depuis Le Studio Doré — Espace Dirigeante.</span>
+          <span>${isEurl ? 'Régime réel TVA 20 % · IS PME 15 %' : 'Franchise en base de TVA — art. 293 B du CGI'}</span>
+        </div>`;
+
+      currentBilanText = [
+        `BILAN FINANCIER — ${s.bizName || 'Le Studio Doré'} (${bounds.label})`,
+        `Statut : ${isEurl ? 'EURL à l’IS (TVA 20 %)' : 'Micro-entreprise BIC artisanale (' + mr.pctLabel + ')'}${s.bizSiret ? ' · SIRET ' + s.bizSiret : ''}`,
+        `CA TTC : ${fmtDec(caTtc)} (Prestations ${fmtDec(caSvc)} / Ventes ${fmtDec(caProd)}) — CB ${fmt(payTotals.CB)}, Espèces ${fmt(payTotals.Espèces)}, Virement ${fmt(payTotals.Virement)}`,
+        `${fiscLabel} : ${fmtDec(fiscAmount)} | Achats : ${fmtDec(isEurl ? expHt : expTtc)} | Charges fixes : ${fmtDec(isEurl ? fixedHtP : fixedTtcP)}`,
+        `Net estimé sur la période : ${fmt(netPeriod)} | Cumul annuel ${yrStr} : ${fmt(yearCaReal)}`
+      ].join('\n');
+      openModalById('bilanModal');
     }
 
     function matchServiceWithScore(summary) {
@@ -1844,6 +1993,13 @@
       document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2E251F' : '#F5EFE6'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
       const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => { if (clientFilter === 'relance' && (!c.lastVisit || daysSince(c.lastVisit) < 28)) return false; if (!q) return true; return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q); }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
       const curMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
+      const referralMap = new Map();
+      appState.clients.forEach((cl) => {
+        const refKey = norm(cl.referredBy || '');
+        if (!refKey) return;
+        if (!referralMap.has(refKey)) referralMap.set(refKey, []);
+        referralMap.get(refKey).push(cl.name);
+      });
       document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente enregistrée. Clique sur <strong>+ Nouvelle cliente</strong> ou importe ton historique calendrier !</div>` : filteredClients.map((c) => {
         const dAgo = c.lastVisit ? daysSince(c.lastVisit) : null, needsRelance = dAgo !== null && dAgo >= 28, statusLabel = dAgo === null ? 'Nouvelle' : (needsRelance ? `À relancer (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`)), fav = appState.services.find((x) => x.id === c.favoriteServiceId);
         const phone = extractPhoneDigits(c.contact);
@@ -1852,8 +2008,10 @@
         const bdayParts = String(c.birthday || '').split('/');
         const isBdayMonth = bdayParts.length === 2 && bdayParts[1].padStart(2, '0') === curMonthStr;
         const bdaySmsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildBirthdaySmsText(c.name))}` : '';
+        const referredFriends = referralMap.get(norm(c.name)) || [];
+        const refSmsHref = (phone && referredFriends.length > 0) ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildReferralThanksSmsText(c.name, referredFriends[referredFriends.length - 1]))}` : '';
         const vCnt = Number(c.visits || 0), loyMod = vCnt % 10, loyReward = vCnt > 0 && loyMod === 0, loyDisplay = loyReward ? 10 : loyMod;
-        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span>${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">🎂 ${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '🎁 10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">✕</button></div></div></div>`;
+        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span>${referredFriends.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;" title="A parrainé : ${esc(referredFriends.join(', '))}">✨ Marraine (${referredFriends.length})</span>` : ''}${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">🎂 ${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}${c.referredBy ? `<span class="text-[11px]" style="color:#9E783B;">· Parrainée par ${esc(c.referredBy)}</span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '🎁 10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${referredFriends.length > 0 && refSmsHref ? `<a href="${refSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">🎁 SMS Merci (−10 %)</a>` : (referredFriends.length > 0 ? `<button type="button" data-cli-ref-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">🎁 SMS Merci (−10 %)</button>` : '')}${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">🎂 SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">✕</button></div></div></div>`;
       }).join('');
 
       const rankedServices = [...appState.services].map((svc) => { const pCost = getServiceProdCost(svc); return { ...svc, pCost, hrNet: svc.minutes > 0 ? ((svc.price - pCost) / (svc.minutes / 60)) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
@@ -2165,6 +2323,11 @@
       document.querySelectorAll('[data-cli-bday-sms]').forEach((b) => b.addEventListener('click', () => {
         const c = appState.clients.find((x) => x.id === b.dataset.cliBdaySms); if (c) copyTextSafe(buildBirthdaySmsText(c.name), `SMS anniversaire copié pour ${c.name.split(' ')[0]} 🎂`);
       }));
+      document.querySelectorAll('[data-cli-ref-sms]').forEach((b) => b.addEventListener('click', () => {
+        const c = appState.clients.find((x) => x.id === b.dataset.cliRefSms); if (!c) return;
+        const friend = appState.clients.find((x) => norm(x.referredBy || '') === norm(c.name));
+        copyTextSafe(buildReferralThanksSmsText(c.name, friend ? friend.name : ''), `SMS parrainage −10 % copié pour ${c.name.split(' ')[0]} ✨`);
+      }));
       document.querySelectorAll('[data-book-dow]').forEach((b) => b.addEventListener('click', () => {
         const dow = Number(b.dataset.bookDow);
         const cur = new Set(appState.bookingConfig.openDays || []);
@@ -2264,7 +2427,7 @@
       document.querySelectorAll('[data-check-id]').forEach((cb) => cb.addEventListener('change', () => { const it = appState.checklist.find((x) => x.id === cb.dataset.checkId); if (it) { it.done = cb.checked; saveState(); renderAll(); } }));
     }
 
-    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliBirthday').value = existing ? (existing.birthday || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">— Choisir —</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
+    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliBirthday').value = existing ? (existing.birthday || '') : ''; document.getElementById('inCliReferrer').value = existing ? (existing.referredBy || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">— Choisir —</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
     function updateSvcCostPreview() { const manual = document.getElementById('inSvcManualProd').value; if (manual !== '' && !isNaN(Number(manual))) { document.getElementById('svcPreviewCost').textContent = `Coût produits fixé : ${fmtDec(Number(manual))}`; return; } let tot = 0; document.querySelectorAll('input[name="svcProd"]:checked').forEach((cb) => { const p = appState.inventory.find((x) => x.id === cb.value), sel = document.querySelector(`[data-svc-dose="${cb.value}"]`); tot += getProductUnitCost(p) * (sel ? Number(sel.value) : 1); }); document.getElementById('svcPreviewCost').textContent = `Coût produits calculé : ${fmtDec(tot)}`; }
     function openServiceForm(svcId) { const f = document.getElementById('serviceForm'); f.classList.remove('hidden'); const existing = svcId ? appState.services.find((x) => x.id === svcId) : null; document.getElementById('svcFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter une prestation'; document.getElementById('inSvcId').value = existing ? existing.id : ''; document.getElementById('inSvcName').value = existing ? existing.name : ''; document.getElementById('inSvcPrice').value = existing ? existing.price : ''; document.getElementById('inSvcMin').value = existing ? existing.minutes : ''; document.getElementById('inSvcManualProd').value = existing && existing.manualProdCost !== null && existing.manualProdCost !== undefined ? existing.manualProdCost : ''; const recMap = new Map((existing ? (existing.recipe || []) : [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }]).map((r) => [r.productId, r.qty])); document.getElementById('svcProductsCheckboxes').innerHTML = appState.inventory.map((p) => { const checked = recMap.has(p.id), qty = recMap.get(p.id) || 1; return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs" style="background:#FFFFFF; border:1px solid #E6DCCB;"><label class="flex items-center gap-2 cursor-pointer min-w-0"><input type="checkbox" name="svcProd" value="${p.id}" ${checked ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="truncate">${esc(p.name)} (${fmtDec(getProductUnitCost(p))})</span></label><select data-svc-dose="${p.id}" class="dore-input px-2 py-1 rounded-lg text-xs tabular-nums shrink-0">${[0.5, 1, 1.5, 2].map((d) => `<option value="${d}" ${Number(qty) === d ? 'selected' : ''}>${String(d).replace('.', ',')}×</option>`).join('')}</select></div>`; }).join(''); document.querySelectorAll('input[name="svcProd"], [data-svc-dose]').forEach((el) => el.addEventListener('change', updateSvcCostPreview)); updateSvcCostPreview(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inSvcName').focus(); }
     function openProdForm(prodId) { const f = document.getElementById('prodForm'); f.classList.remove('hidden'); const existing = prodId ? appState.inventory.find((x) => x.id === prodId) : null; document.getElementById('prodFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter un produit au stock'; document.getElementById('inProdId').value = existing ? existing.id : ''; document.getElementById('inProdName').value = existing ? existing.name : ''; document.getElementById('inProdPrice').value = existing ? existing.price : ''; document.getElementById('inProdPoses').value = existing ? existing.posesPerUnit : ''; document.getElementById('inProdStock').value = existing ? existing.stockPoses : ''; document.getElementById('inProdAlert').value = existing ? (existing.alertAt || 5) : 5; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inProdName').focus(); }
@@ -2375,16 +2538,16 @@
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
         { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) — ou reçois-les depuis ta page /reserver.html : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et prépare le SMS créneau libre.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
         { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
-        { tab: 'rdv', subTab: 'fiscal', selector: '#cardUrssafBox', title: 'URSSAF (Micro) ou TVA CA3 (EURL) prêt à recopier', body: 'En Micro : cases Prestations BIC (21,98 %) et Ventes (12,62 %), case impôt 5KP/5TB et CFE. En EURL : TVA collectée − TVA déductible = CA3 prête, provisions TNS (45 %) et IS (15 %) !', tip: 'Touche « Copier récap » pour garder ton récap prêt avant de déclarer.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardUrssafBox', title: 'URSSAF (Micro), TVA CA3 (EURL) & Bilan PDF', body: 'En Micro : cases Prestations BIC (21,98 %) et Ventes (12,62 %), case impôt 5KP/5TB et CFE. En EURL : TVA CA3, TNS (45 %) et IS (15 %). Génère aussi un Bilan financier 1 page PDF prêt pour ta banque ou ton comptable !', tip: 'Choisis la période en haut puis touche « Bilan PDF » ou « Copier récap ».' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardMicroVsEurl', title: 'Comparateur réel : Micro BIC vs EURL (IS)', body: 'Branché sur tes vrais chiffres : fais glisser ton CA mensuel ou coche « + 1re salariée 24 h » pour voir au centime près quand l’EURL bat la Micro, et bascule le statut en 1 tap.', tip: 'En Micro les charges ne sont pas déductibles ; dès le cap TVA ou la 1re salariée, l’EURL prend l’avantage !' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardVatThresholds', title: 'Suivi réel des 2 seuils TVA 2026', body: 'Visualise ton vrai CA cumulé de l’année face au seuil de franchise (37 500 € → TVA au 1er janv. suivant), au seuil majoré (41 250 € → TVA dès le jour même) et au plafond Micro (77 700 €).', tip: 'Zéro mauvaise surprise : tu vois exactement combien d’euros il te reste avant chaque cap.' },
-        { tab: 'rdv', subTab: 'fiscal', selector: '#cardLedger', title: 'Livre des recettes URSSAF & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Exporte ton livre CSV ou génère une Note / Facture PDF conforme en 1 tap (ou + Facture / Vente pour formations et produits).', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
+        { tab: 'rdv', subTab: 'fiscal', selector: '#cardLedger', title: 'Livre des recettes, Cartes cadeaux & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Émets une Carte cadeau PDF en 1 tap ou une Note / Facture libre (formation, huile cuticules) et exporte ton livre CSV.', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardExpensesBook', title: 'Carnet des achats & Pack comptable HT/TVA/TTC', body: 'Tous tes réassorts de stock s’y ajoutent automatiquement ! Renseigne TVA (0 / 5,5 / 10 / 20 %) et n° facture pour exporter ton Pack comptable HT/TVA/TTC complet en 1 clic.', tip: 'Alimente automatiquement ta TVA déductible en mode EURL.' }
       ],
       clientes: [
         { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente avec date d’anniversaire) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites, fidélité et CA cumulé.' },
         { tab: 'clientes', selector: '#clientsFilterRow', title: 'Recherche & filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique « À relancer » pour isoler toutes tes habituées sans visite depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes créneaux vides sans pub !' },
-        { tab: 'clientes', selector: '#clientsGrid', title: 'Fidélité 10 poses, Anniversaires & SMS en 1 tap', body: 'Suis automatiquement la jauge Fidélité (10e pose), repère les anniversaires du mois (🎂 SMS −10 % en 1 tap), garde tes notes beauté et appelle en 1 tap.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Fidélité 10 poses, Parrainage −10 % & Anniversaires', body: 'Suis automatiquement la jauge Fidélité (10e pose), repère tes marraines (✨ Marraine + SMS Merci −10 % en 1 tap), les anniversaires du mois (🎂) et garde tes notes beauté.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
       ],
       studio: [
         { tab: 'studio', subTab: 'services', selector: '#studioSubNav', title: 'Tes 3 réglages studio réunis', body: 'Bascule simplement entre ta Carte de prestations, ton Stock de flacons et tes Charges fixes mensuelles. Tu les règles une fois, toute l’app se calcule toute seule.', tip: 'Une pastille indique ici dès qu’un produit passe en stock bas.' },
@@ -3102,8 +3265,29 @@
     document.querySelectorAll('.croissance-sub-btn').forEach((btn) => btn.addEventListener('click', () => { croissanceSubTab = btn.dataset.croissanceSub; renderAll(); }));
     document.getElementById('btnGoStock').addEventListener('click', () => switchTab('studio', 'stock'));
     document.getElementById('btnCloseInvoiceModal').addEventListener('click', () => closeModalById('invoiceModal'));
-    document.getElementById('btnPrintInvoice').addEventListener('click', () => window.print());
+    document.getElementById('btnPrintInvoice').addEventListener('click', () => { document.body.classList.remove('printing-bilan'); window.print(); });
     document.getElementById('btnCopyInvoiceText').addEventListener('click', () => { if (currentInvoiceData) copyTextSafe(buildInvoicePlainText(currentInvoiceData), 'Texte de la note copié !'); });
+    document.getElementById('btnOpenBilanPdf').addEventListener('click', openBilanModal);
+    document.getElementById('btnCloseBilanModal').addEventListener('click', () => closeModalById('bilanModal'));
+    document.getElementById('btnCopyBilanText').addEventListener('click', () => { if (currentBilanText) copyTextSafe(currentBilanText, 'Synthèse du bilan copiée !'); });
+    document.getElementById('btnPrintBilan').addEventListener('click', () => {
+      document.body.classList.add('printing-bilan');
+      const cleanup = () => document.body.classList.remove('printing-bilan');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1500);
+    });
+    document.getElementById('btnQuickGiftCard').addEventListener('click', () => {
+      const f = document.getElementById('freeInvoiceForm');
+      f.classList.remove('hidden');
+      document.getElementById('inFreeDesc').value = 'Carte cadeau Le Studio Doré — Valable 6 mois';
+      document.getElementById('inFreeAmt').value = '50';
+      document.getElementById('inFreeCat').value = 'service';
+      document.getElementById('inFreePay').value = 'CB';
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('inFreeCli').focus();
+      showToast('Carte cadeau pré-remplie · saisis juste le nom puis valide pour le PDF 🎁');
+    });
     document.getElementById('btnToggleFreeInvoice').addEventListener('click', () => { const f = document.getElementById('freeInvoiceForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) document.getElementById('inFreeCli').focus(); });
     document.getElementById('btnCancelFreeInv').addEventListener('click', () => document.getElementById('freeInvoiceForm').classList.add('hidden'));
     document.getElementById('freeInvoiceForm').addEventListener('submit', (e) => {
@@ -3213,8 +3397,8 @@
     document.getElementById('btnCloseCliForm').addEventListener('click', () => document.getElementById('clientForm').classList.add('hidden'));
     document.getElementById('inClientSearch').addEventListener('input', (e) => { clientSearch = e.target.value; renderAll(); });
     document.querySelectorAll('.cli-filter-btn').forEach((b) => b.addEventListener('click', () => { clientFilter = b.dataset.cliFilter; renderAll(); }));
-    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, birthday = (document.getElementById('inCliBirthday').value || '').trim(), notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.birthday = birthday; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, birthday, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
-    document.getElementById('btnExportClientsCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = appState.clients.map((c) => { const fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `${safe(c.name)};${safe(c.contact)};${safe(fav ? fav.name : '')};${c.visits};${Math.round(c.totalSpent)};${c.lastVisit || ''};${safe(c.notes)}`; }).join('\n'); downloadFile('studio-dore-clientes.csv', '\uFEFFCliente;Contact;Prestation_Habituelle;Visites;CA_Cumule;Derniere_Visite;Notes\n' + rows, 'text/csv;charset=utf-8'); showToast('Carnet clientes exporté'); });
+    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, birthday = (document.getElementById('inCliBirthday').value || '').trim(), referredBy = (document.getElementById('inCliReferrer').value || '').trim(), notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.birthday = birthday; c.referredBy = referredBy; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, birthday, referredBy, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('btnExportClientsCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = appState.clients.map((c) => { const fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `${safe(c.name)};${safe(c.contact)};${safe(fav ? fav.name : '')};${c.visits};${Math.round(c.totalSpent)};${c.lastVisit || ''};${safe(c.referredBy || '')};${safe(c.notes)}`; }).join('\n'); downloadFile('studio-dore-clientes.csv', '\uFEFFCliente;Contact;Prestation_Habituelle;Visites;CA_Cumule;Derniere_Visite;Parrainee_Par;Notes\n' + rows, 'text/csv;charset=utf-8'); showToast('Carnet clientes exporté'); });
     document.getElementById('btnToggleAddService').addEventListener('click', () => openServiceForm(null));
     document.getElementById('btnCloseSvcForm').addEventListener('click', () => document.getElementById('serviceForm').classList.add('hidden'));
     document.getElementById('inSvcManualProd').addEventListener('input', updateSvcCostPreview);

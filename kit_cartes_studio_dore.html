@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kit Imprimable — Le Studio Doré (Cartes de visite, Fidélité &amp; Chevalet A5)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --ivory: #FAF7F2;
+      --cream: #F4EDE2;
+      --velvet: #2E251F;
+      --velvet-deep: #221B16;
+      --gold: #C59B57;
+      --gold-soft: #E5CFA8;
+      --gold-dark: #8A6225;
+      --muted: #786B5E;
+    }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #EFE9DF;
+      color: var(--velvet);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-grace { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    /* Control toolbar (hidden on print) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 247, 242, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #E5DAC8;
+      padding: 14px 20px;
+    }
+    .toolbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tb-title { display: flex; align-items: center; gap: 10px; }
+    .tb-title img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1px solid #E5CFA8; }
+    .tb-title h1 { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 600; }
+    .tb-title span { display: block; font-size: 11px; color: var(--muted); }
+    .tb-controls {
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding-top: 12px;
+      border-top: 1px solid #EAE0D0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .pill-group {
+      display: inline-flex;
+      background: #EAE1D3;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .pill-btn {
+      border: 0;
+      background: transparent;
+      color: #5C4F43;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill-btn.active { background: var(--velvet); color: var(--ivory); }
+    .tb-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #DFD2BE;
+      background: #FFFFFF;
+      font-size: 11px;
+      font-family: inherit;
+      color: var(--velvet);
+    }
+    .btn-print {
+      border: 0;
+      background: var(--velvet);
+      color: var(--ivory);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 16px rgba(46, 37, 31, 0.18);
+    }
+    .btn-print:hover { background: #3E322A; }
+    .tb-tip {
+      max-width: 980px;
+      margin: 8px auto 0;
+      font-size: 11px;
+      color: #6B5E51;
+    }
+
+    /* Sheets container */
+    .sheets-wrap {
+      max-width: 980px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .sheet-block {
+      background: #FFFFFF;
+      border: 1px solid #E5DAC8;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(46, 37, 31, 0.06);
+    }
+    .sheet-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #EFE8DC;
+    }
+    .sheet-head h2 { margin: 0; font-size: 22px; font-weight: 600; }
+    .sheet-head .meta { font-size: 11px; color: var(--gold-dark); font-weight: 600; background: #FDF7EB; border: 1px solid #E5CFA8; padding: 3px 10px; border-radius: 999px; }
+
+    .cards-pair {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .card-holder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* EXACT FRENCH BUSINESS CARD 85mm x 55mm */
+    .card-85x55 {
+      width: 85mm;
+      height: 55mm;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2.5mm;
+      box-shadow: 0 8px 24px rgba(46, 37, 31, 0.12);
+      border: 0.25mm solid rgba(197, 155, 87, 0.35);
+    }
+    .card-ivory {
+      background: linear-gradient(155deg, #FFFDF9 0%, #FAF7F2 60%, #F4E9D6 100%);
+      color: var(--velvet);
+    }
+    .card-velvet {
+      background: linear-gradient(145deg, #352A23 0%, #271F1A 65%, #1E1713 100%);
+      color: var(--ivory);
+    }
+    .gold-frame {
+      position: absolute;
+      inset: 2.6mm;
+      border: 0.3mm solid rgba(197, 155, 87, 0.55);
+      border-radius: 1.5mm;
+      pointer-events: none;
+    }
+
+    /* Business card Recto */
+    .bc-recto {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5mm;
+    }
+    .bc-logo-circle {
+      width: 17mm;
+      height: 17mm;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 0.45mm solid var(--gold);
+      box-shadow: 0 2px 10px rgba(197, 155, 87, 0.25);
+      background: #FFFDF9;
+      margin-bottom: 2.8mm;
+    }
+    .bc-logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bc-brand {
+      font-size: 16pt;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--velvet);
+    }
+    .bc-sub {
+      font-size: 6.4pt;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold-dark);
+      margin-top: 1.4mm;
+      font-weight: 600;
+    }
+    .bc-line {
+      width: 16mm;
+      height: 0.3mm;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 2.4mm auto;
+    }
+    .bc-city {
+      font-size: 6.8pt;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Business card Verso */
+    .bc-verso {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5.5mm 6mm;
+      gap: 4mm;
+    }
+    .bc-v-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .bc-v-name {
+      font-size: 13.5pt;
+      color: #F4DFB8;
+      line-height: 1.05;
+      font-weight: 500;
+    }
+    .bc-v-role {
+      font-size: 6.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #C9B7A2;
+      margin-top: 0.8mm;
+    }
+    .bc-v-list {
+      list-style: none;
+      padding: 0;
+      margin: 2.5mm 0 0;
+      font-size: 6.8pt;
+      line-height: 1.55;
+      color: #FAF7F2;
+    }
+    .bc-v-list strong { color: #E8CFA1; font-weight: 600; }
+    .bc-v-url {
+      font-size: 6pt;
+      color: #D9C3A3;
+      letter-spacing: 0.03em;
+      margin-top: auto;
+      word-break: break-all;
+    }
+    .bc-qr-box {
+      width: 24mm;
+      flex-shrink: 0;
+      background: #FFFDF9;
+      border-radius: 2.4mm;
+      padding: 2mm 2mm 1.5mm;
+      text-align: center;
+      border: 0.35mm solid #E5CFA8;
+    }
+    .bc-qr-box .qr-mount svg { width: 19.5mm; height: 19.5mm; display: block; margin: 0 auto; }
+    .bc-qr-caption {
+      font-size: 5.3pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--velvet);
+      margin-top: 1.1mm;
+    }
+
+    /* Loyalty card Recto */
+    .loy-recto {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5.5mm;
+    }
+    .loy-badge {
+      font-size: 5.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #E8CFA1;
+      border: 0.25mm solid rgba(232, 207, 161, 0.45);
+      padding: 1mm 3mm;
+      border-radius: 999px;
+      margin-bottom: 2.6mm;
+      font-weight: 600;
+    }
+    .loy-title {
+      font-size: 16pt;
+      color: #FAF7F2;
+      line-height: 1.05;
+    }
+    .loy-quote {
+      font-size: 7.4pt;
+      color: #D7C7B2;
+      font-style: italic;
+      margin-top: 2mm;
+      max-width: 64mm;
+      line-height: 1.35;
+    }
+    .loy-foot {
+      position: absolute;
+      bottom: 4.5mm;
+      font-size: 5.8pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #C59B57;
+    }
+
+    /* Loyalty card Verso */
+    .loy-verso {
+      padding: 4.5mm 5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .loy-v-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 6.4pt;
+      color: var(--muted);
+    }
+    .loy-v-top strong { font-size: 10pt; color: var(--velvet); }
+    .loy-name-line {
+      border-bottom: 0.25mm dotted #B9A791;
+      flex: 1;
+      margin-left: 2mm;
+      height: 3mm;
+    }
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2.2mm;
+      margin: 2.2mm 0;
+    }
+    .stamp {
+      width: 11.2mm;
+      height: 11.2mm;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 0.35mm dashed #C59B57;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 6.5pt;
+      font-weight: 600;
+      color: #9E783B;
+    }
+    .stamp.reward {
+      border-style: solid;
+      background: linear-gradient(135deg, #2E251F 0%, #44352B 100%);
+      color: #E8CFA1;
+      border-color: var(--gold);
+      font-size: 5.4pt;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .loy-v-banner {
+      background: #F4E8D1;
+      border: 0.25mm solid #DFC28C;
+      border-radius: 1.6mm;
+      padding: 1.6mm 2.5mm;
+      text-align: center;
+      font-size: 5.9pt;
+      color: #5C4420;
+      line-height: 1.3;
+    }
+
+    /* EXACT A5 TABLE TENT 148mm x 210mm */
+    .tent-wrap { display: flex; justify-content: center; }
+    .tent-a5 {
+      width: 148mm;
+      height: 210mm;
+      background: linear-gradient(168deg, #FFFDF9 0%, #FAF7F2 56%, #F3E6D0 100%);
+      border-radius: 4mm;
+      border: 0.35mm solid rgba(197, 155, 87, 0.45);
+      box-shadow: 0 14px 36px rgba(46, 37, 31, 0.12);
+      position: relative;
+      padding: 13mm 12mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      overflow: hidden;
+    }
+    .tent-a5 .gold-frame { inset: 5mm; border-width: 0.4mm; border-radius: 2.5mm; }
+    .tent-logo {
+      width: 24mm;
+      height: 24mm;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 0.6mm solid var(--gold);
+      margin: 0 auto 4mm;
+      box-shadow: 0 4px 16px rgba(197, 155, 87, 0.28);
+    }
+    .tent-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tent-brand { font-size: 27pt; font-weight: 600; letter-spacing: 0.06em; line-height: 1; color: var(--velvet); }
+    .tent-tagline { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.22em; color: var(--gold-dark); margin-top: 2.2mm; font-weight: 600; }
+    .tent-headline { font-size: 16.5pt; color: var(--velvet); margin: 4mm 0 1.5mm; font-style: italic; }
+    .tent-desc { font-size: 8.5pt; color: var(--muted); max-width: 105mm; margin: 0 auto; line-height: 1.5; }
+
+    .tent-qrs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+      margin: 4mm 0;
+    }
+    .tent-qr-card {
+      background: #FFFFFF;
+      border: 0.35mm solid #E5D4B3;
+      border-radius: 4mm;
+      padding: 5.5mm 4.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(46, 37, 31, 0.05);
+    }
+    .tent-qr-card.dark {
+      background: linear-gradient(155deg, #332922 0%, #241C17 100%);
+      border-color: var(--gold);
+      color: var(--ivory);
+    }
+    .tent-qr-tag {
+      font-size: 6.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-bottom: 1.5mm;
+    }
+    .tent-qr-card.dark .tent-qr-tag { color: #E8CFA1; }
+    .tent-qr-title {
+      font-size: 12.5pt;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 3.5mm;
+    }
+    .tent-qr-frame {
+      background: #FFFFFF;
+      padding: 2.5mm;
+      border-radius: 3mm;
+      border: 0.3mm solid #EAE0D0;
+    }
+    .tent-qr-frame .qr-mount svg { width: 35mm; height: 35mm; display: block; }
+    .tent-qr-sub {
+      font-size: 7pt;
+      color: var(--muted);
+      margin-top: 3mm;
+      line-height: 1.35;
+    }
+    .tent-qr-card.dark .tent-qr-sub { color: #D7C7B2; }
+
+    .tent-perks {
+      width: 100%;
+      background: #FDF7EB;
+      border: 0.35mm solid #DFC28C;
+      border-radius: 3.5mm;
+      padding: 4mm 5mm;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      text-align: left;
+      font-size: 7.5pt;
+      color: #4F4033;
+      line-height: 1.4;
+    }
+    .tent-perks strong { color: var(--velvet); display: block; font-size: 8pt; margin-bottom: 0.6mm; }
+
+    .tent-footer {
+      width: 100%;
+      padding-top: 3.5mm;
+      border-top: 0.3mm solid rgba(197, 155, 87, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: var(--velvet);
+      font-weight: 600;
+    }
+    .tent-footer span { color: var(--muted); font-weight: 500; }
+
+    .hidden-sheet { display: none !important; }
+
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .sheets-wrap { max-width: none; margin: 0; padding: 0; gap: 0; }
+      .sheet-block {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 10mm 8mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet-block:last-child { page-break-after: auto; break-after: auto; }
+      .sheet-head { margin-bottom: 10mm; }
+      .card-85x55, .tent-a5 { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="tb-title">
+        <img src="./img/logo-studio-dore.jpg" alt="Logo Le Studio Doré" onerror="this.style.display='none'" />
+        <div>
+          <h1 class="font-grace">Kit Imprimable · Le Studio Doré</h1>
+          <span>Formats exacts imprimeur : 85 × 55 mm &amp; Chevalet A5 (QR codes vectoriels scannables)</span>
+        </div>
+      </div>
+      <button id="btnPrintAll" type="button" class="btn-print">🖨️ Imprimer / Enregistrer en PDF</button>
+    </div>
+
+    <div class="tb-controls">
+      <div class="pill-group" role="group" aria-label="Lien des QR codes">
+        <button type="button" class="pill-btn active" data-url-mode="github">Lien actif (GitHub)</button>
+        <button type="button" class="pill-btn" data-url-mode="domain">Futur lestudiodore.fr</button>
+      </div>
+      <div class="pill-group" role="group" aria-label="Planche à afficher">
+        <button type="button" class="pill-btn active" data-sheet-filter="all">Tout (3)</button>
+        <button type="button" class="pill-btn" data-sheet-filter="bc">Carte visite</button>
+        <button type="button" class="pill-btn" data-sheet-filter="loy">Fidélité</button>
+        <button type="button" class="pill-btn" data-sheet-filter="tent">Chevalet A5</button>
+      </div>
+      <input id="inGoogleReviewUrl" type="url" class="tb-input" placeholder="Optionnel : coller le lien Avis Google 5★ pour le QR du chevalet A5…" />
+    </div>
+    <div class="tb-tip">
+      <strong>Conseil impression :</strong> dans la boîte d’impression, choisis <em>Enregistrer en PDF</em> et coche <strong>Graphiques d’arrière-plan</strong> (Chrome/Edge) pour conserver le velours espresso et les dorures.
+    </div>
+  </header>
+
+  <main class="sheets-wrap">
+    <!-- PLANCHE 1 : CARTE DE VISITE 85 x 55 mm -->
+    <section id="sheet-bc" class="sheet-block">
+      <div class="sheet-head no-print">
+        <h2 class="font-grace">1. Carte de visite — Recto / Verso</h2>
+        <span class="meta">Format exact 85 × 55 mm · Standard imprimeur</span>
+      </div>
+      <div class="cards-pair">
+        <div class="card-holder">
+          <span class="side-label no-print">Recto</span>
+          <div class="card-85x55 card-ivory bc-recto">
+            <div class="gold-frame"></div>
+            <div class="bc-logo-circle">
+              <img src="./img/logo-studio-dore.jpg" alt="Logo Le Studio Doré" />
+            </div>
+            <div class="bc-brand font-grace">LE STUDIO DORÉ</div>
+            <div class="bc-sub">Private Nails Studio · Spécialiste en beige</div>
+            <div class="bc-line"></div>
+            <div class="bc-city">La Garde (83130) · Var · Sur rendez-vous</div>
+          </div>
+        </div>
+
+        <div class="card-holder">
+          <span class="side-label no-print">Verso</span>
+          <div class="card-85x55 card-velvet bc-verso">
+            <div class="gold-frame"></div>
+            <div class="bc-v-info">
+              <div>
+                <div class="bc-v-name font-grace">Jade</div>
+                <div class="bc-v-role">Prothésiste ongulaire</div>
+                <ul class="bc-v-list">
+                  <li><strong>Tél. / SMS :</strong> 06 26 04 91 12</li>
+                  <li><strong>Instagram :</strong> @le_studio_dore</li>
+                  <li><strong>Horaires :</strong> Mer &amp; Ven · 10 h – 19 h</li>
+                  <li><strong>Lieu :</strong> La Garde (Var)</li>
+                </ul>
+              </div>
+              <div id="bcUrlDisplay" class="bc-v-url"></div>
+            </div>
+            <div class="bc-qr-box">
+              <div id="qrBusinessCard" class="qr-mount"></div>
+              <div class="bc-qr-caption">Réserver 24/7</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANCHE 2 : CARTE FIDÉLITÉ 10 POSES 85 x 55 mm -->
+    <section id="sheet-loy" class="sheet-block">
+      <div class="sheet-head no-print">
+        <h2 class="font-grace">2. Carte Fidélité (10 poses) &amp; Parrainage</h2>
+        <span class="meta">Format exact 85 × 55 mm · Papier mat 350 g conseillé</span>
+      </div>
+      <div class="cards-pair">
+        <div class="card-holder">
+          <span class="side-label no-print">Recto</span>
+          <div class="card-85x55 card-velvet loy-recto">
+            <div class="gold-frame"></div>
+            <div class="loy-badge">Carte Privilège</div>
+            <div class="loy-title font-grace">LE STUDIO DORÉ</div>
+            <div class="loy-quote font-grace">« Parce que vos mains méritent un soin signature à chaque visite. »</div>
+            <div class="loy-foot">La Garde · @le_studio_dore · 06 26 04 91 12</div>
+          </div>
+        </div>
+
+        <div class="card-holder">
+          <span class="side-label no-print">Verso (tampons)</span>
+          <div class="card-85x55 card-ivory loy-verso">
+            <div class="gold-frame"></div>
+            <div class="loy-v-top">
+              <strong class="font-grace">Votre fidélité</strong>
+              <span style="margin-left:auto;">Cliente :</span>
+              <span class="loy-name-line"></span>
+            </div>
+            <div class="stamps-grid">
+              <div class="stamp">1</div>
+              <div class="stamp">2</div>
+              <div class="stamp">3</div>
+              <div class="stamp">4</div>
+              <div class="stamp">5</div>
+              <div class="stamp">6</div>
+              <div class="stamp">7</div>
+              <div class="stamp">8</div>
+              <div class="stamp">9</div>
+              <div class="stamp reward">10e<br />✨<br />Chouchoutée</div>
+            </div>
+            <div class="loy-v-banner">
+              <strong>✨ Parrainage : −10 %</strong> pour vous &amp; <strong>−10 %</strong> pour votre amie sur sa 1re pose · Carte nominative
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANCHE 3 : CHEVALET DE TABLE A5 (148 x 210 mm) -->
+    <section id="sheet-tent" class="sheet-block">
+      <div class="sheet-head no-print">
+        <h2 class="font-grace">3. Chevalet de table — Format A5</h2>
+        <span class="meta">148 × 210 mm · À glisser dans un support plexi A5 sur la table</span>
+      </div>
+      <div class="tent-wrap">
+        <div class="tent-a5">
+          <div class="gold-frame"></div>
+          <div>
+            <div class="tent-logo">
+              <img src="./img/logo-studio-dore.jpg" alt="Logo Le Studio Doré" />
+            </div>
+            <div class="tent-brand font-grace">LE STUDIO DORÉ</div>
+            <div class="tent-tagline">Private Nails Studio · La Garde</div>
+            <div class="tent-headline font-grace">Prolongez l’expérience en 10 secondes</div>
+            <p class="tent-desc">Scannez simplement avec l’appareil photo de votre téléphone pour bloquer votre prochain créneau ou soutenir le studio.</p>
+          </div>
+
+          <div class="tent-qrs">
+            <div class="tent-qr-card dark">
+              <div>
+                <div class="tent-qr-tag">En ligne 24/7</div>
+                <div class="tent-qr-title font-grace">Réserver votre prochain RDV</div>
+              </div>
+              <div class="tent-qr-frame">
+                <div id="qrTentBooking" class="qr-mount"></div>
+              </div>
+              <div class="tent-qr-sub">Mercredi &amp; Vendredi 10 h – 19 h<br />+ Liste d’attente prioritaire</div>
+            </div>
+
+            <div class="tent-qr-card">
+              <div>
+                <div id="tentQr2Tag" class="tent-qr-tag">Soutenir le studio</div>
+                <div id="tentQr2Title" class="tent-qr-title font-grace">Découvrir la vitrine &amp; avis 5★</div>
+              </div>
+              <div class="tent-qr-frame">
+                <div id="qrTentReviews" class="qr-mount"></div>
+              </div>
+              <div id="tentQr2Sub" class="tent-qr-sub">Galerie beige &amp; nude, tarifs,<br />FAQ et avis clientes</div>
+            </div>
+          </div>
+
+          <div class="tent-perks">
+            <div>
+              <strong>✨ Parrainage −10 %</strong>
+              Offrez −10 % à votre amie sur sa 1re pose et recevez −10 % sur la vôtre.
+            </div>
+            <div>
+              <strong>🎁 Fidélité &amp; Cartes cadeaux</strong>
+              10e pose chouchoutée · Cartes cadeaux personnalisées valables 6 mois.
+            </div>
+          </div>
+
+          <div class="tent-footer">
+            <div>@le_studio_dore</div>
+            <span id="tentUrlDisplay"></span>
+            <div>06 26 04 91 12</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const URLS = {
+      github: {
+        vitrine: 'https://jijifrediani-art.github.io/studio-dore-cockpit/vitrine.html',
+        booking: 'https://jijifrediani-art.github.io/studio-dore-cockpit/reserver.html',
+        display: 'jijifrediani-art.github.io/studio-dore-cockpit'
+      },
+      domain: {
+        vitrine: 'https://lestudiodore.fr',
+        booking: 'https://lestudiodore.fr/reserver',
+        display: 'lestudiodore.fr'
+      }
+    };
+
+    let currentMode = 'github';
+
+    function renderQrSvg(targetId, text) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (typeof window.qrcode !== 'function') {
+        el.innerHTML = '<div style="padding:8px;font-size:9px;color:#786B5E;">QR indisponible hors-ligne</div>';
+        return;
+      }
+      const qr = window.qrcode(0, 'M');
+      qr.addData(String(text || ''));
+      qr.make();
+      const rawSvg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      // Tint QR modules in warm espresso (#2E251F) instead of harsh pure black for refined print elegance
+      el.innerHTML = rawSvg.replace(/fill="#000000"/gi, 'fill="#2E251F"').replace(/fill="black"/gi, 'fill="#2E251F"');
+    }
+
+    function updateAllQrs() {
+      const cfg = URLS[currentMode] || URLS.github;
+      const customGoogle = (document.getElementById('inGoogleReviewUrl').value || '').trim();
+      const qr2Url = customGoogle || (cfg.vitrine + '#avis');
+
+      document.getElementById('bcUrlDisplay').textContent = cfg.display;
+      document.getElementById('tentUrlDisplay').textContent = cfg.display;
+
+      renderQrSvg('qrBusinessCard', cfg.booking);
+      renderQrSvg('qrTentBooking', cfg.booking);
+      renderQrSvg('qrTentReviews', qr2Url);
+
+      if (customGoogle) {
+        document.getElementById('tentQr2Tag').textContent = 'Merci infiniment ✨';
+        document.getElementById('tentQr2Title').textContent = 'Laisser un avis 5★ Google';
+        document.getElementById('tentQr2Sub').innerHTML = 'Votre avis aide Le Studio Doré<br />à rayonner à La Garde 🤍';
+      } else {
+        document.getElementById('tentQr2Tag').textContent = 'Vitrine &amp; Galerie';
+        document.getElementById('tentQr2Title').textContent = 'Découvrir la vitrine &amp; avis';
+        document.getElementById('tentQr2Sub').innerHTML = 'Galerie beige &amp; nude, tarifs,<br />FAQ et avis clientes';
+      }
+    }
+
+    document.querySelectorAll('[data-url-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.urlMode;
+        document.querySelectorAll('[data-url-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        updateAllQrs();
+      });
+    });
+
+    document.querySelectorAll('[data-sheet-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.sheetFilter;
+        document.querySelectorAll('[data-sheet-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        ['bc', 'loy', 'tent'].forEach((k) => {
+          document.getElementById('sheet-' + k).classList.toggle('hidden-sheet', f !== 'all' && f !== k);
+        });
+      });
+    });
+
+    document.getElementById('inGoogleReviewUrl').addEventListener('input', updateAllQrs);
+    document.getElementById('btnPrintAll').addEventListener('click', () => window.print());
+
+    updateAllQrs();
+  </script>
+</body>
+</html>

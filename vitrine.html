@@ -12,6 +12,41 @@
   <meta property="og:image" content="https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NailSalon",
+    "name": "Le Studio Doré",
+    "description": "Studio privé de prothésie ongulaire à La Garde (Var), proche Campus universitaire. Spécialiste en beige, nude, milky, babyboomer, gel, semi-permanent et feuilles d’or.",
+    "telephone": "+33626049112",
+    "priceRange": "€€",
+    "image": "https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg",
+    "sameAs": ["https://www.instagram.com/le_studio_dore/"],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "La Garde",
+      "postalCode": "83130",
+      "addressRegion": "Var",
+      "addressCountry": "FR"
+    },
+    "areaServed": ["La Garde", "La Valette-du-Var", "Toulon", "Le Pradet", "Hyères", "Solliès-Toucas"],
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Friday"], "opens": "10:00", "closes": "19:00" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Quelle est la différence entre le Semi-permanent et le Gel ?", "acceptedAnswer": { "@type": "Answer", "text": "Le vernis semi-permanent sublime votre ongle naturel avec une tenue de 2 à 3 semaines. Le gel (gainage ou remplissage) renforce l’architecture de l’ongle pour une tenue impeccable de 3 à 4 semaines." } },
+      { "@type": "Question", "name": "Combien de temps dure une pose au Studio Doré ?", "acceptedAnswer": { "@type": "Answer", "text": "Comptez 1 h pour un semi-permanent, 1 h 15 pour un gel (pose ou remplissage), 45 min pour une pédicure et 2 h pour un forfait mains + pieds gel." } },
+      { "@type": "Question", "name": "Comment demander un devis Nail Art ?", "acceptedAnswer": { "@type": "Answer", "text": "Sélectionnez l’option Nails art (sur devis) lors de votre réservation puis envoyez votre photo d’inspiration par SMS au 06 26 04 91 12 ou en DM sur @le_studio_dore." } },
+      { "@type": "Question", "name": "Où se situe Le Studio Doré à La Garde ?", "acceptedAnswer": { "@type": "Answer", "text": "Le studio privé est situé à La Garde (83130, Var), à deux pas du Campus universitaire. L’adresse précise et les indications de stationnement sont transmises par SMS dès confirmation." } }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..700&display=swap" rel="stylesheet" />
@@ -210,6 +245,31 @@
     .cta-banner h2 { margin: 0; font-family: var(--f-serif); font-size: clamp(26px, 5vw, 34px); font-weight: 500; line-height: 1.12; }
     .cta-banner p { margin: 0; max-width: 480px; font-size: 14px; color: #dfd1be; }
 
+    /* Loyalty, Referral & FAQ */
+    .perk-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .perk-card {
+      background: linear-gradient(135deg, #fbf5e8 0%, #f5ebda 100%);
+      border: 1px solid var(--gold-border); border-radius: 22px; padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .perk-card h3 { margin: 0; font-family: var(--f-serif); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .perk-card p { margin: 0; font-size: 14px; color: #54473c; }
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px 18px; transition: border-color 0.16s;
+    }
+    .faq-item[open] { border-color: var(--gold-border); background: #fffdfa; }
+    .faq-item summary {
+      font-weight: 600; font-size: 14.5px; color: var(--ink); cursor: pointer;
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-family: var(--f-mono); font-size: 18px; color: var(--gold-dark); flex-shrink: 0; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .stars-row { color: #c59b57; font-size: 16px; letter-spacing: 2px; }
+
     /* Lightbox */
     .lightbox {
       position: fixed; inset: 0; z-index: 80;
@@ -241,6 +301,7 @@
       .hero-actions, .hero-meta { justify-content: flex-start; }
       .gallery-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .pillars-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .perk-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
       .info-grid { grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
       .menu-card { padding: 24px; }
     }
@@ -272,7 +333,8 @@
         <a href="#realisations">Réalisations</a>
         <a href="#prestations">Prestations</a>
         <a href="#univers">L’univers</a>
-        <a href="#infos">Horaires &amp; Contact</a>
+        <a href="#faq">FAQ</a>
+        <a href="#infos">Contact</a>
       </nav>
       <a href="./reserver.html" class="btn btn-primary btn-sm">Prendre RDV</a>
     </div>
@@ -388,6 +450,68 @@
             <h3>Studio privé à La Garde (Var)</h3>
             <p>Un accueil doux et privilégié uniquement sur rendez-vous, à proximité immédiate du Campus de La Garde — avec liste d’attente prioritaire si un jour est complet.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loyalty, Referral & Reviews -->
+    <section id="avantages" class="sec" style="padding-top: 12px;">
+      <div class="wrap">
+        <div class="perk-grid">
+          <div class="perk-card">
+            <span class="pillar-num">🎁 FIDÉLITÉ &amp; PARRAINAGE · GIRLS’ GIRLS</span>
+            <h3>Parraine une copine : −10 % pour vous deux</h3>
+            <p>À chaque nouvelle cliente qui vient de ta part, vous profitez toutes les deux de <strong>−10 % sur votre pose</strong> — en plus de ta <strong>carte fidélité 10 poses</strong> suivie automatiquement à chaque visite !</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+              <a href="sms:?&body=Coucou%20!%20Je%20te%20recommande%20ma%20proth%C3%A9siste%20ongulaire%20Le%20Studio%20Dor%C3%A9%20%C3%A0%20La%20Garde%20(sp%C3%A9cialiste%20en%20beige%20%E2%9C%A8)%20%E2%80%94%20si%20tu%20viens%20de%20ma%20part%20on%20a%20toutes%20les%20deux%20-10%20%25%20!%20https%3A%2F%2Fjijifrediani-art.github.io%2Fstudio-dore-cockpit%2Fvitrine.html" class="btn btn-primary btn-sm">Inviter une copine par SMS</a>
+              <a href="./reserver.html" class="btn btn-outline btn-sm">Offrir une carte cadeau</a>
+            </div>
+          </div>
+
+          <div class="info-card" style="justify-content:space-between;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="stars-row" aria-label="5 étoiles sur 5">★★★★★</div>
+              <h3 style="margin:0;">Votre avis compte énormément</h3>
+              <p style="margin:0; font-size:14px; color:var(--muted);">Déjà venue au Studio Doré à La Garde ? Un petit mot (ou une photo de votre pose !) aide énormément le studio à grandir près du Campus.</p>
+            </div>
+            <div id="googleReviewActionWrap" style="display:flex; flex-wrap:wrap; gap:8px; padding-top:6px;">
+              <a id="btnGoogleReviewLink" href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">Partager un avis / taguer @le_studio_dore ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (Boosts Google SEO & reassures new clients) -->
+    <section id="faq" class="sec" style="padding-top: 12px;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Bon à savoir avant votre venue</div>
+            <h2 class="sec-title">Questions fréquentes</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Quelle est la différence entre le Semi-permanent et le Gel ?</summary>
+            <p>Le <strong>vernis semi-permanent (35 € · 1 h)</strong> sublime votre ongle naturel avec un rendu très fin (tenue 2 à 3 semaines). Le <strong>gel pose ou remplissage (45 € · 1 h 15)</strong> renforce la structure de l’ongle naturel pour une solidité et une brillance impeccables pendant 3 à 4 semaines.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Comment faire si j’ai une envie précise de Nail Art ?</summary>
+            <p>Lors de votre réservation en ligne, cochez simplement l’option <strong>Nails art (sur devis)</strong> puis envoyez votre photo d’inspiration par SMS au <a href="tel:+33626049112" style="color:var(--gold-dark); font-weight:600;">06 26 04 91 12</a> ou en DM sur <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" style="color:var(--gold-dark); font-weight:600;">@le_studio_dore</a> : Jade vous confirme le tarif et le temps exact avant votre venue.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Que faire si aucun créneau n’est disponible le jour voulu ?</summary>
+            <p>Cliquez sur <strong>« Liste d’attente prioritaire ✨ »</strong> sur la page de réservation : dès qu’une cliente se désiste ou qu’un créneau supplémentaire s’ouvre, vous êtes prévenue par SMS en priorité.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Comment se passe un changement ou une annulation de rendez-vous ?</summary>
+            <p>En cas d’imprévu, merci de prévenir par SMS au moins <strong>24 h à l’avance</strong> afin de pouvoir proposer le créneau à une cliente en liste d’attente. Pour le confort de toutes, merci d’arriver à l’heure exacte (au-delà de 15 min de retard, la pose peut devoir être adaptée ou reportée).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Où se trouve le studio et comment payer sur place ?</summary>
+            <p>Le Studio Doré est un studio privé situé à <strong>La Garde (83130, Var)</strong>, tout près du Campus universitaire (stationnement facile à proximité). L’adresse précise est transmise par SMS dès validation de votre rendez-vous. Règlement possible par <strong>CB, espèces ou virement</strong>.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -511,8 +635,12 @@
     lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lb.classList.contains("open")) closeLb(); });
 
-    // Live catalog fetch from Supabase
+    // Live catalog fetch from Supabase (+ optional Google Reviews URL from config.js)
     const cfg = window.STUDIO_DORE_CONFIG || {};
+    if (cfg.googleReviewsUrl) {
+      const grBtn = document.getElementById("btnGoogleReviewLink");
+      if (grBtn) { grBtn.href = cfg.googleReviewsUrl; grBtn.textContent = "Laisser un avis 5★ sur Google ↗"; }
+    }
     if (cfg.supabaseUrl && cfg.supabasePublishableKey && window.supabase) {
       const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);
       sb.from("studio_public_catalog")

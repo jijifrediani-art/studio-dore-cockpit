@@ -1,0 +1,21 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Ping leger tous les 4 jours a 08h15 UTC pour eviter la mise en pause (7 jours d'inactivite)
+    - cron: '15 8 */4 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read-only ping on public studio catalog
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://evmbgwzszvjppuacgnrk.supabase.co/rest/v1/studio_public_catalog?select=studio_id&studio_id=eq.studio-dore-la-garde" \
+            -H "apikey: sb_publishable_GNSJkDLfWH5blkRL_oGX-g_RXcETk4r")
+          echo "Supabase HTTP status: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            exit 1
+          fi

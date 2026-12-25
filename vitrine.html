@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Le Studio Doré — Private Nails Studio · La Garde (Var)</title>
+  <meta name="description" content="Le Studio Doré à La Garde (Var) : studio privé de prothésie ongulaire, spécialiste en beige, nude, milky et feuilles d’or. Prenez rendez-vous en ligne 24h/24." />
+  <meta name="theme-color" content="#ece0d3" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Le Studio Doré — Private Nails Studio · La Garde" />
+  <meta property="og:description" content="Spécialiste en beige, nude, milky et manucure délicate à La Garde (Var). Réservation en ligne 24h/24." />
+  <meta property="og:image" content="https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --f-ui: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --f-serif: "Bodoni Moda", Didot, "Bodoni MT", Georgia, serif;
+      --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg: #f6f1ec;
+      --surface: #ffffff;
+      --surface-2: #faf6f2;
+      --beige: #ece0d3;
+      --ink: #2a1f18;
+      --muted: #6e6158;
+      --border: #e7ddd4;
+      --gold: #b48a42;
+      --gold-dark: #856122;
+      --gold-soft: #fbf5e8;
+      --gold-border: #e4cfa2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); overflow-x: clip; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--f-ui); font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--f-serif); }
+    .wrap { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 18px; }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 241, 236, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(228, 207, 162, 0.55);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      height: 66px;
+    }
+    .brand-mini { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+    .brand-mini-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-mini-name { font-family: var(--f-serif); font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); white-space: nowrap; }
+    .brand-mini-sub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dark); white-space: nowrap; }
+    .nav-links { display: none; align-items: center; gap: 24px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .nav-links a { text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #2a1f18; color: #faf6f2; box-shadow: 0 8px 20px -10px rgba(42, 31, 24, 0.55); }
+    .btn-primary:hover { background: #3c2d23; }
+    .btn-gold { background: #fffcee; border-color: #d6bd80; color: var(--ink); }
+    .btn-gold:hover { background: #f5eccb; border-color: var(--gold); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--gold-border); background: var(--surface-2); }
+    .btn-sm { min-height: 38px; padding: 0 15px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, var(--beige) 0%, #f3eae0 68%, var(--bg) 100%);
+      border-bottom: 1px solid rgba(228, 207, 162, 0.45);
+      padding: 34px 0 46px;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; }
+    .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+    .hero-logo-wrap {
+      width: 158px; height: 158px; border-radius: 999px; overflow: hidden;
+      border: 1.5px solid rgba(180, 138, 66, 0.35);
+      box-shadow: 0 16px 36px -18px rgba(92, 74, 51, 0.35);
+      background: var(--beige);
+    }
+    .hero-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78); border: 1px solid var(--gold-border);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold-dark);
+    }
+    .hero h1 {
+      margin: 0; font-family: var(--f-serif); font-size: clamp(32px, 6vw, 50px);
+      font-weight: 500; line-height: 1.08; letter-spacing: -0.015em; color: var(--ink);
+    }
+    .hero h1 em { font-style: italic; color: var(--gold-dark); }
+    .hero-desc { margin: 0; max-width: 500px; font-size: 15px; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; padding-top: 4px; }
+    .hero-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 12.5px; color: var(--muted); padding-top: 2px; }
+    .hero-meta a { text-decoration: none; font-weight: 600; color: var(--gold-dark); }
+
+    .hero-visuals { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; align-items: stretch; }
+    .hero-photo {
+      position: relative; border-radius: 22px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 42px -22px rgba(42, 31, 24, 0.35);
+      background: #e9dfd5;
+    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/5; }
+    .hero-photo-tag {
+      position: absolute; left: 12px; bottom: 12px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      font-size: 11.5px; font-weight: 600; color: var(--ink);
+      border: 1px solid rgba(228, 207, 162, 0.7);
+    }
+
+    /* Sections */
+    .sec { padding: 48px 0; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+    .sec-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 6px; }
+    .sec-title { margin: 0; font-family: var(--f-serif); font-size: clamp(26px, 4.5vw, 36px); font-weight: 500; line-height: 1.12; color: var(--ink); }
+    .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); max-width: 560px; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .gal-card {
+      position: relative; border-radius: 18px; overflow: hidden; cursor: pointer;
+      border: 1px solid var(--border); background: #eae0d5; padding: 0; text-align: left;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gal-card:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -20px rgba(42, 31, 24, 0.35); }
+    .gal-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; transition: transform 0.35s ease; }
+    .gal-card:hover img { transform: scale(1.03); }
+    .gal-cap {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 26px 12px 11px;
+      background: linear-gradient(180deg, transparent 0%, rgba(42, 31, 24, 0.72) 100%);
+      color: #faf6f2; font-size: 12px; font-weight: 600;
+    }
+
+    /* Pillars */
+    .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .pillar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pillar-num { font-family: var(--f-mono); font-size: 12px; font-weight: 600; color: var(--gold-dark); }
+    .pillar h3 { margin: 0; font-family: var(--f-serif); font-size: 21px; font-weight: 600; color: var(--ink); }
+    .pillar p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Menu / Services */
+    .menu-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .svc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid #efe7de;
+      text-decoration: none; transition: border-color 0.16s, background-color 0.16s;
+    }
+    .svc-row:hover { border-color: var(--gold-border); background: var(--gold-soft); }
+    .svc-info { min-width: 0; }
+    .svc-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .svc-dur { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .svc-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .svc-price { font-size: 15.5px; font-weight: 600; color: var(--gold-dark); white-space: nowrap; }
+    .svc-go {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--gold-border); color: var(--ink);
+    }
+    .opts-strip {
+      margin-top: 6px; padding: 14px 16px; border-radius: 16px;
+      background: var(--gold-soft); border: 1px dashed var(--gold-border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .opts-strip-title { font-size: 12.5px; font-weight: 700; color: var(--gold-dark); }
+    .opts-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .opt-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--gold-border); color: var(--ink);
+    }
+
+    /* Info & Contact */
+    .info-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .info-card h3 { margin: 0; font-family: var(--f-serif); font-size: 22px; font-weight: 600; }
+    .info-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid #f0e8df; }
+    .info-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .cta-banner {
+      margin-top: 20px; border-radius: 26px; padding: 30px 22px; text-align: center;
+      background: linear-gradient(145deg, #2a1f18 0%, #3d2e23 100%); color: #faf6f2;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .cta-banner h2 { margin: 0; font-family: var(--f-serif); font-size: clamp(26px, 5vw, 34px); font-weight: 500; line-height: 1.12; }
+    .cta-banner p { margin: 0; max-width: 480px; font-size: 14px; color: #dfd1be; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(24, 18, 14, 0.86); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-box { position: relative; max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .lightbox-box img { max-height: 78vh; width: auto; max-width: 100%; border-radius: 18px; border: 1px solid rgba(255,255,255,0.2); }
+    .lightbox-cap { color: #faf6f2; font-size: 14px; font-weight: 600; text-align: center; }
+    .lightbox-close {
+      position: absolute; top: -12px; right: -4px; width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(42,31,24,0.9); color: #faf6f2;
+      font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 18px 40px;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 10px; font-size: 12.5px; }
+    .footer-links a { text-decoration: none; color: var(--gold-dark); font-weight: 600; }
+
+    @media (min-width: 720px) {
+      .nav-links { display: flex; }
+      .hero { padding: 52px 0 64px; }
+      .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 40px; }
+      .hero-copy { align-items: flex-start; text-align: left; }
+      .hero-actions, .hero-meta { justify-content: flex-start; }
+      .gallery-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .pillars-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .info-grid { grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+      .menu-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand-mini" aria-label="Le Studio Doré — Accueil">
+        <svg width="38" height="38" viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="gMini" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#D7BC81"/><stop offset="50%" stop-color="#B89049"/><stop offset="100%" stop-color="#8F6B2E"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="256" fill="#ECE0D3"/>
+          <path d="M 382 152 A 164 164 0 1 1 342 115" fill="none" stroke="url(#gMini)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 366 104 Q 368 124 388 126 Q 368 128 366 148 Q 364 128 344 126 Q 364 124 366 104 Z" fill="url(#gMini)"/>
+          <g fill="url(#gMini)" font-family="Didot, 'Bodoni Moda', Georgia, serif">
+            <text x="160" y="308" font-size="182">L</text><text x="242" y="346" font-size="188">S</text>
+          </g>
+        </svg>
+        <span class="brand-mini-text">
+          <span class="brand-mini-name">LE STUDIO DORÉ</span>
+          <span class="brand-mini-sub">La Garde · Var</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#realisations">Réalisations</a>
+        <a href="#prestations">Prestations</a>
+        <a href="#univers">L’univers</a>
+        <a href="#infos">Horaires &amp; Contact</a>
+      </nav>
+      <a href="./reserver.html" class="btn btn-primary btn-sm">Prendre RDV</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-logo-wrap">
+            <img src="./img/logo-studio-dore.jpg" alt="Logo officiel Le Studio Doré — Private Nails Studio La Garde" width="158" height="158" />
+          </div>
+          <span class="eyebrow">Private Nails Studio · Spécialiste en beige</span>
+          <h1>L’art du <em>beige</em> &amp; de la manucure délicate.</h1>
+          <p class="hero-desc">
+            Teintes nude, milky, babyboomer et feuilles d’or délicates. Jade vous accueille sur rendez-vous dans son studio privé à <strong>La Garde (Var)</strong>, à deux pas du Campus universitaire.
+          </p>
+          <div class="hero-actions">
+            <a href="./reserver.html" class="btn btn-primary">Prendre rendez-vous en ligne</a>
+            <a href="tel:+33626049112" class="btn btn-gold num">06 26 04 91 12</a>
+            <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-outline">@le_studio_dore</a>
+          </div>
+          <div class="hero-meta">
+            <span id="heroHoursText">Sur rendez-vous · Mercredi &amp; Vendredi (10 h – 19 h)</span>
+            <span>·</span>
+            <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20je%20souhaiterais%20un%20renseignement%20pour%20une%20pose%20au%20Studio%20Dor%C3%A9%20%E2%9C%A8">Envoyer un SMS</a>
+          </div>
+        </div>
+
+        <div class="hero-visuals">
+          <div class="hero-photo">
+            <img src="./img/galerie-1-milky-pearl.jpg" alt="Pose gel milky pearl nacré par Le Studio Doré La Garde" />
+            <span class="hero-photo-tag">✨ Milky Pearl</span>
+          </div>
+          <div class="hero-photo">
+            <img src="./img/galerie-2-amande-nude.jpg" alt="Pose amande nude clean girl par Le Studio Doré" />
+            <span class="hero-photo-tag">Amande Nude</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="realisations" class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Portfolio · @le_studio_dore</div>
+            <h2 class="sec-title">Nos réalisations</h2>
+            <p class="sec-sub">Beiges lumineux, finitions nacrées, feuilles d’or véritables et protocoles d’hygiène soignés.</p>
+          </div>
+          <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Voir Instagram ↗</a>
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid">
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-1-milky-pearl.jpg" data-lb-cap="Milky Pearl · Amande nacrée"><img src="./img/galerie-1-milky-pearl.jpg" alt="Ongles milky pearl nacrés" loading="lazy" /><span class="gal-cap">Milky Pearl</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-2-amande-nude.jpg" data-lb-cap="Amande Nude · Esthétique Clean Girl"><img src="./img/galerie-2-amande-nude.jpg" alt="Ongles amande nude brillants" loading="lazy" /><span class="gal-cap">Amande Nude</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-3-feuilles-dor.jpg" data-lb-cap="Gel beige & feuilles d’or véritables"><img src="./img/galerie-3-feuilles-dor.jpg" alt="Gel beige avec feuilles d’or" loading="lazy" /><span class="gal-cap">Beige &amp; Feuilles d’or</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-4-golden-brown.jpg" data-lb-cap="Golden Brown · Effet Cat-Eye"><img src="./img/galerie-4-golden-brown.jpg" alt="Pose Golden Brown Cat-Eye" loading="lazy" /><span class="gal-cap">Golden Brown Cat-Eye</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-5-milky-white.jpg" alt="Milky White" data-lb-cap="Milky White · Finition lumineuse"><img src="./img/galerie-5-milky-white.jpg" alt="Manucure gel milky white" loading="lazy" /><span class="gal-cap">Milky White</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-6-nuancier-beige.jpg" data-lb-cap="Nuancier signature · Beiges & nacres"><img src="./img/galerie-6-nuancier-beige.jpg" alt="Nuancier de teintes beige et nacré" loading="lazy" /><span class="gal-cap">Nuancier Beige</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-7-details-or.jpg" data-lb-cap="Détails feuilles d’or · Préparation minutieuse"><img src="./img/galerie-7-details-or.jpg" alt="Feuilles d’or pour nail art" loading="lazy" /><span class="gal-cap">Feuilles d’or</span></button>
+          <button type="button" class="gal-card" data-lb-src="./img/galerie-8-hygiene-studio.jpg" data-lb-cap="Hygiène rigoureuse · Instruments stérilisés"><img src="./img/galerie-8-hygiene-studio.jpg" alt="Instruments dorés en désinfection" loading="lazy" /><span class="gal-cap">Hygiène &amp; Soin</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services & Prices (Live Supabase) -->
+    <section id="prestations" class="sec" style="padding-top: 12px;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">La carte du studio</div>
+            <h2 class="sec-title">Prestations &amp; tarifs</h2>
+            <p class="sec-sub">Touchez une prestation pour réserver directement votre créneau (vous pourrez en cumuler plusieurs sur la page suivante).</p>
+          </div>
+          <a href="./reserver.html" class="btn btn-primary btn-sm">Choisir mon créneau →</a>
+        </div>
+
+        <div class="menu-card">
+          <div id="vitrineServicesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div class="opts-strip">
+            <div class="opts-strip-title">Options &amp; finitions disponibles lors de la réservation :</div>
+            <div id="vitrineOptionsList" class="opts-pills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Philosophy -->
+    <section id="univers" class="sec" style="padding-top: 12px;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Private Nails Studio · Girls’ girls</div>
+            <h2 class="sec-title">Pourquoi choisir Le Studio Doré ?</h2>
+          </div>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar">
+            <span class="pillar-num">01 · SIGNATURE</span>
+            <h3>Spécialiste en beige &amp; clean girl</h3>
+            <p>Une sélection pointue de gels milky, nude, champagne, babyboomer, effets nacrés et feuilles d’or pour des mains soignées qui tiennent 3 à 4 semaines.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">02 · EXIGENCE</span>
+            <h3>Hygiène &amp; respect de l’ongle</h3>
+            <p>Instruments dorés nettoyés et stérilisés entre chaque cliente, travail minutieux des cuticules et produits professionnels choisis pour préserver vos ongles naturels.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">03 · EXPÉRIENCE</span>
+            <h3>Studio privé à La Garde (Var)</h3>
+            <p>Un accueil doux et privilégié uniquement sur rendez-vous, à proximité immédiate du Campus de La Garde — avec liste d’attente prioritaire si un jour est complet.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hours & Contact -->
+    <section id="infos" class="sec" style="padding-top: 12px;">
+      <div class="wrap">
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="sec-kicker" style="margin:0;">Horaires &amp; accès</div>
+            <h3>Venir au Studio Doré</h3>
+            <div class="info-line"><span>Ville</span><strong>La Garde (83130), Var</strong></div>
+            <div class="info-line"><span>Secteur</span><strong>Proche Campus universitaire</strong></div>
+            <div class="info-line"><span>Ouverture</span><strong id="infoHoursVal">Mercredi &amp; Vendredi · 10 h – 19 h</strong></div>
+            <div class="info-line"><span>Accueil</span><strong>Sur rendez-vous uniquement</strong></div>
+            <p style="margin:4px 0 0; font-size:12.5px; color:var(--muted);">L’adresse précise et les indications de stationnement sont envoyées par SMS dès la confirmation de votre rendez-vous.</p>
+          </div>
+
+          <div class="info-card">
+            <div class="sec-kicker" style="margin:0;">Contact direct</div>
+            <h3>Une question ou un devis nail art ?</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">Envoyez une photo d’inspiration par SMS ou en message privé sur Instagram avant votre rendez-vous.</p>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+              <a href="tel:+33626049112" class="btn btn-gold num" style="width:100%;">Appeler · 06 26 04 91 12</a>
+              <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20j%E2%80%99aimerais%20un%20renseignement%20pour%20un%20rendez-vous%20au%20Studio%20Dor%C3%A9%20%E2%9C%A8" class="btn btn-outline" style="width:100%;">Envoyer un SMS</a>
+              <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%;">Instagram · @le_studio_dore ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-banner">
+          <span class="eyebrow" style="background:rgba(255,255,255,0.1); border-color:rgba(228,207,162,0.35); color:#e8cfa1;">Réservation en ligne 24h/24</span>
+          <h2>Prête pour votre prochaine pose ?</h2>
+          <p>Choisissez votre prestation, votre option et votre créneau en moins d’une minute — ou inscrivez-vous en liste d’attente prioritaire.</p>
+          <a href="./reserver.html" class="btn btn-gold">Prendre rendez-vous maintenant</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="serif" style="font-size:17px; color:var(--ink);">LE STUDIO DORÉ</div>
+    <div style="margin-top:4px;">Private Nails Studio · La Garde (83130), Var · <a href="tel:+33626049112" class="num" style="text-decoration:none; color:var(--muted);">06 26 04 91 12</a></div>
+    <div class="footer-links">
+      <a href="./reserver.html">Prendre rendez-vous</a>
+      <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener">Instagram @le_studio_dore</a>
+      <a href="./index.html">Espace dirigeante →</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu réalisation">
+    <div class="lightbox-box">
+      <button type="button" id="lbClose" class="lightbox-close" aria-label="Fermer">✕</button>
+      <img id="lbImg" src="" alt="" />
+      <div id="lbCap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const FALLBACK_SERVICES = [
+      { id: "s_semi", name: "Semi-permanent", minutes: 60, price: 35 },
+      { id: "s_gel", name: "Gel (pose ou remplissage)", minutes: 75, price: 45 },
+      { id: "s_forfait_gel", name: "Forfait mains + pieds gel", minutes: 120, price: 80 },
+      { id: "s_forfait_semi", name: "Forfait mains + pieds semi", minutes: 105, price: 70 },
+      { id: "s_pedicure", name: "Pédicure", minutes: 45, price: 35 },
+      { id: "s_manucure", name: "Manucure", minutes: 30, price: 25 },
+      { id: "s_depose", name: "Dépose, Soin et Manucure", minutes: 20, price: 25 }
+    ];
+    const FALLBACK_OPTIONS = [
+      { name: "Naturel", price: 0, onQuote: false },
+      { name: "French", price: 5, onQuote: false },
+      { name: "Couleurs", price: 5, onQuote: false },
+      { name: "Effets", price: 5, onQuote: false },
+      { name: "Babyboomer", price: 5, onQuote: false },
+      { name: "Nails art", price: 0, onQuote: true }
+    ];
+    const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtDur = (m) => m < 60 ? `${m} min` : (m % 60 === 0 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`);
+    const fmtH = (m) => { const h = Math.floor(m / 60), mn = m % 60; return mn === 0 ? `${h} h` : `${h} h ${String(mn).padStart(2, "0")}`; };
+
+    function renderMenu(services, options, schedule) {
+      const list = document.getElementById("vitrineServicesList");
+      list.innerHTML = services.map((s) => `
+        <a href="./reserver.html?service=${encodeURIComponent(s.id)}" class="svc-row">
+          <div class="svc-info">
+            <div class="svc-name">${esc(s.name)}</div>
+            <div class="svc-dur">${fmtDur(Number(s.minutes || 60))}</div>
+          </div>
+          <div class="svc-right">
+            <span class="svc-price num">${Number(s.price || 0)}&nbsp;€</span>
+            <span class="svc-go">Réserver →</span>
+          </div>
+        </a>`).join("");
+      document.getElementById("vitrineOptionsList").innerHTML = options.map((o) => {
+        const tag = o.onQuote ? "sur devis" : (Number(o.price || 0) === 0 ? "0 €" : `+${o.price} €`);
+        return `<span class="opt-pill">${esc(o.name)} · <span class="num" style="color:var(--gold-dark);">${tag}</span></span>`;
+      }).join("");
+      if (schedule && Array.isArray(schedule.openDays) && schedule.openDays.length) {
+        const daysStr = schedule.openDays.map((d) => DAY_NAMES[d] || "").filter(Boolean).join(", ");
+        const hoursStr = `${fmtH(Number(schedule.morningStart || 600))} – ${fmtH(Number(schedule.afternoonEnd || 1140))}`;
+        document.getElementById("infoHoursVal").textContent = `${daysStr} · ${hoursStr}`;
+        document.getElementById("heroHoursText").textContent = `Sur rendez-vous · ${daysStr} (${hoursStr})`;
+      }
+    }
+
+    renderMenu(FALLBACK_SERVICES, FALLBACK_OPTIONS, { openDays: [3, 5], morningStart: 600, afternoonEnd: 1140 });
+
+    // Lightbox interactions
+    const lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+    const closeLb = () => { lb.classList.remove("open"); document.body.style.overflow = ""; };
+    document.getElementById("galleryGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-lb-src]"); if (!btn) return;
+      lbImg.src = btn.dataset.lbSrc; lbImg.alt = btn.dataset.lbCap || ""; lbCap.textContent = btn.dataset.lbCap || "";
+      lb.classList.add("open"); document.body.style.overflow = "hidden";
+    });
+    document.getElementById("lbClose").addEventListener("click", closeLb);
+    lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lb.classList.contains("open")) closeLb(); });
+
+    // Live catalog fetch from Supabase
+    const cfg = window.STUDIO_DORE_CONFIG || {};
+    if (cfg.supabaseUrl && cfg.supabasePublishableKey && window.supabase) {
+      const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);
+      sb.from("studio_public_catalog")
+        .select("services, options, schedule")
+        .eq("studio_id", (cfg.studioId || "studio-dore-la-garde").trim())
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data && Array.isArray(data.services) && data.services.length) {
+            renderMenu(data.services, Array.isArray(data.options) && data.options.length ? data.options : FALLBACK_OPTIONS, data.schedule);
+          }
+        }).catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>

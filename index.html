@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Studio Doré" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link id="iosTouchIcon" rel="apple-touch-icon" href="icon.svg" />
+  <link id="iosTouchIcon" rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <title>Le Studio Doré — Espace Dirigeante</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -953,16 +953,29 @@
       <div id="cardPublicBooking" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="min-w-0">
-            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">Page cliente 0 €/mois · Reliée au Cockpit</span>
-            <h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Ma page de réservation en ligne (/reserver)</h2>
-            <p class="text-xs mt-0.5 leading-relaxed" style="color:#786B5E;">Partage ce lien en bio Instagram ou sur ta fiche Google : ta carte, tes horaires et ta liste d’attente se synchronisent automatiquement.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-            <button id="btnCopyBookingUrl" type="button" class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier le lien</button>
-            <a id="btnOpenBookingPreview" href="./reserver.html" target="_blank" rel="noopener" class="touch-btn px-3.5 py-2 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Aperçu client ↗</a>
+            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54;">Site vitrine + Réservation 0 €/mois · Reliés au Cockpit</span>
+            <h2 class="font-grace text-2xl font-medium tracking-tight mt-1">Ma vitrine &amp; ma page de réservation en ligne</h2>
+            <p class="text-xs mt-0.5 leading-relaxed" style="color:#786B5E;">Partage ta <strong>vitrine</strong> (photos Instagram, tarifs, téléphone, RDV) sur Google Maps / bio Instagram, ou directement ton lien <strong>/reserver</strong>.</p>
           </div>
         </div>
-        <input id="publicBookingUrlInput" type="text" readonly class="dore-input w-full px-3.5 py-2 rounded-xl text-xs tabular-nums" style="background:#FAF7F2; color:#5C4F43;" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs min-w-0">
+          <div class="p-3 rounded-2xl space-y-2 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+            <div class="font-semibold" style="color:#2E251F;">Page vitrine commerciale (Google / Bio)</div>
+            <input id="publicVitrineUrlInput" type="text" readonly class="dore-input w-full px-3 py-1.5 rounded-xl text-[11px] tabular-nums" style="background:#FFFFFF; color:#5C4F43;" />
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnCopyVitrineUrl" type="button" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier vitrine</button>
+              <a href="./vitrine.html" target="_blank" rel="noopener" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Ouvrir vitrine ↗</a>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl space-y-2 min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
+            <div class="font-semibold" style="color:#2E251F;">Lien direct prise de RDV (/reserver)</div>
+            <input id="publicBookingUrlInput" type="text" readonly class="dore-input w-full px-3 py-1.5 rounded-xl text-[11px] tabular-nums" style="background:#FFFFFF; color:#5C4F43;" />
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnCopyBookingUrl" type="button" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Copier lien RDV</button>
+              <a id="btnOpenBookingPreview" href="./reserver.html" target="_blank" rel="noopener" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Aperçu client ↗</a>
+            </div>
+          </div>
+        </div>
         <div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #EDE6DA;">
           <div class="space-y-1.5">
             <span class="font-medium block" style="color:#2E251F;">Jours ouverts à la réservation en ligne :</span>
@@ -1088,6 +1101,10 @@
       try { return new URL('./reserver.html', window.location.href).href; }
       catch (e) { return 'https://jijifrediani-art.github.io/studio-dore-cockpit/reserver.html'; }
     }
+    function getPublicVitrineUrl() {
+      try { return new URL('./vitrine.html', window.location.href).href; }
+      catch (e) { return 'https://jijifrediani-art.github.io/studio-dore-cockpit/vitrine.html'; }
+    }
     function getWeekdayLabelFromIso(iso) {
       const p = String(iso || '').split('-').map(Number);
       if (p.length !== 3) return 'Sam';
@@ -1108,14 +1125,14 @@
     function plural(n, singular, pluralWord) { return `${n} ${n <= 1 ? singular : pluralWord}`; }
 
     function defaultInventory() { return [{ id: 'p_gel', name: 'Gel Builder / Gainage (30 ml)', price: 24, posesPerUnit: 25, stockPoses: 18, alertAt: 5 }, { id: 'p_base', name: 'Base Rubber & Top Coat (duo)', price: 28, posesPerUnit: 45, stockPoses: 30, alertAt: 6 }, { id: 'p_color', name: 'Couleurs VSP / Gel', price: 14, posesPerUnit: 25, stockPoses: 20, alertAt: 5 }, { id: 'p_limes', name: 'Limes, blocs & embouts', price: 20, posesPerUnit: 30, stockPoses: 14, alertAt: 5 }, { id: 'p_hygiene', name: 'Cleaner, gants, coton, désinf.', price: 18, posesPerUnit: 40, stockPoses: 26, alertAt: 6 }, { id: 'p_chablon', name: 'Chablons / Capsules / Popits', price: 22, posesPerUnit: 25, stockPoses: 9, alertAt: 5 }, { id: 'p_art', name: 'Nail Art / Chrome / Strass', price: 18, posesPerUnit: 30, stockPoses: 16, alertAt: 5 }, { id: 'p_pieds', name: 'Soin pieds & râpe jetable', price: 21, posesPerUnit: 25, stockPoses: 4, alertAt: 5 }]; }
-    function defaultServices() { return [{ id: 's_gainage', name: 'Gainage couleur', price: 45, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gainage_art', name: 'Gainage + French / Art', price: 52, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_art', qty: 1 }] }, { id: 's_remplissage', name: 'Remplissage gel', price: 45, minutes: 65, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_rallongement', name: 'Rallongement gel', price: 60, minutes: 90, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1.5 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_chablon', qty: 1 }] }, { id: 's_pieds', name: 'Beauté des pieds', price: 45, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }, { id: 's_depose', name: 'Dépose + soin', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }]; }
+    function defaultServices() { return [{ id: 's_semi', name: 'Semi-permanent', price: 35, minutes: 60, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_gel', name: 'Gel (pose ou remplissage)', price: 45, minutes: 75, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_forfait_gel', name: 'Forfait mains + pieds gel', price: 80, minutes: 120, manualProdCost: null, recipe: [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1.5 }, { productId: 'p_color', qty: 1.5 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1.5 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_forfait_semi', name: 'Forfait mains + pieds semi', price: 70, minutes: 105, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1.5 }, { productId: 'p_color', qty: 1.5 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1.5 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_pedicure', name: 'Pédicure', price: 35, minutes: 45, manualProdCost: null, recipe: [{ productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_hygiene', qty: 1 }, { productId: 'p_pieds', qty: 1 }] }, { id: 's_manucure', name: 'Manucure', price: 25, minutes: 30, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_depose', name: 'Dépose, Soin et Manucure', price: 25, minutes: 20, manualProdCost: null, recipe: [{ productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }] }, { id: 's_art', name: 'Option Nail Art', price: 10, minutes: 15, manualProdCost: null, recipe: [{ productId: 'p_art', qty: 1 }] }]; }
     function defaultFixedCosts() { return [{ id: 'f_loyer', name: 'Loyer bureau La Garde', amount: 420, enabled: true, vatRate: 0 }, { id: 'f_assur', name: 'Assurance RC Pro', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_tel', name: 'Téléphone / Internet / Musique', amount: 35, enabled: true, vatRate: 20 }, { id: 'f_bank', name: 'Frais bancaires & TPE', amount: 25, enabled: true, vatRate: 0 }, { id: 'f_planity', name: 'Logiciel agenda / Planity', amount: 79, enabled: false, vatRate: 20 }, { id: 'f_compta', name: 'Expert-comptable (en EURL)', amount: 140, enabled: false, vatRate: 20 }]; }
-    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gainage', birthday: '14/12', notes: 'Amande courte, milky pink / nude doré', visits: 9, noShows: 0, totalSpent: 420, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_rallongement', birthday: '', notes: 'Forme ballerine, adore les effets chrome', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pieds', birthday: '28/03', notes: 'Pieds + gainage rouge bordeaux, très ponctuelle', visits: 10, noShows: 0, totalSpent: 465, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_gainage_art', birthday: '', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_remplissage', birthday: '', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
+    function defaultClients() { return [{ id: 'c_1', name: 'Camille Laurent', contact: '06 14 22 89 10', favoriteServiceId: 's_gel', birthday: '14/12', notes: 'Amande courte, milky pink / nude doré', visits: 9, noShows: 0, totalSpent: 420, lastVisit: isoDaysAgo(14) }, { id: 'c_2', name: 'Inès Moreau', contact: '@ines.var', favoriteServiceId: 's_forfait_gel', birthday: '', notes: 'Forme ballerine, adore les feuilles d’or', visits: 5, noShows: 0, totalSpent: 310, lastVisit: isoDaysAgo(34) }, { id: 'c_3', name: 'Léa Dubois', contact: '06 58 41 03 92', favoriteServiceId: 's_pedicure', birthday: '28/03', notes: 'Pieds + gel beige nacré, très ponctuelle', visits: 10, noShows: 0, totalSpent: 465, lastVisit: isoDaysAgo(31) }, { id: 'c_4', name: 'Sarah Benali', contact: '07 82 11 45 20', favoriteServiceId: 's_semi', birthday: '', notes: 'French fine blanche, cuticules sensibles', visits: 7, noShows: 0, totalSpent: 364, lastVisit: isoDaysAgo(18) }, { id: 'c_5', name: 'Chloé Roux', contact: '06 33 70 19 48', favoriteServiceId: 's_gel', birthday: '', notes: 'Étudiante Campus La Garde, préfère le mercredi', visits: 4, noShows: 1, totalSpent: 180, lastVisit: isoDaysAgo(21) }]; }
     function defaultWaitlist() {
       return [
-        { id: 'w_1', name: 'Manon Vidal', contact: '06 42 18 90 15', day: 'Sam', serviceId: 's_gainage_art', createdAt: isoDaysAgo(2), status: 'waiting' },
-        { id: 'w_2', name: 'Océane T.', contact: '@oceane.lagarde', day: 'Ven', serviceId: 's_gainage', createdAt: isoDaysAgo(4), status: 'waiting' },
-        { id: 'w_3', name: 'Élodie Martin', contact: '07 61 33 08 24', day: 'Mer', serviceId: 's_rallongement', createdAt: isoDaysAgo(5), status: 'waiting' }
+        { id: 'w_1', name: 'Manon Vidal', contact: '06 42 18 90 15', day: 'Ven', serviceId: 's_gel', createdAt: isoDaysAgo(2), status: 'waiting' },
+        { id: 'w_2', name: 'Océane T.', contact: '@oceane.lagarde', day: 'Ven', serviceId: 's_semi', createdAt: isoDaysAgo(4), status: 'waiting' },
+        { id: 'w_3', name: 'Élodie Martin', contact: '07 61 33 08 24', day: 'Mer', serviceId: 's_forfait_gel', createdAt: isoDaysAgo(5), status: 'waiting' }
       ];
     }
     function defaultExpenses() {
@@ -1144,7 +1161,7 @@
       if (st.settings.eurlSalaryNet === undefined) st.settings.eurlSalaryNet = 1800;
       if (st.settings.eurlTnsRate === undefined) st.settings.eurlTnsRate = 45;
       if (!st.bookingConfig || typeof st.bookingConfig !== 'object') {
-        st.bookingConfig = { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+        st.bookingConfig = { openDays: [3, 5], morningStart: 600, morningEnd: 780, afternoonStart: 780, afternoonEnd: 1140, stepMin: 30, daysAhead: 28 };
       }
       if (Array.isArray(st.fixedCosts)) {
         st.fixedCosts.forEach((f) => {
@@ -1162,11 +1179,11 @@
       const demoNames = ['Camille Laurent', 'Sarah Benali', 'Chloé Roux', 'Inès Moreau', 'Léa Dubois', 'Camille Laurent', 'Sarah Benali', 'Inès Moreau', 'Léa Dubois', 'Chloé Roux', 'Camille Laurent', 'Sarah Benali'];
       const demoPays = ['CB', 'CB', 'Espèces', 'CB', 'Virement', 'CB', 'Espèces', 'CB', 'CB', 'Espèces', 'CB', 'CB'];
       const makeEntry = (sid, idx) => { const s = svcs.find((x) => x.id === sid); return { id: 500 + idx, serviceId: s.id, name: s.name, clientName: demoNames[idx % demoNames.length], date: isoDaysAgo(Math.max(1, 5 - Math.floor(idx / 3))), price: s.price, minutes: s.minutes, paymentMethod: demoPays[idx % demoPays.length], prodCost: prodCostOf(s), recipe: (s.recipe || []).map((r) => ({ ...r })) }; };
-      const cwSeed = ['s_gainage','s_gainage','s_gainage','s_gainage_art','s_gainage_art','s_remplissage','s_remplissage','s_rallongement','s_pieds','s_pieds','s_pieds','s_depose'], today = todayIso();
+      const cwSeed = ['s_gel','s_gel','s_gel','s_semi','s_semi','s_forfait_gel','s_forfait_semi','s_pedicure','s_pedicure','s_manucure','s_depose','s_depose'], today = todayIso();
       const cwEntries = cwSeed.map((sid, i) => makeEntry(sid, i));
       const yr = new Date().getFullYear();
       const demoLedger = cwEntries.slice(-6).map((e, i) => ({ id: 'l_demo_' + i, entryId: e.id, number: `SD-${yr}-${String(i + 1).padStart(3, '0')}`, date: e.date, clientName: e.clientName, description: e.name, category: 'service', amount: e.price, paymentMethod: e.paymentMethod, status: 'micro' }));
-      return ensureStateShape({ isDemo: true, invoiceSeq: demoLedger.length, settings: { status: 'micro', targetHours: 20, targetHourly: 52, bizName: 'Le Studio Doré — Jade', bizAddress: 'La Garde (83130), Var', bizSiret: '', urssafFreq: 'monthly', acreMode: 'none', versementLib: false, cfeMonthly: 35 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), ledger: demoLedger, expenses: defaultExpenses(), restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gainage', date: today, time: '09:30', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_gainage_art', date: today, time: '11:00', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pieds', date: today, time: '14:00', paymentMethod: 'Espèces', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_rallongement', date: today, time: '15:15', paymentMethod: 'Virement', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwEntries }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Sam', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
+      return ensureStateShape({ isDemo: true, invoiceSeq: demoLedger.length, settings: { status: 'micro', targetHours: 20, targetHourly: 52, bizName: 'Le Studio Doré — Jade', bizAddress: 'La Garde (83130), Var', bizSiret: '', urssafFreq: 'monthly', acreMode: 'none', versementLib: false, cfeMonthly: 35 }, inventory: inv, services: svcs, fixedCosts: defaultFixedCosts(), clients, waitlist: defaultWaitlist(), ledger: demoLedger, expenses: defaultExpenses(), restockSpendMonth: 126, appointments: [{ id: 'a_1', uid: '', clientName: 'Camille Laurent', serviceId: 's_gel', date: today, time: '10:00', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_2', uid: '', clientName: 'Sarah Benali', serviceId: 's_semi', date: today, time: '11:30', paymentMethod: 'CB', extraArt: false, status: 'pending' }, { id: 'a_3', uid: '', clientName: 'Léa Dubois', serviceId: 's_pedicure', date: today, time: '14:00', paymentMethod: 'Espèces', extraArt: false, status: 'pending' }, { id: 'a_4', uid: '', clientName: 'Inès Moreau', serviceId: 's_forfait_gel', date: today, time: '15:30', paymentMethod: 'Virement', extraArt: false, status: 'pending' }], currentWeek: { id: 4, label: 'Sem. 4 (en cours)', entries: cwEntries }, weeks: [{ id: 1, label: 'Sem. 1 (Janv.)', ca: 820, hours: 18, prod: 64 }, { id: 2, label: 'Sem. 2 (Janv.)', ca: 915, hours: 19, prod: 69 }, { id: 3, label: 'Sem. 3 (Janv.)', ca: 970, hours: 19.5, prod: 72 }], refusals: [{ id: 101, day: 'Mer', waitlistId: 'w_3' }, { id: 102, day: 'Ven', waitlistId: 'w_1' }, { id: 103, day: 'Sam' }, { id: 104, day: 'Ven', waitlistId: 'w_2' }, { id: 105, day: 'Mer' }, { id: 106, day: 'Sam' }, { id: 107, day: 'Lun' }, { id: 108, day: 'Ven' }, { id: 109, day: 'Mer' }, { id: 110, day: 'Sam' }, { id: 111, day: 'Ven' }, { id: 112, day: 'Mer' }, { id: 113, day: 'Sam' }, { id: 114, day: 'Ven' }], pubLeads: 28, pubSpend: 250, cashReserve: 2600, checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })) });
     }
     function makeEmptyKeepConfig(prev, clearClients) {
       return ensureStateShape({
@@ -1885,8 +1902,9 @@
       const vlEl = document.getElementById('setVersementLib'); if (vlEl) vlEl.checked = !!s.versementLib;
       document.getElementById('microSettingsGroup').classList.toggle('hidden', s.status !== 'micro');
       document.getElementById('eurlSettingsGroup').classList.toggle('hidden', s.status !== 'eurl');
-      // Public booking /reserver settings UI
-      const bc = appState.bookingConfig || { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+      // Public booking /reserver & vitrine settings UI
+      const bc = appState.bookingConfig || { openDays: [3, 5], morningStart: 600, morningEnd: 780, afternoonStart: 780, afternoonEnd: 1140, stepMin: 30, daysAhead: 28 };
+      setInputIfNotFocused('publicVitrineUrlInput', getPublicVitrineUrl());
       setInputIfNotFocused('publicBookingUrlInput', getPublicBookingUrl());
       setInputIfNotFocused('inBookMorningStart', minToTimeStr(bc.morningStart));
       setInputIfNotFocused('inBookMorningEnd', minToTimeStr(bc.morningEnd));
@@ -3064,6 +3082,7 @@
     document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.querySelectorAll('.rdv-sub-btn').forEach((btn) => btn.addEventListener('click', () => { rdvSubTab = btn.dataset.rdvSub; renderAll(); }));
     document.querySelectorAll('.rdv-view-btn').forEach((btn) => btn.addEventListener('click', () => { rdvViewMode = btn.dataset.rdvView; renderAll(); }));
+    document.getElementById('btnCopyVitrineUrl').addEventListener('click', () => copyTextSafe(getPublicVitrineUrl(), 'Lien de ta vitrine commerciale copié (Google / Instagram) !'));
     document.getElementById('btnCopyBookingUrl').addEventListener('click', () => copyTextSafe(getPublicBookingUrl(), 'Lien de réservation copié (prêt pour Instagram / Google) !'));
     document.getElementById('btnCopyBookingLinkTop').addEventListener('click', () => copyTextSafe(getPublicBookingUrl(), 'Lien /reserver copié !'));
     document.getElementById('btnRefreshOnlineReq').addEventListener('click', () => fetchOnlineRequests(false));
@@ -3514,29 +3533,7 @@
       showToast('Clés Supabase enregistrées — tu peux te connecter !');
     });
 
-    (function generateIosPngIcon() {
-      try {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d'); if (!ctx) return;
-        const bg = ctx.createRadialGradient(256, 236, 20, 256, 256, 320);
-        bg.addColorStop(0, '#FFFDF9'); bg.addColorStop(0.55, '#FAF4E9'); bg.addColorStop(1, '#F2E7D3');
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
-        const gd = ctx.createLinearGradient(90, 90, 420, 420);
-        gd.addColorStop(0, '#DFC186'); gd.addColorStop(0.5, '#C59B57'); gd.addColorStop(1, '#9A7336');
-        ctx.strokeStyle = gd; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(256, 256, 184, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(256, 256, 164, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 1; ctx.fillStyle = gd;
-        ctx.beginPath(); ctx.moveTo(256, 126);
-        ctx.bezierCurveTo(264, 198, 314, 248, 386, 256);
-        ctx.bezierCurveTo(314, 264, 264, 314, 256, 386);
-        ctx.bezierCurveTo(248, 314, 198, 264, 126, 256);
-        ctx.bezierCurveTo(198, 248, 248, 198, 256, 126);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#FAF7F2'; ctx.beginPath(); ctx.arc(256, 256, 10, 0, Math.PI * 2); ctx.fill();
-        const link = document.getElementById('iosTouchIcon');
-        if (link) link.href = c.toDataURL('image/png');
-      } catch (e) {}
-    })();
+    // iOS home-screen icon points directly to official Logo #1 (./img/logo-studio-dore.jpg)
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

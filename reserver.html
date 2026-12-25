@@ -6,7 +6,10 @@
   <title>Prendre rendez-vous — Le Studio Doré</title>
   <meta name="description" content="Réservez votre rendez-vous au Studio Doré, prothésiste ongulaire à La Garde (Var)." />
   <meta name="theme-color" content="#ece0d3" />
+  <meta property="og:title" content="Prendre rendez-vous — Le Studio Doré" />
+  <meta property="og:image" content="https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..800&display=swap" rel="stylesheet" />
@@ -170,30 +173,26 @@
 </head>
 <body class="resa-page">
   <header class="resa-tete">
-    <svg class="resa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" role="img" aria-label="Le Studio Doré">
+    <a href="./vitrine.html" style="font-size:12px; font-weight:600; color:var(--or-texte); text-decoration:none; margin-bottom:10px; opacity:0.9;">← Retour au studio</a>
+    <svg class="resa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 250" role="img" aria-label="Le Studio Doré">
       <defs>
         <linearGradient id="goldGrad" x1="12%" y1="6%" x2="88%" y2="94%">
-          <stop offset="0%" stop-color="#c9ac6c"/>
-          <stop offset="22%" stop-color="#e3cf99"/>
-          <stop offset="45%" stop-color="#9c7a36"/>
-          <stop offset="68%" stop-color="#d7bc7d"/>
-          <stop offset="86%" stop-color="#8b6928"/>
-          <stop offset="100%" stop-color="#c6a764"/>
-        </linearGradient>
-        <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#a88b52"/>
-          <stop offset="35%" stop-color="#bfa265"/>
-          <stop offset="65%" stop-color="#96773c"/>
-          <stop offset="100%" stop-color="#b49558"/>
+          <stop offset="0%" stop-color="#d7bc81"/>
+          <stop offset="35%" stop-color="#bd9650"/>
+          <stop offset="68%" stop-color="#e1c78e"/>
+          <stop offset="100%" stop-color="#967032"/>
         </linearGradient>
       </defs>
-      <g fill="url(#goldGrad)">
-        <text x="68" y="128" font-family="'Bodoni Moda', Didot, Georgia, serif" font-size="136" font-weight="400" letter-spacing="-2">L</text>
-        <text x="114" y="160" font-family="'Bodoni Moda', Didot, Georgia, serif" font-size="138" font-weight="400">S</text>
+      <!-- Open brushed-gold circle + 4-point sparkle (Concept 1 — Héritage LS) -->
+      <path d="M 204 54 A 74 74 0 1 1 182 36" fill="none" stroke="url(#goldGrad)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 196 30 Q 197 40 207 41 Q 197 42 196 52 Q 195 42 185 41 Q 195 40 196 30 Z" fill="url(#goldGrad)"/>
+      <g fill="url(#goldGrad)" font-family="'Bodoni Moda', Didot, Georgia, serif" font-weight="400">
+        <text x="95" y="132" font-size="88" letter-spacing="-2">L</text>
+        <text x="134" y="152" font-size="90">S</text>
       </g>
-      <text id="logoStudioName" x="130" y="206" text-anchor="middle" fill="url(#goldTextGrad)" font-family="'Manrope', system-ui, sans-serif" font-size="21" font-weight="300" letter-spacing="3.6">LE STUDIO DORÉ</text>
+      <text id="logoStudioName" x="140" y="218" text-anchor="middle" fill="url(#goldGrad)" font-family="'Manrope', system-ui, sans-serif" font-size="20" font-weight="500" letter-spacing="4">LE STUDIO DORÉ</text>
     </svg>
-    <p id="studioSubtitle" class="resa-soustitre">Prothésiste ongulaire · La Garde (Var)</p>
+    <p id="studioSubtitle" class="resa-soustitre">Private Nails Studio · La Garde (Var)</p>
   </header>
 
   <main id="resa-corps" class="resa-corps">
@@ -239,8 +238,12 @@
   </main>
 
   <footer class="resa-pied">
-    Le Studio Doré · La Garde (Var)
-    <a href="./index.html">Espace dirigeante →</a>
+    Le Studio Doré · La Garde (Var) · <a href="tel:+33626049112" style="display:inline; margin:0; font-family:var(--f-chiffre);">06 26 04 91 12</a>
+    <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:8px;">
+      <a href="./vitrine.html" style="display:inline; margin:0;">Vitrine du studio</a>
+      <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" style="display:inline; margin:0;">@le_studio_dore</a>
+      <a href="./index.html" style="display:inline; margin:0;">Espace dirigeante →</a>
+    </div>
   </footer>
 
   <script>
@@ -248,12 +251,13 @@
     "use strict";
 
     const DEFAULT_SERVICES = [
-      { id: "s_gainage", name: "Gainage couleur", minutes: 60, price: 45 },
-      { id: "s_gainage_art", name: "Gainage + French / Art", minutes: 75, price: 52 },
-      { id: "s_remplissage", name: "Remplissage gel", minutes: 65, price: 45 },
-      { id: "s_rallongement", name: "Rallongement gel", minutes: 90, price: 60 },
-      { id: "s_pieds", name: "Beauté des pieds", minutes: 45, price: 45 },
-      { id: "s_depose", name: "Dépose + soin", minutes: 30, price: 25 }
+      { id: "s_semi", name: "Semi-permanent", minutes: 60, price: 35 },
+      { id: "s_gel", name: "Gel (pose ou remplissage)", minutes: 75, price: 45 },
+      { id: "s_forfait_gel", name: "Forfait mains + pieds gel", minutes: 120, price: 80 },
+      { id: "s_forfait_semi", name: "Forfait mains + pieds semi", minutes: 105, price: 70 },
+      { id: "s_pedicure", name: "Pédicure", minutes: 45, price: 35 },
+      { id: "s_manucure", name: "Manucure", minutes: 30, price: 25 },
+      { id: "s_depose", name: "Dépose, Soin et Manucure", minutes: 20, price: 25 }
     ];
     const DEFAULT_OPTIONS = [
       { id: "naturel", name: "Naturel", minutes: 0, price: 0, exclusive: true, onQuote: false },
@@ -263,7 +267,7 @@
       { id: "babyboomer", name: "Babyboomer", minutes: 15, price: 5, exclusive: false, onQuote: false },
       { id: "nails-art", name: "Nails art", minutes: 0, price: 0, exclusive: false, onQuote: true }
     ];
-    const DEFAULT_SCHEDULE = { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 };
+    const DEFAULT_SCHEDULE = { openDays: [3, 5], morningStart: 600, morningEnd: 780, afternoonStart: 780, afternoonEnd: 1140, stepMin: 30, daysAhead: 28 };
 
     const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
     const JOURS_CODES = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
@@ -374,12 +378,23 @@
       state.slotHolds.forEach((h) => { if (h.slot_date === dayKey) busy.push([Number(h.start_min), Number(h.end_min)]); });
       const sc = state.schedule;
       const step = Math.max(15, Number(sc.stepMin || 30));
+      const mStart = Number(sc.morningStart || 600), mEnd = Number(sc.morningEnd || 780);
+      const aStart = Number(sc.afternoonStart || 780), aEnd = Number(sc.afternoonEnd || 1140);
       const matin = [], aprem = [];
-      for (let t = Number(sc.morningStart || 570); t + durationMin <= Number(sc.morningEnd || 750); t += step) {
-        if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) matin.push(t);
-      }
-      for (let t = Number(sc.afternoonStart || 840); t + durationMin <= Number(sc.afternoonEnd || 1125); t += step) {
-        if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) aprem.push(t);
+      if (aStart <= mEnd) {
+        // Continuous day (e.g. 10h - 19h without lunch cut)
+        for (let t = mStart; t + durationMin <= aEnd; t += step) {
+          if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) {
+            if (t < 780) matin.push(t); else aprem.push(t);
+          }
+        }
+      } else {
+        for (let t = mStart; t + durationMin <= mEnd; t += step) {
+          if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) matin.push(t);
+        }
+        for (let t = aStart; t + durationMin <= aEnd; t += step) {
+          if (!busy.some(([bs, be]) => overlaps(t, t + durationMin, bs, be))) aprem.push(t);
+        }
       }
       return { matin, aprem };
     }
@@ -677,6 +692,8 @@
     });
 
     async function loadPublicStudioData() {
+      const preSvc = new URLSearchParams(window.location.search).get("service");
+      if (preSvc && state.servicesCatalog.some((s) => s.id === preSvc)) state.selectedServices.add(preSvc);
       buildUpcomingDays();
       renderAll();
       if (!sbClient) return;
@@ -694,6 +711,7 @@
           if (Array.isArray(cat.busy_slots)) state.busySlots = cat.busy_slots;
         }
         if (Array.isArray(holds)) state.slotHolds = holds;
+        if (preSvc && state.servicesCatalog.some((s) => s.id === preSvc)) state.selectedServices.add(preSvc);
         buildUpcomingDays();
         renderAll();
       } catch (e) { /* graceful offline fallback */ }

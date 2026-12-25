@@ -2,10 +2,11 @@
 // Stratégie Network-First pour toujours recevoir les mises à jour instantanément,
 // avec repli hors-ligne sur le cache local si le réseau est coupé.
 
-const CACHE_NAME = 'studio-dore-shell-v14';
+const CACHE_NAME = 'studio-dore-shell-v15';
 const APP_SHELL = [
   './',
   './index.html',
+  './vitrine.html',
   './reserver.html',
   './config.js',
   './manifest.json',

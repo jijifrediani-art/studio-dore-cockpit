@@ -20,6 +20,7 @@
   <script src="config.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    body.embedded-in-hub .hub-only-hide { display: none !important; }
     html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
     .font-grace { font-family: "Cormorant Garamond", Georgia, serif; }
     .font-soft { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -460,7 +461,7 @@
         <div class="flex items-center sm:items-start justify-between gap-2 min-w-0">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <a href="../jade-frediani/hub.html" class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#111111; color:#F4DFB8; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">✦ Hub</a>
+              <a href="../jade-frediani/hub.html" class="hub-only-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#111111; color:#F4DFB8; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">✦ Hub</a>
               <span class="inline-flex items-center gap-1 text-xs font-medium" style="color:#9E783B;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#C59B57" stroke-width="1.5"/></svg>
                 Le Studio Doré
@@ -3624,28 +3625,47 @@
 
     let sbAuthSub = null;
     const isInviteOrRecoveryHash = /type=(invite|recovery)/.test(window.location.hash || window.location.search || '');
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.body.classList.add('embedded-in-hub');
+    }
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      if (!e.data || e.data.type !== 'JF_HUB_SESSION' || !sbClient || sbUser) return;
+      const { access_token, refresh_token } = e.data;
+      if (access_token && refresh_token) {
+        sbClient.auth.setSession({ access_token, refresh_token }).then(({ data }) => {
+          if (data && data.user) { sbUser = data.user; updateCloudUI(); pullFromCloud(true); subscribeRealtime(); }
+        }).catch(() => {});
+      }
+    });
     async function initSupabase() {
       const cfg = getSbConfig();
       if (!cfg.url || !cfg.key || !window.supabase) { updateCloudUI(); return; }
       if (sbAuthSub) { sbAuthSub.unsubscribe(); sbAuthSub = null; }
       if (sbChannel && sbClient) { sbClient.removeChannel(sbChannel); sbChannel = null; }
-      sbClient = window.supabase.createClient(cfg.url, cfg.key);
+      sbClient = window.supabase.createClient(cfg.url, cfg.key, {
+        auth: { storageKey: 'sb-evmbgwzszvjppuacgnrk-auth-token', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
       const { data: { session } } = await sbClient.auth.getSession();
       sbUser = session ? session.user : null;
       updateCloudUI();
       if (sbUser) {
         if (isInviteOrRecoveryHash) openModalById('setPassModal');
         await pullFromCloud(true); subscribeRealtime();
+      } else if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'JF_REQUEST_SESSION' }, window.location.origin); } catch (_) {}
       }
-      const { data: authListener } = sbClient.auth.onAuthStateChange(async (evt, sess) => {
+      const { data: authListener } = sbClient.auth.onAuthStateChange((evt, sess) => {
         if (evt === 'INITIAL_SESSION') return;
         sbUser = sess ? sess.user : null;
         cloudSyncLabel = '';
         updateCloudUI();
-        if (evt === 'PASSWORD_RECOVERY') openModalById('setPassModal');
+        if (evt === 'PASSWORD_RECOVERY') setTimeout(() => openModalById('setPassModal'), 0);
         if ((evt === 'SIGNED_IN' || evt === 'PASSWORD_RECOVERY') && sbUser) {
-          if (isInviteOrRecoveryHash) openModalById('setPassModal');
-          await pullFromCloud(false); subscribeRealtime();
+          setTimeout(() => {
+            if (isInviteOrRecoveryHash) openModalById('setPassModal');
+            pullFromCloud(false); subscribeRealtime();
+          }, 0);
         }
         else if (evt === 'SIGNED_OUT' && sbChannel) { sbClient.removeChannel(sbChannel); sbChannel = null; }
       });

@@ -1709,7 +1709,7 @@
       return { service: best || appState.services[0], score: bestScore };
     }
     function extractClientFromSummary(summary) {
-      const parts = summary.split(/\s*[-- - :|\/]\s*/);
+      const parts = summary.split(/\s*[-:|\/\u2013\u2014]\s*/);
       if (parts.length >= 2) { const s0 = norm(parts[0]), s1 = norm(parts[1]), st = ['gainage', 'remplissage', 'rallongement', 'pied', 'depose', 'french', 'nail', 'ongle', 'rdv', 'pose', 'semi', 'gel', 'manucure']; if (st.some((t) => s0.includes(t)) && !st.some((t) => s1.includes(t))) return parts[1].trim(); return parts[0].trim(); }
       return summary.replace(/\b(gainage|remplissage|rallongement|pieds|beaute des pieds|depose|french|nail art|rdv|ongles|pose|semi|vsp|gel|manucure)\b/gi, '').replace(/[()]/g, '').trim() || 'Cliente Calendrier';
     }

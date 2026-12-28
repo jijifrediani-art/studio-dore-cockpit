@@ -1,5 +1,5 @@
 // Configuration publique Supabase pour Le Studio Doré (La Garde)
-// Clé publique "Publishable" uniquement — l'accès est protégé en base par la RLS stricte.
+// Clé publique "Publishable" uniquement - l'accès est protégé en base par la RLS stricte.
 
 window.STUDIO_DORE_CONFIG = {
   supabaseUrl: 'https://evmbgwzszvjppuacgnrk.supabase.co',

@@ -1,8 +1,8 @@
-// Service Worker léger — Le Studio Doré (Espace Dirigeante)
+// Service Worker léger - Le Studio Doré (Espace Dirigeante)
 // Stratégie Network-First pour toujours recevoir les mises à jour instantanément,
 // avec repli hors-ligne sur le cache local si le réseau est coupé.
 
-const CACHE_NAME = 'studio-dore-shell-v16';
+const CACHE_NAME = 'studio-dore-shell-v17';
 const APP_SHELL = [
   './',
   './index.html',

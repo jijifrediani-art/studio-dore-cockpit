@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F6F1EC" />
+  <meta name="theme-color" content="#ECE0D3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Studio Doré" />
@@ -14,29 +14,98 @@
   <title>Le Studio Doré - Espace Dirigeante</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="config.js"></script>
   <style>
+    :root {
+      --f-ui: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --f-titre: "Bodoni Moda", Didot, "Bodoni MT", Georgia, serif;
+      --f-chiffre: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg: #F6F1EC;
+      --surface: #FFFFFF;
+      --surface-2: #FAF6F2;
+      --rail: #ECE0D3;
+      --rail-texte: #5C4A33;
+      --ink: #2A1F18;
+      --muted: #6E6158;
+      --border: #E7DDD4;
+      --or: #A87A1C;
+      --or-texte: #7E5A10;
+      --or-clair: #FFFCEE;
+      --or-clair-hover: #F5ECCB;
+      --or-fond: #FBF5E8;
+      --or-bord: #E6D3A6;
+      --ok: #2F7A4A;
+      --ok-fond: #E8F3EC;
+      --bad: #A63A3A;
+      --bad-fond: #FBECEC;
+    }
     *, *::before, *::after { box-sizing: border-box; }
     body.embedded-in-hub .hub-only-hide { display: none !important; }
     body.embedded-in-hub .studio-sidebar { display: none !important; }
     body.embedded-in-hub .studio-content-shell { margin-left: 0 !important; }
+    body.embedded-in-hub .mobile-top-tabs { display: flex !important; }
     body.embedded-in-hub header { padding-top: 6px !important; padding-bottom: 4px !important; }
     body.embedded-in-hub header .border-b { padding-bottom: 6px !important; }
-    html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
-    .font-grace { font-family: "Cormorant Garamond", Georgia, serif; }
-    .font-soft { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; background-color: var(--bg); }
+    .font-grace { font-family: var(--f-titre); }
+    .font-soft { font-family: var(--f-ui); }
+    .font-mono-num, .tabular-nums { font-variant-numeric: tabular-nums; }
+    .num-mono { font-family: var(--f-chiffre); font-variant-numeric: tabular-nums; }
     body {
       max-width: 100%;
       overflow-x: clip;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      background-color: #F6F1EC;
-      background-image: radial-gradient(ellipse 85% 36% at 90% 0%, rgba(235, 217, 183, 0.28), transparent 65%),
-                        radial-gradient(ellipse 55% 28% at 8% 6%, rgba(236, 224, 211, 0.34), transparent 60%);
-      color: #2E251F;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+    @media (max-width: 639px) {
+      input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+      .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+    }
+    /* Safari-proof Sticky Top Tab Bar (visible on mobile/tablet & embedded Hub; NEVER pushed to page bottom) */
+    .mobile-top-tabs {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 36;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      background-color: var(--rail);
+      border-bottom: 1px solid #DFCEBC;
+      padding: 8px 12px;
+      width: 100%;
+    }
+    .mobile-top-tabs::-webkit-scrollbar { display: none; }
+    .mobile-tab-pill {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--rail-texte);
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid #DECDBB;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mobile-tab-pill.is-active {
+      background-color: var(--ink);
+      color: var(--or-clair);
+      border-color: var(--ink);
     }
     .studio-sidebar { display: none; }
     @media (min-width: 1024px) {
@@ -47,16 +116,18 @@
         top: 0;
         left: 0;
         bottom: 0;
-        width: 242px;
-        background-color: #ECE0D3;
-        border-right: 1px solid #DFD0BE;
+        width: 244px;
+        background-color: var(--rail);
+        border-right: 1px solid #DFCEBC;
         z-index: 30;
-        padding: 22px 14px 18px;
+        padding: 20px 14px 16px;
+        overflow-y: auto;
       }
       body:not(.embedded-in-hub) .studio-content-shell {
-        margin-left: 242px;
+        margin-left: 244px;
       }
-      body:not(.embedded-in-hub) .desktop-rail-hide {
+      body:not(.embedded-in-hub) .desktop-rail-hide,
+      body:not(.embedded-in-hub) .mobile-top-tabs {
         display: none !important;
       }
     }
@@ -66,55 +137,122 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 13px;
-      border-radius: 14px;
+      padding: 9px 12px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
-      color: #5C4A33;
+      color: var(--rail-texte);
       background: transparent;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       text-align: left;
     }
-    .rail-nav-btn:hover { background-color: rgba(255, 252, 238, 0.55); color: #2E251F; }
+    .rail-nav-btn:hover { background-color: rgba(255, 252, 238, 0.62); color: var(--ink); }
     .rail-nav-btn.is-active {
-      background-color: #FFFCEE;
-      color: #2E251F;
+      background-color: var(--or-clair);
+      color: var(--ink);
       border-color: #D8BE88;
-      box-shadow: 0 4px 14px -8px rgba(168, 122, 28, 0.35);
+      box-shadow: 0 3px 12px -8px rgba(168, 122, 28, 0.42);
     }
     .dore-cream-cta {
-      background: linear-gradient(135deg, #FFFCEE 0%, #F8EED6 100%);
+      background: var(--or-clair);
       border: 1.5px solid #D6BD80;
-      color: #2E251F;
-      box-shadow: 0 8px 22px -12px rgba(168, 122, 28, 0.34);
+      color: var(--ink);
+      box-shadow: 0 4px 16px -10px rgba(168, 122, 28, 0.35);
       transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
-    .dore-cream-cta:hover { border-color: #A87A1C; }
+    .dore-cream-cta:hover { background: var(--or-clair-hover); border-color: var(--or); }
     .dore-cream-cta:active { transform: scale(0.99); }
-    @media (max-width: 639px) {
-      input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
-      .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
-    }
-    .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-aura-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); right: 10px; }
-    .safe-toast { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+    .safe-toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
-      .safe-page-pad { padding-bottom: 5.5rem; }
+      .safe-page-pad { padding-bottom: 4.5rem; }
       .safe-aura-fab { bottom: 24px; right: 24px; }
-      .safe-toast { bottom: 94px; }
+      .safe-toast { bottom: 90px; }
     }
-    .dore-surface { background-color: #FFFFFF; border: 1px solid #EDE6DA; box-shadow: 0 8px 28px -12px rgba(130, 102, 58, 0.09); }
-    .dore-ivory { background-color: #F5EFE6; border: 1px solid #EAE0D0; }
-    .dore-velvet { background: linear-gradient(140deg, #3D3128 0%, #29201A 100%); color: #FAF7F2; box-shadow: 0 12px 28px -12px rgba(46, 37, 31, 0.32); }
-    .dore-champagne { background: linear-gradient(135deg, #FBF5E9 0%, #F3E6CC 100%); border: 1px solid #E5CFA8; color: #2E251F; }
-    .dore-input { background-color: #FCFBF8; border: 1px solid #E6DCCB; color: #2E251F; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-    .dore-input:focus { outline: none; border-color: #C59B57; box-shadow: 0 0 0 3px rgba(197, 155, 87, 0.16); }
-    input[type="range"] { accent-color: #C59B57; height: 26px; }
-    input[type="checkbox"] { accent-color: #9E783B; width: 18px; height: 18px; }
+    .dore-surface { background-color: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 22px -14px rgba(42, 31, 24, 0.10); }
+    .dore-ivory { background-color: var(--surface-2); border: 1px solid var(--border); }
+    .dore-velvet { background: linear-gradient(140deg, #3A2C22 0%, #241A13 100%); color: #FAF7F2; box-shadow: 0 10px 26px -12px rgba(42, 31, 24, 0.35); }
+    .dore-champagne { background: var(--or-fond); border: 1px solid var(--or-bord); color: var(--ink); }
+    .dore-input { background-color: #FFFFFF; border: 1.5px solid var(--border); color: var(--ink); transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+    .dore-input:focus { outline: none; border-color: var(--or); box-shadow: 0 0 0 3px rgba(168, 122, 28, 0.15); }
+    input[type="range"] { accent-color: var(--or); height: 26px; }
+    input[type="checkbox"] { accent-color: var(--or); width: 18px; height: 18px; }
     #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+
+    /* Time-Slot Visual Calendar Agenda (Day & Week Views) */
+    .ts-wrap { position: relative; background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+    .ts-day-grid { display: grid; grid-template-columns: 54px 1fr; position: relative; }
+    .ts-week-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ts-week-grid { display: grid; grid-template-columns: 50px repeat(6, minmax(126px, 1fr)); min-width: 810px; }
+    .ts-hour-col { border-right: 1px solid var(--border); background: var(--surface-2); position: relative; }
+    .ts-hour-lbl { position: absolute; left: 0; right: 6px; text-align: right; font-family: var(--f-chiffre); font-size: 10.5px; font-weight: 600; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+    .ts-col-body { position: relative; border-right: 1px solid #F0E8E0; background: #FFFFFF; }
+    .ts-col-body:last-child { border-right: 0; }
+    .ts-col-body.is-open-day { background: #FFFDFB; }
+    .ts-slot-line { position: absolute; left: 0; right: 0; border-top: 1px solid #EFE7DE; cursor: pointer; transition: background-color 0.12s; }
+    .ts-slot-line.is-half { border-top: 1px dashed #F4EDE5; }
+    .ts-slot-line:hover { background-color: rgba(255, 252, 238, 0.85); }
+    .ts-appt-block {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      border-radius: 11px;
+      padding: 5px 8px;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 1px;
+      text-align: left;
+      border: 1.5px solid #D6BD80;
+      border-left: 4px solid var(--or);
+      background: var(--or-clair);
+      color: var(--ink);
+      box-shadow: 0 3px 10px -6px rgba(42, 31, 24, 0.24);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      z-index: 4;
+    }
+    .ts-appt-block:hover { transform: translateY(-1px); border-color: var(--or); box-shadow: 0 6px 16px -8px rgba(168, 122, 28, 0.42); z-index: 6; }
+    .ts-appt-block.is-validated { background: var(--ok-fond); border-color: #B4D7C0; border-left-color: var(--ok); }
+    .ts-appt-block.is-noshow { background: #F5EFEA; border-color: #DFD5CC; border-left-color: #9E8F83; opacity: 0.65; }
+
+    /* Client List Rows */
+    .cli-list-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .cli-list-row:hover { border-color: var(--or-bord); background: var(--surface-2); }
+    .cli-list-row.is-recontact { background: var(--or-clair); border-color: #E3C98D; }
+    .cli-list-row.is-lost { background: #FDF4F3; border-color: #E8C5C2; }
+    .cli-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--f-titre);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      background: var(--rail);
+      color: var(--rail-texte);
+      border: 1px solid #DECDBB;
+    }
 
     /* Companion Avatar Aura - Cottony Warm Golden Light Orb */
     @keyframes auraFloat {
@@ -191,10 +329,12 @@
     .sub-pill-bar { background-color: #EFE8DC; border: 1px solid #E5DAC7; }
     @media print {
       body * { visibility: hidden !important; }
-      body:not(.printing-bilan) #invoicePrintSheet, body:not(.printing-bilan) #invoicePrintSheet * { visibility: visible !important; }
-      body:not(.printing-bilan) #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+      body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet, body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet * { visibility: visible !important; }
+      body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
       body.printing-bilan #bilanPrintSheet, body.printing-bilan #bilanPrintSheet * { visibility: visible !important; }
       body.printing-bilan #bilanPrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 22px 28px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+      body.printing-voucher #voucherPrintSheet, body.printing-voucher #voucherPrintSheet * { visibility: visible !important; }
+      body.printing-voucher #voucherPrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 32px !important; background: #F6F1EC !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
       .no-print { display: none !important; }
     }
   </style>
@@ -575,70 +715,135 @@
     </div>
   </div>
 
+  <!-- Appointment Detail & Direct Click-to-Cash Modal (Opened when clicking a client slot in Agenda) -->
+  <div id="apptDetailModal" data-backdrop-close="apptDetailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(42,31,24,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="p-4 sm:p-5 pb-3 border-b border-[#E7DDD4] flex items-start justify-between gap-3 shrink-0" style="background:#FAF6F2;">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="adStatusPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold"></span>
+            <span id="adSlotMeta" class="text-xs font-medium num-mono" style="color:#6E6158;"></span>
+          </div>
+          <h2 id="adClientTitle" class="font-grace text-2xl sm:text-3xl font-semibold leading-tight truncate"></h2>
+        </div>
+        <button id="btnCloseApptDetail" type="button" aria-label="Fermer" class="w-9 h-9 flex items-center justify-center text-sm rounded-full cursor-pointer shrink-0" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">&times;</button>
+      </div>
+      <div id="apptDetailBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 text-xs" style="background:#FFFFFF;"></div>
+    </div>
+  </div>
+
+  <!-- Full Dedicated Client Profile Modal (Fiche Cliente Complete) -->
+  <div id="clientDetailModal" data-backdrop-close="clientDetailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(42,31,24,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="p-4 sm:p-5 pb-3 border-b border-[#E7DDD4] flex items-start justify-between gap-3 shrink-0" style="background:#FAF6F2;">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="cdAvatar" class="cli-avatar w-12 h-12 text-lg"></div>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h2 id="cdName" class="font-grace text-2xl sm:text-3xl font-semibold leading-none truncate"></h2>
+              <span id="cdStatusPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold"></span>
+            </div>
+            <div id="cdContactLine" class="text-xs flex flex-wrap items-center gap-2" style="color:#6E6158;"></div>
+          </div>
+        </div>
+        <button id="btnCloseClientDetail" type="button" aria-label="Fermer la fiche" class="w-9 h-9 flex items-center justify-center text-sm rounded-full cursor-pointer shrink-0" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">&times;</button>
+      </div>
+      <div id="clientDetailBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 text-xs" style="background:#FFFFFF;"></div>
+    </div>
+  </div>
+
+  <!-- Printable Gift Voucher PDF Modal (Bon Cadeau Le Studio Dore) -->
+  <div id="voucherPrintModal" data-backdrop-close="voucherPrintModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(42,31,24,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="no-print p-4 pb-3 border-b border-[#E7DDD4] flex items-center justify-between gap-2 shrink-0" style="background:#FAF6F2;">
+        <div>
+          <span class="text-xs font-semibold" style="color:#7E5A10;">Bon cadeau · Le Studio Doré</span>
+          <h2 class="font-grace text-2xl font-semibold leading-tight">Carte prête à offrir (PDF)</h2>
+        </div>
+        <button id="btnCloseVoucherPrint" type="button" aria-label="Fermer" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer shrink-0" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1" style="background:#F6F1EC;">
+        <div id="voucherPrintSheet" class="rounded-3xl p-6 sm:p-8 text-center space-y-5" style="background:linear-gradient(150deg, #FFFDF8 0%, #FBF5E8 52%, #F2E5CF 100%); border:2px solid #D6BD80; color:#2A1F18;"></div>
+      </div>
+      <div class="no-print p-4 border-t border-[#E7DDD4] flex flex-wrap items-center justify-between gap-2 shrink-0" style="background:#FAF6F2;">
+        <span class="text-[11px]" style="color:#6E6158;">Choisis « Enregistrer en PDF » ou fais une capture d’écran.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyVoucherText" type="button" class="touch-btn px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer" style="background:#FFFFFF; color:#2A1F18; border:1px solid #E7DDD4;">Copier SMS</button>
+          <button id="btnPrintVoucher" type="button" class="dore-cream-cta touch-btn px-4 py-2 rounded-full text-xs font-bold cursor-pointer">Imprimer / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Desktop Calm Champagne Navigation Rail (Hidden on mobile & when embedded inside Hub) -->
   <aside id="studioSidebar" class="studio-sidebar hub-only-hide" aria-label="Navigation principale">
-    <div class="flex items-center gap-3 px-2 pb-5 mb-3 border-b border-[#DFD0BE]">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-grace text-lg font-semibold shrink-0" style="background:#2E251F; color:#F4DFB8;">SD</div>
+    <div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-[#DFCEBC]">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-grace text-lg font-semibold shrink-0" style="background:#2A1F18; color:#FFFCEE;">SD</div>
       <div class="min-w-0">
-        <div class="font-grace text-xl font-semibold leading-none truncate" style="color:#2E251F;">Le Studio Doré</div>
-        <div class="text-[11px] font-medium mt-0.5 truncate" style="color:#786552;">La Garde · 0 €/mois</div>
+        <div class="font-grace text-xl font-semibold leading-none truncate" style="color:#2A1F18;">Le Studio Doré</div>
+        <div class="text-[11px] font-medium mt-0.5 truncate" style="color:#6E6158;">La Garde · 0 €/mois</div>
       </div>
     </div>
 
-    <div class="space-y-1.5 flex-1">
-      <button type="button" data-tab="rdv" class="rail-nav-btn nav-btn-rail"><span>Aujourd’hui</span><span id="railBadgeRdv" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(168,122,28,0.14); color:#7E5A10;"></span></button>
-      <button type="button" data-tab="clientes" class="rail-nav-btn nav-btn-rail"><span>Clientes</span><span id="railBadgeClients" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(46,37,31,0.08); color:#5C4A33;"></span></button>
+    <div class="space-y-1 flex-1">
+      <button type="button" data-tab="rdv" class="rail-nav-btn nav-btn-rail"><span>Aujourd’hui</span><span id="railBadgeRdv" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(168,122,28,0.14); color:#7E5A10;"></span></button>
+      <button type="button" data-tab="agenda" class="rail-nav-btn nav-btn-rail"><span>Agenda</span><span id="railBadgeAgenda" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="clientes" class="rail-nav-btn nav-btn-rail"><span>Clientes</span><span id="railBadgeClients" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="historique" class="rail-nav-btn nav-btn-rail"><span>Historique</span><span id="railBadgeHist" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="bons" class="rail-nav-btn nav-btn-rail"><span>Bons cadeaux</span><span id="railBadgeBons" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <div class="my-2 border-t border-[#DFCEBC]"></div>
       <button type="button" data-tab="studio" class="rail-nav-btn nav-btn-rail"><span>Mon studio</span><span id="railBadgeStock" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FBF2E1; color:#9B5814;">Bas</span></button>
-      <button type="button" data-tab="croissance" class="rail-nav-btn nav-btn-rail"><span>Croissance</span><span id="railBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(46,37,31,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="croissance" class="rail-nav-btn nav-btn-rail"><span>Croissance</span><span id="railBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
       <button type="button" data-tab="reglages" class="rail-nav-btn nav-btn-rail"><span>Réglages</span></button>
     </div>
 
-    <div class="pt-4 mt-4 border-t border-[#DFD0BE] space-y-2 text-xs">
+    <div class="pt-3 mt-3 border-t border-[#DFCEBC] space-y-2 text-xs">
       <button id="btnRailQuickCash" type="button" class="dore-cream-cta w-full py-2.5 px-3.5 rounded-xl font-bold cursor-pointer text-center">Encaisser (3 touches)</button>
-      <button id="btnOpenTutoRail" type="button" class="w-full py-2 px-3 rounded-xl font-semibold cursor-pointer text-left" style="background:rgba(255,255,255,0.55); color:#7E5A10; border:1px solid #DFD0BE;">? Guide visuel</button>
-      <a href="../jade-frediani/hub.html" class="block w-full py-2 px-3 rounded-xl font-semibold text-center" style="background:#2E251F; color:#F4DFB8; text-decoration:none;">Hub Mannequin &amp; Ongles</a>
+      <button id="btnOpenTutoRail" type="button" class="w-full py-2 px-3 rounded-xl font-semibold cursor-pointer text-left" style="background:rgba(255,255,255,0.6); color:#7E5A10; border:1px solid #DFCEBC;">? Guide visuel</button>
+      <a href="../jade-frediani/hub.html" class="block w-full py-2 px-3 rounded-xl font-semibold text-center" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;">Hub Mannequin &amp; Ongles</a>
     </div>
   </aside>
 
   <div class="studio-content-shell">
-  <header class="pt-3 pb-1.5 sm:pt-5 sm:pb-2 w-full">
+  <header class="pt-3 pb-1.5 sm:pt-4 sm:pb-2 w-full" style="background:#F6F1EC;">
     <div class="max-w-5xl w-full mx-auto px-3.5 sm:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3.5 pb-3 sm:pb-4 border-b border-[#E5D9CA]">
-        <div class="flex items-center sm:items-start justify-between gap-2 min-w-0">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#111111; color:#F4DFB8; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
-              <span class="desktop-rail-hide inline-flex items-center gap-1 text-xs font-medium" style="color:#9E783B;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#C59B57" stroke-width="1.5"/></svg>
-                Le Studio Doré
-              </span>
-              <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#ECE0D3; color:#5C4A33;"></span>
-              <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
-              <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex desktop-rail-hide items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;">? Guide visuel</button>
-            </div>
-            <div class="hub-only-hide flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <h1 class="font-grace text-[28px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
-                Bonjour <em class="italic font-normal" style="color:#A87A1C;">Jade</em>
-              </h1>
-              <span id="headerTodayDate" class="text-xs font-medium capitalize" style="color:#786B5E;"></span>
-            </div>
+      <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#E7DDD4]">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
+            <span class="desktop-rail-hide inline-flex items-center gap-1 text-xs font-semibold" style="color:#7E5A10;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#A87A1C" stroke-width="1.6"/></svg>
+              Le Studio Doré
+            </span>
+            <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#ECE0D3; color:#5C4A33;"></span>
+            <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;"></button>
           </div>
-          <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-            <button id="btnOpenTutoMobile" type="button" class="touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;">? Guide</button>
-            <button type="button" data-tab="reglages" aria-label="Réglages" class="nav-btn touch-btn w-10 h-10 rounded-full cursor-pointer border border-[#E6DCCB]" style="background:#FFFFFF; color:#786B5E;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          <div class="hub-only-hide flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 class="font-grace text-[26px] sm:text-4xl font-semibold tracking-tight leading-none" style="color:#2A1F18;">
+              Bonjour <em class="italic font-normal" style="color:#A87A1C;">Jade</em>
+            </h1>
+            <span id="headerTodayDate" class="text-xs font-medium capitalize" style="color:#6E6158;"></span>
           </div>
         </div>
-
-        <nav class="hidden sm:flex desktop-rail-hide items-center gap-1 p-1.5 rounded-full dore-surface shrink-0">
-          <button type="button" data-tab="rdv" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Aujourd’hui</button>
-          <button type="button" data-tab="clientes" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Clientes</button>
-          <button type="button" data-tab="studio" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mon studio</button>
-          <button type="button" data-tab="croissance" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Croissance</button>
-          <button type="button" data-tab="reglages" aria-label="Réglages" title="Réglages & Synchro" class="nav-btn w-9 h-9 flex items-center justify-center rounded-full cursor-pointer transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-        </nav>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex desktop-rail-hide items-center gap-1 text-xs px-3 py-1.5 rounded-full font-semibold cursor-pointer transition" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
+          <button id="btnOpenTutoMobile" type="button" class="sm:hidden touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
+        </div>
       </div>
     </div>
   </header>
+
+  <!-- Safari-Proof Sticky Top Tab Bar (Always visible at top on Mobile/Tablet & inside Hub iframe) -->
+  <nav id="mobileTopTabBar" class="mobile-top-tabs" aria-label="Onglets Le Studio Doré">
+    <button type="button" data-tab="rdv" class="mobile-tab-pill nav-btn-top">Aujourd’hui</button>
+    <button type="button" data-tab="agenda" class="mobile-tab-pill nav-btn-top">Agenda</button>
+    <button type="button" data-tab="clientes" class="mobile-tab-pill nav-btn-top">Clientes</button>
+    <button type="button" data-tab="historique" class="mobile-tab-pill nav-btn-top">Historique</button>
+    <button type="button" data-tab="bons" class="mobile-tab-pill nav-btn-top">Bons</button>
+    <button type="button" data-tab="studio" class="mobile-tab-pill nav-btn-top">Studio</button>
+    <button type="button" data-tab="croissance" class="mobile-tab-pill nav-btn-top">Croissance</button>
+    <button type="button" data-tab="reglages" class="mobile-tab-pill nav-btn-top">Réglages</button>
+  </nav>
 
   <main class="max-w-5xl w-full mx-auto px-3.5 pt-3 safe-page-pad sm:px-8 sm:pt-5 space-y-4 sm:space-y-6 min-w-0">
 
@@ -710,8 +915,9 @@
             <div class="font-grace text-2xl font-medium leading-tight" style="color:#2E251F;">Planning &amp; carnet</div>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button id="btnQuickNewRdv" type="button" class="touch-btn flex-1 px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouveau RDV</button>
-            <button id="btnQuickNewClient" type="button" class="touch-btn flex-1 px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2E251F; border:1px solid #E5D9C5;">+ Nouvelle cliente</button>
+            <button id="btnQuickOpenAgenda" type="button" class="touch-btn flex-1 px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Agenda créneaux</button>
+            <button id="btnQuickNewRdv" type="button" class="touch-btn px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2A1F18; border:1px solid #E7DDD4;">+ RDV</button>
+            <button id="btnQuickNewClient" type="button" class="touch-btn px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2A1F18; border:1px solid #E7DDD4;">+ Cliente</button>
           </div>
         </div>
       </div>
@@ -1031,33 +1237,166 @@
       </div>
     </section>
 
-    <section id="tab-clientes" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
-      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
-        <div id="clientsHeaderActions" class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">100 % propriété de Jade · Mis à jour à chaque RDV</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Mon carnet clientes</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Notes couleurs &amp; préférences, historique automatique, relance SMS au rythme de 3 semaines et suivi des clientes perdues (&gt; 45 j).</p></div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnExportClientsCsv" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Exporter (CSV)</button><button id="btnToggleAddClient" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle cliente</button></div>
+    <!-- NEW TAB: VISUAL TIME-SLOT AGENDA (Jour / Semaine / Mois with Direct Click-to-Cash) -->
+    <section id="tab-agenda" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <h2 class="font-grace text-2xl sm:text-3xl font-semibold tracking-tight leading-none">Agenda à créneaux</h2>
+            <p class="text-xs" style="color:#6E6158;">Touche une cliente sur son créneau pour l’encaisser directement (ou touche un créneau libre pour ajouter un RDV).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex p-0.5 rounded-full text-xs" style="background:#ECE0D3; border:1px solid #DFCEBC;">
+              <button type="button" data-ts-mode="day" class="ts-mode-btn min-h-[34px] px-3.5 py-1 rounded-full font-semibold cursor-pointer transition">Jour</button>
+              <button type="button" data-ts-mode="week" class="ts-mode-btn min-h-[34px] px-3.5 py-1 rounded-full font-semibold cursor-pointer transition">Semaine</button>
+              <button type="button" data-ts-mode="month" class="ts-mode-btn min-h-[34px] px-3.5 py-1 rounded-full font-semibold cursor-pointer transition">Mois</button>
+            </div>
+            <button id="btnAgendaNewRdv" type="button" class="dore-cream-cta touch-btn text-xs px-4 py-2 rounded-full font-bold cursor-pointer">+ Nouveau RDV</button>
+          </div>
         </div>
-        <form id="clientForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <div class="flex items-center gap-1.5">
+            <button id="btnTsPrev" type="button" class="touch-btn w-9 h-9 rounded-full font-bold cursor-pointer" style="background:#FAF6F2; border:1px solid #E7DDD4;">&lsaquo;</button>
+            <strong id="tsRangeLabel" class="font-grace text-xl sm:text-2xl font-semibold capitalize px-1.5"></strong>
+            <button id="btnTsNext" type="button" class="touch-btn w-9 h-9 rounded-full font-bold cursor-pointer" style="background:#FAF6F2; border:1px solid #E7DDD4;">&rsaquo;</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button id="btnTsToday" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">Aujourd’hui</button>
+            <button id="btnTsNextBooked" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">Prochain RDV</button>
+            <span id="tsDaySummaryPill" class="px-3 py-1.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#2A1F18;"></span>
+          </div>
+        </div>
+
+        <!-- Quick horizontal day strip for mobile Day mode -->
+        <div id="tsDayStrip" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Inline Quick Add RDV Form inside Agenda -->
+        <form id="agendaNewApptForm" class="hidden p-4 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-3 items-end text-xs min-w-0" style="background:#FAF6F2; border:1.5px solid #D6BD80;">
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Cliente</span><input id="inAgClient" list="clientsDatalist" type="text" required placeholder="Prénom Nom" class="dore-input w-full px-3 py-2 rounded-xl" /></label>
+          <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Prestation</span><select id="inAgService" class="dore-input w-full px-3 py-2 rounded-xl font-medium"></select></label>
+          <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Date</span><input id="inAgDate" type="date" required class="dore-input w-full px-2.5 py-2 rounded-xl num-mono" /></label>
+          <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Heure</span><input id="inAgTime" type="time" value="10:00" class="dore-input w-full px-2.5 py-2 rounded-xl num-mono" /></label>
+          <div class="col-span-2 sm:col-span-1 flex items-center gap-1.5">
+            <button id="btnCancelAgForm" type="button" class="touch-btn px-3 py-2 rounded-full cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">&times;</button>
+            <button type="submit" class="touch-btn flex-1 px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Ajouter</button>
+          </div>
+        </form>
+
+        <!-- Time-Slot Grid Canvas (Day / Week / Month rendered here) -->
+        <div id="tsCalendarHost" class="min-w-0"></div>
+      </div>
+    </section>
+
+    <section id="tab-clientes" class="tab-panel hidden space-y-4 sm:space-y-5 min-w-0">
+      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div id="clientsHeaderActions" class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-semibold" style="background:#ECE0D3; color:#5C4A33;">100 % propriété de Jade · Touche une cliente pour ouvrir sa fiche</span><h2 class="font-grace text-2xl sm:text-3xl font-semibold tracking-tight">Mes clientes</h2></div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnExportClientsCsv" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#2A1F18; border:1px solid #E7DDD4;">Exporter CSV</button><button id="btnToggleAddClient" type="button" class="dore-cream-cta touch-btn text-xs px-4 py-2 rounded-full font-bold cursor-pointer">+ Nouvelle cliente</button></div>
+        </div>
+        <div id="clientsStatsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+        <form id="clientForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF6F2; border:1.5px solid #D6BD80;">
           <input id="inCliId" type="hidden" value="" />
-          <div class="flex items-center justify-between"><strong id="cliFormTitle" class="text-sm">Ajouter une cliente</strong><button id="btnCloseCliForm" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Fermer &times;</button></div>
+          <div class="flex items-center justify-between"><strong id="cliFormTitle" class="text-sm">Ajouter une cliente</strong><button id="btnCloseCliForm" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">Fermer &times;</button></div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prénom &amp; Nom</span><input id="inCliName" type="text" required placeholder="Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
-            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Téléphone ou Instagram</span><input id="inCliContact" type="text" placeholder="06 12 34 56 78 / @camille" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
-            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;"></select></label>
-            <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Anniversaire (JJ/MM · opt.)</span><input id="inCliBirthday" type="text" maxlength="5" placeholder="ex. 14/05" class="dore-input w-full px-3 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Prénom &amp; Nom</span><input id="inCliName" type="text" required placeholder="Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Téléphone ou Instagram</span><input id="inCliContact" type="text" placeholder="06 12 34 56 78 / @camille" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2.5 rounded-xl"></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Anniversaire (JJ/MM · opt.)</span><input id="inCliBirthday" type="text" maxlength="5" placeholder="ex. 14/05" class="dore-input w-full px-3 py-2.5 rounded-xl num-mono" /></label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <label class="sm:col-span-2 space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
-            <label class="space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Rythme de relance</span><select id="inCliRhythm" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="2">2 semaines</option><option value="3" selected>3 semaines</option><option value="4">4 semaines</option><option value="5">5 semaines</option><option value="6">6 semaines</option></select></label>
-            <label class="space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Parrainée par (opt. · −10 %)</span><input id="inCliReferrer" list="clientsDatalist" type="text" placeholder="ex. Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="sm:col-span-2 space-y-1 block min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+            <label class="space-y-1 block min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Rythme de relance</span><select id="inCliRhythm" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium"><option value="2">2 semaines</option><option value="3" selected>3 semaines</option><option value="4">4 semaines</option><option value="5">5 semaines</option><option value="6">6 semaines</option></select></label>
+            <label class="space-y-1 block min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Parrainée par / Source</span><input id="inCliReferrer" list="clientsDatalist" type="text" placeholder="ex. Bouche-à-oreille / Camille" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
           </div>
-          <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
+          <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Enregistrer la fiche</button></div>
         </form>
         <div id="clientsFilterRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
-          <input id="inClientSearch" type="text" placeholder="Nom, teinte, téléphone…" class="dore-input w-full sm:flex-1 min-w-0 px-4 py-2.5 rounded-full" />
-          <div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" data-cli-filter="all" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" id="btnFilterRelance"></button><button type="button" data-cli-filter="lost" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" id="btnFilterLost"></button></div>
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input id="inClientSearch" type="text" placeholder="Rechercher nom, téléphone, note…" class="dore-input flex-1 min-w-0 px-4 py-2 rounded-full" />
+            <select id="selClientSort" aria-label="Trier les clientes" class="dore-input px-3 py-2 rounded-full font-semibold shrink-0">
+              <option value="recent">Dernière visite</option>
+              <option value="name">Nom A-Z</option>
+              <option value="spent">Meilleur CA</option>
+              <option value="visits">Plus de visites</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" data-cli-filter="all" class="cli-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" id="btnFilterRelance"></button><button type="button" data-cli-filter="lost" class="cli-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" id="btnFilterLost"></button></div>
         </div>
-        <div id="clientsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0"></div>
+        <div id="clientsGrid" class="space-y-2 min-w-0"></div>
+      </div>
+    </section>
+
+    <!-- NEW TAB: DEDICATED HISTORIQUE DES ENCAISSEMENTS -->
+    <section id="tab-historique" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <h2 class="font-grace text-2xl sm:text-3xl font-semibold tracking-tight leading-none">Historique des encaissements</h2>
+            <p class="text-xs" style="color:#6E6158;">Tous tes encaissements classés par jour et par moyen de paiement. Touche un nom pour ouvrir la fiche cliente.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnHistExportCsv" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#2A1F18; border:1px solid #E7DDD4;">Exporter CSV</button>
+            <button id="btnHistQuickCash" type="button" class="dore-cream-cta touch-btn text-xs px-4 py-2 rounded-full font-bold cursor-pointer">+ Encaisser</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs min-w-0">
+          <select id="selHistMonth" aria-label="Filtrer par mois" class="dore-input px-3.5 py-2 rounded-full font-semibold shrink-0"></select>
+          <input id="inHistSearch" type="text" placeholder="Filtrer cliente, prestation, n°…" class="dore-input flex-1 min-w-0 px-4 py-2 rounded-full" />
+        </div>
+
+        <div id="histPayFilterRow" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+        <div id="histSummaryStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+
+        <div id="histPaySplitBar" class="p-3.5 rounded-2xl space-y-2 text-xs" style="background:#FAF6F2; border:1px solid #E7DDD4;"></div>
+
+        <div id="histGroupedList" class="space-y-4 min-w-0"></div>
+      </div>
+    </section>
+
+    <!-- NEW TAB: DEDICATED BONS CADEAUX & AVOIRS -->
+    <section id="tab-bons" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <h2 class="font-grace text-2xl sm:text-3xl font-semibold tracking-tight leading-none">Bons cadeaux &amp; Avoirs</h2>
+            <p class="text-xs" style="color:#6E6158;">Émets une carte cadeau dorée prête à offrir (PDF ou SMS), suis les soldes actifs et déduis-les en 1 touche le jour du rendez-vous.</p>
+          </div>
+          <button id="btnToggleVoucherForm" type="button" class="dore-cream-cta touch-btn text-xs px-4 py-2 rounded-full font-bold cursor-pointer shrink-0">+ Nouveau bon cadeau</button>
+        </div>
+
+        <div id="voucherStatsStrip" class="grid grid-cols-3 gap-2.5 text-xs"></div>
+
+        <form id="voucherForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF6F2; border:1.5px solid #D6BD80;">
+          <div class="flex items-center justify-between"><strong class="text-sm">Créer un bon cadeau Le Studio Doré</strong><button id="btnCancelVoucherForm" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">Fermer &times;</button></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Prestation ou montant libre</span><select id="inVouchPreset" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Montant (€)</span><input id="inVouchAmt" type="number" min="5" step="1" required value="50" class="dore-input w-full px-3 py-2.5 rounded-xl font-bold num-mono" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Offert par (acheteur)</span><input id="inVouchBuyer" list="clientsDatalist" type="text" required placeholder="Ex. Manon B." class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Pour (bénéficiaire)</span><input id="inVouchRecipient" list="clientsDatalist" type="text" required placeholder="Ex. Clara L." class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Paiement</span><select id="inVouchPay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Date d’émission</span><input id="inVouchDate" type="date" class="dore-input w-full px-2.5 py-2.5 rounded-xl num-mono" /></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Validité</span><select id="inVouchMonths" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"><option value="3">3 mois</option><option value="6" selected>6 mois</option><option value="12">12 mois</option></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Mot personnalisé (opt.)</span><input id="inVouchNote" type="text" placeholder="Joyeux anniversaire !" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="chkVouchRecordLedger" type="checkbox" checked class="cursor-pointer shrink-0" /><span>Enregistrer l’encaissement dans l’Historique &amp; Livre des recettes</span></label>
+            <button type="submit" class="touch-btn px-5 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Créer &amp; voir la carte PDF</button>
+          </div>
+        </form>
+
+        <div id="voucherFilterRow" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" data-vouch-filter="active" class="vouch-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">Actifs</button>
+          <button type="button" data-vouch-filter="used" class="vouch-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">Utilisés</button>
+          <button type="button" data-vouch-filter="expired" class="vouch-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">Expirés</button>
+          <button type="button" data-vouch-filter="all" class="vouch-filter-btn touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">Tous</button>
+        </div>
+
+        <div id="vouchersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0"></div>
       </div>
     </section>
 
@@ -1322,17 +1661,10 @@
   </main>
   </div>
 
-  <nav class="sm:hidden fixed safe-bottom-nav left-2.5 right-2.5 grid grid-cols-4 gap-1 p-1.5 rounded-2xl z-30 shadow-xl" style="background:rgba(255,255,255,0.97); backdrop-filter:blur(12px); border:1px solid #E8DFD1;">
-    <button type="button" data-tab="rdv" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Aujourd’hui</span></button>
-    <button type="button" data-tab="clientes" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Clientes</span></button>
-    <button type="button" data-tab="studio" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg><span>Studio</span></button>
-    <button type="button" data-tab="croissance" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg><span>Croissance</span></button>
-  </nav>
-
   <script>
     const STORAGE_KEY = 'studio_dore_cockpit_v4';
     const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
-    const PAYMENT_METHODS = ['Wero', 'Espèces', 'PayPal', 'Chèque', 'CB', 'Virement'];
+    const PAYMENT_METHODS = ['Wero', 'Espèces', 'PayPal', 'Chèque', 'CB', 'Virement', 'Bon cadeau'];
     const DEFAULT_PAY = 'Wero';
     const QUICK_OPTIONS = [
       { id: 'naturel', name: 'Naturel', price: 0, minutes: 0 },
@@ -1480,6 +1812,8 @@
       if (!Array.isArray(st.waitlist)) st.waitlist = st.isDemo ? defaultWaitlist() : [];
       if (!Array.isArray(st.ledger)) st.ledger = [];
       if (!Array.isArray(st.expenses)) st.expenses = st.isDemo ? defaultExpenses() : [];
+      if (!Array.isArray(st.vouchers)) st.vouchers = [];
+      if (typeof st.voucherSeq !== 'number' || isNaN(st.voucherSeq)) st.voucherSeq = st.vouchers.length;
       if (typeof st.invoiceSeq !== 'number' || isNaN(st.invoiceSeq)) st.invoiceSeq = st.ledger.length;
       if (!st.settings) st.settings = { status: 'micro', targetHours: 20, targetHourly: 52 };
       if (!st.settings.bizName) st.settings.bizName = 'Le Studio Doré - Jade';
@@ -1548,7 +1882,11 @@
       });
     }
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
-    let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'cal', rdvPeriodMode = 'all', nailCalYear = new Date().getFullYear(), nailCalMonth = new Date().getMonth(), nailCalSelectedDay = '', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, currentBilanText = '', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
+    let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'cal', rdvPeriodMode = 'all', nailCalYear = new Date().getFullYear(), nailCalMonth = new Date().getMonth(), nailCalSelectedDay = '', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', clientSort = 'recent', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, currentBilanText = '', currentVoucherText = '', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
+    let tsViewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'day' : 'week';
+    let tsFocusDate = '', openApptDetailId = null, openClientDetailId = null;
+    let adCashState = { optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY, editing: false };
+    let histMonthFilter = 'AUTO', histPayFilter = 'ALL', histSearch = '', voucherFilter = 'active';
     const KPI_PREF_KEY = 'studio_dore_hide_kpis';
     let kpisHidden = localStorage.getItem(KPI_PREF_KEY) === '1';
     const esc = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1582,7 +1920,7 @@
     function snapshotState() { return JSON.stringify(appState); }
 
     // Modal Lifecycle Helpers (Backdrop + Escape + Body Scroll Lock)
-    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal', 'bilanModal', 'quickCashModal'];
+    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal', 'bilanModal', 'quickCashModal', 'apptDetailModal', 'clientDetailModal', 'voucherPrintModal'];
     let tomorrowRemExpanded = false, qcState = { serviceId: 's_gel', optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY };
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'));
@@ -1596,7 +1934,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (typeof tourActive !== 'undefined' && tourActive) { closeVisualTour(); return; }
-      ['quickCashModal', 'bilanModal', 'invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
+      ['voucherPrintModal', 'clientDetailModal', 'apptDetailModal', 'quickCashModal', 'bilanModal', 'invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModalById(id);
       });
     });
@@ -2042,8 +2380,8 @@
       const lowBanner = document.getElementById('lowStockBanner');
       if (lowItems.length > 0) { lowBanner.classList.remove('hidden'); document.getElementById('lowStockText').innerHTML = `<strong>Réassort (${lowItems.length}) :</strong> ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} p.)`).join(' · ')}`; } else lowBanner.classList.add('hidden');
 
-      document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2E251F' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FAF7F2' : '#786B5E'; });
-      document.querySelectorAll('.nav-btn-rail').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === activeTab));
+      document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2A1F18' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FFFCEE' : '#6E6158'; });
+      document.querySelectorAll('.nav-btn-rail, .nav-btn-top').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === activeTab));
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
 
       const hDateEl = document.getElementById('headerTodayDate');
@@ -2051,8 +2389,12 @@
 
       const pendingAllCount = appState.appointments.filter((a) => a.status === 'pending').length;
       const activeWaitlist = (appState.waitlist || []).filter((w) => w.status === 'waiting');
+      const activeVouchCount = (appState.vouchers || []).filter((v) => getVoucherStatus(v) === 'active').length;
       const rBadgeRdv = document.getElementById('railBadgeRdv'); if (rBadgeRdv) rBadgeRdv.textContent = String(pendingAllCount);
+      const rBadgeAg = document.getElementById('railBadgeAgenda'); if (rBadgeAg) rBadgeAg.textContent = String(pendingAllCount);
       const rBadgeCli = document.getElementById('railBadgeClients'); if (rBadgeCli) rBadgeCli.textContent = String((appState.clients || []).length);
+      const rBadgeHi = document.getElementById('railBadgeHist'); if (rBadgeHi) rBadgeHi.textContent = String((appState.ledger || []).length);
+      const rBadgeBo = document.getElementById('railBadgeBons'); if (rBadgeBo) rBadgeBo.textContent = String(activeVouchCount);
       const rBadgeStk = document.getElementById('railBadgeStock'); if (rBadgeStk) rBadgeStk.classList.toggle('hidden', lowItems.length === 0);
       const rBadgeGo = document.getElementById('railBadgeGo'); if (rBadgeGo) rBadgeGo.textContent = `${m.goCount}/4`;
       document.getElementById('btnSubRdvQueue').textContent = pendingAllCount > 0 ? `Planning (${pendingAllCount})` : 'Planning';
@@ -2250,11 +2592,11 @@
                 <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                   <div class="px-2.5 py-1.5 rounded-xl text-center shrink-0 tabular-nums" style="background:#FFFFFF; border:1px solid #EAE0D0;"><div class="font-semibold">${esc(a.time || '-')}</div><div class="text-[11px]" style="color:#9E783B;">${fmtDateFr(a.date)}</div></div>
                   <div class="min-w-0 flex-1">
-                    <div class="font-semibold text-sm truncate">${esc(a.clientName)}</div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs mt-0.5" style="color:#786B5E;">
-                      <span class="font-medium" style="color:#5C4F43;">${esc(svc ? svc.name : 'Prestation')}${a.extraArt ? ' + Art' : ''}</span>
-                      <span class="tabular-nums font-semibold" style="color:#2E251F;">· ${fmt(totPrice)}</span>
-                      <span class="tabular-nums text-[11px]">· ${totMin} min</span>
+                    <button type="button" data-open-appt-detail="${a.id}" class="font-semibold text-sm truncate text-left hover:underline cursor-pointer" style="color:#2A1F18; background:none; border:0; padding:0;">${esc(a.clientName)}</button>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs mt-0.5" style="color:#6E6158;">
+                      <span class="font-medium" style="color:#5C4A33;">${esc(svc ? svc.name : 'Prestation')}${a.extraArt ? ' + Art' : ''}</span>
+                      <span class="num-mono font-semibold" style="color:#2A1F18;">· ${fmt(totPrice)}</span>
+                      <span class="num-mono text-[11px]">· ${totMin} min</span>
                     </div>
                   </div>
                   <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="sm:hidden touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
@@ -2432,7 +2774,7 @@
             const fav = appState.services.find((x) => x.id === c.favoriteServiceId);
             return `<div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:${st.isLost ? '#FBF3F2' : '#FFFCEE'}; border:1px solid ${st.isLost ? '#E8C5C2' : '#E5CFA8'};">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5"><strong class="truncate">${esc(c.name)}</strong><span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0" style="background:#FFFFFF; color:${st.isLost ? '#A04444' : '#8A6225'};">${st.dAgo} j</span></div>
+                <div class="flex items-center gap-1.5"><button type="button" data-open-client="${c.id}" class="font-bold truncate text-left hover:underline cursor-pointer" style="background:none; border:0; padding:0; color:#2A1F18;">${esc(c.name)}</button><span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0" style="background:#FFFFFF; color:${st.isLost ? '#A04444' : '#8A6225'};">${st.dAgo} j</span></div>
                 <div class="text-[11px] truncate mt-0.5" style="color:#786B5E;">${fav ? esc(fav.name) : 'Habituée'} · rythme ${c.rhythmWeeks || 3} sem.</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -2447,41 +2789,63 @@
       document.getElementById('btnFilterRelance').textContent = `À recontacter (${recontactCli.length})`;
       const btnLost = document.getElementById('btnFilterLost');
       if (btnLost) btnLost.textContent = `Perdues > 45 j (${lostCli.length})`;
-      document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2E251F' : '#F5EFE6'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
+      const cliStatsEl = document.getElementById('clientsStatsStrip');
+      if (cliStatsEl) {
+        const totCliCa = appState.clients.reduce((a, c) => a + Number(c.totalSpent || 0), 0);
+        const totCliVis = appState.clients.reduce((a, c) => a + Number(c.visits || 0), 0);
+        cliStatsEl.innerHTML = `
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Total clientes</div><div class="text-lg font-bold num-mono mt-0.5">${appState.clients.length}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FFFCEE; border:1px solid #E6D3A6;"><div class="text-[11px]" style="color:#7E5A10;">À recontacter (3 sem.)</div><div class="text-lg font-bold num-mono mt-0.5" style="color:#7E5A10;">${recontactCli.length}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FBECEC; border:1px solid #EBC6C6;"><div class="text-[11px]" style="color:#A63A3A;">Perdues (&gt; 45 j)</div><div class="text-lg font-bold num-mono mt-0.5" style="color:#A63A3A;">${lostCli.length}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">CA fidélité · ${totCliVis} vis.</div><div class="text-lg font-bold num-mono mt-0.5">${fmt(totCliCa)}</div></div>`;
+      }
+      document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2A1F18' : '#ECE0D3'; b.style.color = act ? '#FFFCEE' : '#5C4A33'; });
       const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => {
         const st = getClientRecontactState(c, upcomingCliSet);
         if (clientFilter === 'relance' && !st.isRecontact) return false;
         if (clientFilter === 'lost' && !st.isLost) return false;
         if (!q) return true;
         return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q);
-      }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
-      const curMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
-      const referralMap = new Map();
-      appState.clients.forEach((cl) => {
-        const refKey = norm(cl.referredBy || '');
-        if (!refKey) return;
-        if (!referralMap.has(refKey)) referralMap.set(refKey, []);
-        referralMap.get(refKey).push(cl.name);
+      }).sort((a, b) => {
+        if (clientSort === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'fr');
+        if (clientSort === 'spent') return Number(b.totalSpent || 0) - Number(a.totalSpent || 0);
+        if (clientSort === 'visits') return Number(b.visits || 0) - Number(a.visits || 0);
+        return (b.lastVisit || '').localeCompare(a.lastVisit || '');
       });
-      document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente dans ce filtre.</div>` : filteredClients.map((c) => {
+      const getInitials = (nm) => { const p = String(nm || '?').trim().split(/\s+/); return ((p[0] || '')[0] || '?').toUpperCase() + ((p[1] || '')[0] || '').toUpperCase(); };
+      document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="p-6 text-center text-xs rounded-2xl" style="background:#FAF6F2; color:#6E6158;">Aucune cliente dans ce filtre.</div>` : filteredClients.map((c) => {
         const st = getClientRecontactState(c, upcomingCliSet);
-        const dAgo = st.dAgo, needsRelance = st.isRecontact || st.isLost;
-        const statusLabel = st.hasUpcoming ? 'RDV prévu' : (dAgo === null ? 'Nouvelle' : (st.isLost ? `Perdue (${dAgo} j)` : (st.isRecontact ? `À recontacter (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`))));
+        const dAgo = st.dAgo, vCnt = Number(c.visits || 0), avgBasket = vCnt > 0 ? Math.round(Number(c.totalSpent || 0) / vCnt) : 0;
+        const statusLabel = st.hasUpcoming ? 'RDV prévu' : (dAgo === null ? 'Nouvelle' : (st.isLost ? `Perdue · ${dAgo} j` : (st.isRecontact ? `À recontacter · ${dAgo} j` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`))));
         const fav = appState.services.find((x) => x.id === c.favoriteServiceId);
-        const phone = extractPhoneDigits(c.contact);
-        const contactHtml = phone ? `<a href="tel:${esc(phone)}" class="underline" style="color:#786B5E;">${esc(c.contact)}</a>` : esc(c.contact || 'Contact non renseigné');
-        const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name, st.isLost))}` : '';
-        const bdayParts = String(c.birthday || '').split('/');
-        const isBdayMonth = bdayParts.length === 2 && bdayParts[1].padStart(2, '0') === curMonthStr;
-        const bdaySmsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildBirthdaySmsText(c.name))}` : '';
-        const referredFriends = referralMap.get(norm(c.name)) || [];
-        const refSmsHref = (phone && referredFriends.length > 0) ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildReferralThanksSmsText(c.name, referredFriends[referredFriends.length - 1]))}` : '';
-        const vCnt = Number(c.visits || 0), loyMod = vCnt % 10, loyReward = vCnt > 0 && loyMod === 0, loyDisplay = loyReward ? 10 : loyMod;
-        const cardBg = st.isLost ? '#FBF3F2' : (st.isRecontact ? '#FFFCEE' : '#FAF7F2');
-        const cardBd = st.isLost ? '#E8C5C2' : (st.isRecontact ? '#E5C68C' : '#EDE6DA');
-        const pillBg = st.isLost ? '#F9ECEB' : (st.isRecontact ? '#FFFFFF' : '#EAF3EE');
-        const pillCol = st.isLost ? '#A04444' : (st.isRecontact ? '#9B5814' : '#2F6B54');
-        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${cardBg}; border:1px solid ${cardBd};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full" style="background:#FFFFFF; color:#786B5E; border:1px solid #EAE0D0;">${c.rhythmWeeks || 3} sem.</span>${referredFriends.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;" title="A parrainé : ${esc(referredFriends.join(', '))}">Marraine (${referredFriends.length})</span>` : ''}${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}${c.referredBy ? `<span class="text-[11px]" style="color:#9E783B;">· Parrainée par ${esc(c.referredBy)}</span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${pillBg}; color:${pillCol}; border:1px solid ${st.isRecontact ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${referredFriends.length > 0 && refSmsHref ? `<a href="${refSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</a>` : (referredFriends.length > 0 ? `<button type="button" data-cli-ref-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</button>` : '')}${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">&times;</button></div></div></div>`;
+        const rowCls = st.isLost ? 'cli-list-row is-lost' : (st.isRecontact ? 'cli-list-row is-recontact' : 'cli-list-row');
+        const pillBg = st.isLost ? '#FBECEC' : (st.isRecontact ? '#FFFFFF' : (st.hasUpcoming ? '#E8F3EC' : '#F6F1EC'));
+        const pillCol = st.isLost ? '#A63A3A' : (st.isRecontact ? '#7E5A10' : (st.hasUpcoming ? '#2F7A4A' : '#6E6158'));
+        return `<button type="button" data-open-client="${c.id}" class="${rowCls}">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="cli-avatar">${esc(getInitials(c.name))}</div>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-sm font-semibold truncate" style="color:#2A1F18;">${esc(c.name)}</strong>
+                <span class="text-[10.5px] px-2 py-0.5 rounded-full font-semibold shrink-0" style="background:${pillBg}; color:${pillCol}; border:1px solid ${st.isRecontact ? '#D6BD80' : 'transparent'};">${statusLabel}</span>
+              </div>
+              <div class="text-[11.5px] truncate" style="color:#6E6158;">
+                ${esc(c.contact || 'Sans tél.')}${fav ? ` · ${esc(fav.name)}` : ''} · rythme ${c.rhythmWeeks || 3} sem.${c.lastVisit ? ` · dern. ${fmtDateFr(c.lastVisit)}` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 text-right">
+            <div class="hidden sm:block">
+              <div class="text-xs font-bold num-mono" style="color:#2A1F18;">${fmt(c.totalSpent || 0)}</div>
+              <div class="text-[10.5px] num-mono" style="color:#6E6158;">${plural(vCnt, 'visite', 'visites')}${avgBasket > 0 ? ` · moy. ${fmt(avgBasket)}` : ''}</div>
+            </div>
+            <div class="sm:hidden">
+              <div class="text-xs font-bold num-mono" style="color:#2A1F18;">${fmt(c.totalSpent || 0)}</div>
+              <div class="text-[10px] num-mono" style="color:#6E6158;">${vCnt} vis.</div>
+            </div>
+            <span class="text-xs font-semibold" style="color:#A87A1C;">&rsaquo;</span>
+          </div>
+        </button>`;
       }).join('');
 
       const rankedServices = [...appState.services].map((svc) => { const pCost = getServiceProdCost(svc); return { ...svc, pCost, hrNet: svc.minutes > 0 ? ((svc.price - pCost) / (svc.minutes / 60)) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
@@ -2545,8 +2909,650 @@
         return `<button type="button" data-book-dow="${dd.dow}" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:${on ? '#2E251F' : '#FFFFFF'}; color:${on ? '#FAF7F2' : '#786B5E'}; border:1px solid ${on ? '#2E251F' : '#EAE0D0'};">${dd.l}</button>`;
       }).join('');
       if (!document.getElementById('inExpDate').value) document.getElementById('inExpDate').value = todayIso();
+      renderTimeSlotAgenda();
+      renderHistoriqueTab();
+      renderVouchersTab();
       bindDynamicEvents();
       if (typeof updateAuraBadgeAndPulse === 'function') updateAuraBadgeAndPulse();
+    }
+
+    // ==================== VISUAL TIME-SLOT AGENDA & DIRECT CLICK-TO-CASH ====================
+    function addDaysIsoStr(baseIso, delta) {
+      const p = String(baseIso || todayIso()).split('-').map(Number);
+      const d = new Date(p[0], (p[1] || 1) - 1, (p[2] || 1) + delta);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getNextBookedDateIso(fromIso) {
+      const base = fromIso || todayIso();
+      const fut = (appState.appointments || []).filter((a) => a.status === 'pending' && String(a.date || '') >= base).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      return fut.length ? fut[0].date : base;
+    }
+    function ensureTsFocusDate() {
+      if (tsFocusDate) return tsFocusDate;
+      const t = todayIso();
+      const hasToday = (appState.appointments || []).some((a) => a.date === t && a.status !== 'noshow');
+      tsFocusDate = hasToday ? t : getNextBookedDateIso(t);
+      return tsFocusDate;
+    }
+    function fmtSlotRange(startMin, durMin) {
+      const f = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
+      return `${f(startMin)} - ${f(startMin + durMin)}`;
+    }
+    function renderTimeSlotAgenda() {
+      const host = document.getElementById('tsCalendarHost');
+      if (!host) return;
+      const focus = ensureTsFocusDate();
+      const svcSel = document.getElementById('inAgService');
+      if (svcSel) {
+        const prev = svcSel.value;
+        svcSel.innerHTML = appState.services.map((sv) => `<option value="${sv.id}">${esc(sv.name)} (${fmt(sv.price)} · ${sv.minutes} min)</option>`).join('');
+        if (prev && appState.services.some((x) => x.id === prev)) svcSel.value = prev;
+      }
+      document.querySelectorAll('.ts-mode-btn').forEach((b) => {
+        const act = b.dataset.tsMode === tsViewMode;
+        b.style.background = act ? '#2A1F18' : 'transparent';
+        b.style.color = act ? '#FFFCEE' : '#5C4A33';
+      });
+
+      const allAppts = (appState.appointments || []).filter((a) => a.date);
+      const byDate = new Map();
+      allAppts.forEach((a) => {
+        if (!byDate.has(a.date)) byDate.set(a.date, []);
+        byDate.get(a.date).push(a);
+      });
+      byDate.forEach((list) => list.sort((a, b) => (a.time || '').localeCompare(b.time || '')));
+
+      const openDays = (appState.bookingConfig && Array.isArray(appState.bookingConfig.openDays)) ? appState.bookingConfig.openDays : [3, 5];
+      const START_MIN = 540, END_MIN = 1200, PX_PER_MIN = 1.15;
+      const TOTAL_H = Math.round((END_MIN - START_MIN) * PX_PER_MIN);
+      const dShort = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+
+      // Quick day strip (visible in day mode)
+      const strip = document.getElementById('tsDayStrip');
+      if (tsViewMode === 'day') {
+        strip.classList.remove('hidden');
+        const stripBase = addDaysIsoStr(focus, -2);
+        let stripHtml = '';
+        for (let i = 0; i < 14; i++) {
+          const iso = addDaysIsoStr(stripBase, i);
+          const p = iso.split('-').map(Number);
+          const dObj = new Date(p[0], p[1] - 1, p[2]);
+          const cnt = (byDate.get(iso) || []).filter((x) => x.status !== 'noshow').length;
+          const act = iso === focus;
+          stripHtml += `<button type="button" data-ts-pickday="${iso}" class="flex-shrink-0 min-w-[58px] px-2 py-2 rounded-2xl flex flex-col items-center gap-0.5 cursor-pointer transition" style="background:${act ? '#2A1F18' : (cnt > 0 ? '#FFFCEE' : '#FAF6F2')}; color:${act ? '#FFFCEE' : '#2A1F18'}; border:1.5px solid ${act ? '#2A1F18' : (cnt > 0 ? '#D6BD80' : '#E7DDD4')};">
+            <span class="text-[10.5px] font-medium" style="opacity:0.78;">${dShort[dObj.getDay()]}</span>
+            <strong class="text-sm num-mono leading-none">${p[2]}</strong>
+            <span class="text-[10px] font-semibold num-mono" style="color:${act ? '#E8CFA1' : (cnt > 0 ? '#7E5A10' : '#9E9187')};">${cnt > 0 ? cnt + ' RDV' : '-'}</span>
+          </button>`;
+        }
+        strip.innerHTML = stripHtml;
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      const renderColSlots = (iso) => {
+        const p = iso.split('-').map(Number);
+        const dow = new Date(p[0], p[1] - 1, p[2]).getDay();
+        const isOpen = openDays.includes(dow);
+        let lines = '';
+        for (let m = START_MIN; m < END_MIN; m += 30) {
+          const top = Math.round((m - START_MIN) * PX_PER_MIN);
+          const hh = String(Math.floor(m / 60)).padStart(2, '0'), mm = String(m % 60).padStart(2, '0');
+          lines += `<div data-ts-empty="${iso}|${hh}:${mm}" class="ts-slot-line ${m % 60 !== 0 ? 'is-half' : ''}" style="top:${top}px; height:${Math.round(30 * PX_PER_MIN)}px;" title="Ajouter un RDV à ${hh}h${mm}"></div>`;
+        }
+        const dayItems = byDate.get(iso) || [];
+        const blocks = dayItems.map((a) => {
+          const sv = appState.services.find((x) => x.id === a.serviceId) || appState.services[0];
+          const sMin = Math.max(START_MIN, Math.min(END_MIN - 30, timeStrToMin(a.time, 600)));
+          const dur = Math.max(25, Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0));
+          const top = Math.round((sMin - START_MIN) * PX_PER_MIN);
+          const h = Math.max(44, Math.round(dur * PX_PER_MIN) - 3);
+          const price = a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0));
+          const cls = a.status === 'validated' ? 'ts-appt-block is-validated' : (a.status === 'noshow' ? 'ts-appt-block is-noshow' : 'ts-appt-block');
+          const tag = a.status === 'validated' ? `Encaissé · ${esc(a.paymentMethod || DEFAULT_PAY)}` : (a.status === 'noshow' ? 'Annulé' : 'Encaisser');
+          const tagCol = a.status === 'validated' ? '#2F7A4A' : (a.status === 'noshow' ? '#6E6158' : '#7E5A10');
+          return `<button type="button" data-open-appt-detail="${a.id}" class="${cls}" style="top:${top}px; height:${h}px;">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="text-[10.5px] font-semibold num-mono" style="color:${tagCol};">${fmtSlotRange(sMin, dur)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background:rgba(255,255,255,0.78); color:${tagCol};">${tag}</span>
+            </div>
+            <div class="text-xs font-bold leading-tight truncate w-full">${esc(a.clientName)}</div>
+            ${h >= 56 ? `<div class="text-[11px] truncate w-full" style="color:#5C4A33;">${esc(sv ? sv.name : 'Pose')} · <strong class="num-mono">${fmt(price)}</strong></div>` : ''}
+          </button>`;
+        }).join('');
+        return `<div class="ts-col-body ${isOpen ? 'is-open-day' : ''}" style="height:${TOTAL_H}px;">${lines}${blocks}</div>`;
+      };
+
+      const renderHoursAxis = () => {
+        let hHtml = '';
+        for (let m = START_MIN; m <= END_MIN; m += 60) {
+          const top = Math.round((m - START_MIN) * PX_PER_MIN);
+          hHtml += `<span class="ts-hour-lbl" style="top:${top === 0 ? 8 : (top === TOTAL_H ? TOTAL_H - 8 : top)}px;">${String(Math.floor(m / 60)).padStart(2, '0')}h</span>`;
+        }
+        return `<div class="ts-hour-col" style="height:${TOTAL_H}px;">${hHtml}</div>`;
+      };
+
+      if (tsViewMode === 'day') {
+        const p = focus.split('-').map(Number);
+        const dObj = new Date(p[0], p[1] - 1, p[2]);
+        const items = (byDate.get(focus) || []).filter((x) => x.status !== 'noshow');
+        const dayCa = items.reduce((s, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return s + (a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0))); }, 0);
+        document.getElementById('tsRangeLabel').textContent = dObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        document.getElementById('tsDaySummaryPill').textContent = `${items.length} RDV · ${fmt(dayCa)}`;
+        host.innerHTML = `<div class="ts-wrap"><div class="ts-day-grid">${renderHoursAxis()}${renderColSlots(focus)}</div></div>`;
+      } else if (tsViewMode === 'week') {
+        const monIso = getMondayIso(focus);
+        const days = Array.from({ length: 6 }, (_, i) => addDaysIsoStr(monIso, i));
+        const p1 = monIso.split('-').map(Number), p2 = days[5].split('-').map(Number);
+        const wkItems = days.flatMap((d) => (byDate.get(d) || []).filter((x) => x.status !== 'noshow'));
+        const wkCa = wkItems.reduce((s, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return s + (a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0))); }, 0);
+        document.getElementById('tsRangeLabel').textContent = `Semaine du ${String(p1[2]).padStart(2, '0')}/${String(p1[1]).padStart(2, '0')} au ${String(p2[2]).padStart(2, '0')}/${String(p2[1]).padStart(2, '0')}`;
+        document.getElementById('tsDaySummaryPill').textContent = `${wkItems.length} RDV · ${fmt(wkCa)}`;
+        const heads = days.map((iso) => {
+          const p = iso.split('-').map(Number), dObj = new Date(p[0], p[1] - 1, p[2]);
+          const cnt = (byDate.get(iso) || []).filter((x) => x.status !== 'noshow').length;
+          const isT = iso === todayIso();
+          return `<button type="button" data-ts-jumpday="${iso}" class="py-2.5 px-2 text-center border-b border-r border-[#E7DDD4] cursor-pointer" style="background:${isT ? '#FFFCEE' : '#FAF6F2'};">
+            <div class="text-[11px] font-semibold uppercase" style="color:#6E6158;">${dShort[dObj.getDay()]} <span class="num-mono" style="color:#2A1F18;">${p[2]}</span></div>
+            <div class="text-[10.5px] font-semibold num-mono mt-0.5" style="color:${cnt > 0 ? '#7E5A10' : '#9E9187'};">${cnt > 0 ? cnt + ' RDV' : 'Libre'}</div>
+          </button>`;
+        }).join('');
+        host.innerHTML = `<div class="ts-wrap ts-week-scroll"><div class="ts-week-grid">
+          <div class="border-b border-r border-[#E7DDD4]" style="background:#FAF6F2;"></div>${heads}
+          ${renderHoursAxis()}${days.map(renderColSlots).join('')}
+        </div></div>`;
+      } else {
+        const p = focus.split('-').map(Number);
+        const yr = p[0], mo = p[1] - 1;
+        const firstD = new Date(yr, mo, 1);
+        const mLabel = firstD.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        const ym = `${yr}-${String(mo + 1).padStart(2, '0')}`;
+        const moItems = allAppts.filter((a) => a.date.startsWith(ym) && a.status !== 'noshow');
+        document.getElementById('tsRangeLabel').textContent = mLabel;
+        document.getElementById('tsDaySummaryPill').textContent = `${moItems.length} RDV ce mois`;
+        const offset = (firstD.getDay() + 6) % 7;
+        const dim = new Date(yr, mo + 1, 0).getDate();
+        const cells = Math.ceil((offset + dim) / 7) * 7;
+        let mHtml = `<div class="grid grid-cols-7 gap-1 text-center mb-1">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map((d) => `<div class="text-[10.5px] font-bold uppercase py-1" style="color:#6E6158;">${d}</div>`).join('')}</div><div class="grid grid-cols-7 gap-1">`;
+        for (let i = 0; i < cells; i++) {
+          const dayNum = i - offset + 1;
+          if (dayNum < 1 || dayNum > dim) { mHtml += `<div class="min-h-[78px] rounded-xl" style="background:#FAF6F2; opacity:0.4;"></div>`; continue; }
+          const iso = `${yr}-${String(mo + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const list = (byDate.get(iso) || []).filter((x) => x.status !== 'noshow');
+          const isT = iso === todayIso();
+          mHtml += `<div class="min-h-[82px] p-1 rounded-xl flex flex-col gap-1" style="background:${isT ? '#FFFCEE' : '#FFFFFF'}; border:1px solid ${isT ? '#A87A1C' : '#E7DDD4'};">
+            <button type="button" data-ts-jumpday="${iso}" class="text-left text-[11px] font-bold num-mono px-1 cursor-pointer" style="color:${list.length ? '#7E5A10' : '#6E6158'};">${dayNum}</button>
+            ${list.slice(0, 3).map((a) => `<button type="button" data-open-appt-detail="${a.id}" class="w-full text-left px-1.5 py-0.5 rounded-md text-[10px] font-semibold truncate cursor-pointer" style="background:${a.status === 'validated' ? '#E8F3EC' : '#FBF5E8'}; color:${a.status === 'validated' ? '#2F7A4A' : '#2A1F18'}; border:1px solid ${a.status === 'validated' ? '#B4D7C0' : '#E6D3A6'};">${esc((a.time || '').slice(0, 5))} ${esc(a.clientName.split(' ')[0])}</button>`).join('')}
+            ${list.length > 3 ? `<button type="button" data-ts-jumpday="${iso}" class="text-[10px] font-semibold text-left px-1 cursor-pointer" style="color:#7E5A10;">+${list.length - 3} autres</button>` : ''}
+          </div>`;
+        }
+        mHtml += `</div>`;
+        host.innerHTML = mHtml;
+      }
+    }
+
+    function openApptDetailModal(apptId) {
+      const a = (appState.appointments || []).find((x) => x.id === apptId);
+      if (!a) return;
+      openApptDetailId = a.id;
+      adCashState = { optionId: a.extraArt ? 'art' : 'naturel', adjust: 0, pay: a.paymentMethod || DEFAULT_PAY, editing: false };
+      renderApptDetailModal();
+      openModalById('apptDetailModal');
+    }
+
+    function renderApptDetailModal() {
+      const a = (appState.appointments || []).find((x) => x.id === openApptDetailId);
+      if (!a) return;
+      const sv = appState.services.find((x) => x.id === a.serviceId) || appState.services[0];
+      const dur = Number(a.customMinutes || (sv ? sv.minutes : 60));
+      const sMin = timeStrToMin(a.time, 600);
+      const pill = document.getElementById('adStatusPill');
+      if (a.status === 'validated') { pill.textContent = 'Encaissé'; pill.style.background = '#E8F3EC'; pill.style.color = '#2F7A4A'; }
+      else if (a.status === 'noshow') { pill.textContent = 'Annulé'; pill.style.background = '#FBECEC'; pill.style.color = '#A63A3A'; }
+      else { pill.textContent = 'Rendez-vous à venir'; pill.style.background = '#FFFCEE'; pill.style.color = '#7E5A10'; }
+      document.getElementById('adSlotMeta').textContent = `${fmtDateFr(a.date)} · ${fmtSlotRange(sMin, dur)} (${dur} min)`;
+      document.getElementById('adClientTitle').textContent = a.clientName;
+
+      const cli = appState.clients.find((c) => norm(c.name) === norm(a.clientName));
+      const cPhone = extractPhoneDigits(a.clientPhone || (cli ? cli.contact : ''));
+      const smsHref = cPhone ? `sms:${encodeURIComponent(cPhone)}?&body=${encodeURIComponent(buildReminderSmsText(a.clientName, a.date, a.time))}` : '';
+      const opt = QUICK_OPTIONS.find((x) => x.id === adCashState.optionId) || QUICK_OPTIONS[0];
+      const baseP = (sv ? Number(sv.price || 0) : 0) + (opt ? Number(opt.price || 0) : 0);
+      const finalP = Math.max(0, baseP + Number(adCashState.adjust || 0));
+
+      let bodyHtml = `
+        <div class="p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-sm" style="color:#2A1F18;">${esc(sv ? sv.name : 'Prestation')}</div>
+            <div class="text-[11.5px]" style="color:#6E6158;">${cPhone ? `Tél. ${esc(cPhone)}` : 'Numéro non renseigné'}${cli ? ` · ${plural(cli.visits || 0, 'visite', 'visites')} · ${fmt(cli.totalSpent || 0)}` : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${cli ? `<button type="button" id="btnAdOpenClient" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">Fiche cliente</button>` : ''}
+            ${smsHref ? `<a href="${smsHref}" class="touch-btn px-3 py-1.5 rounded-full font-semibold" style="background:#2A1F18; color:#FFFCEE;">SMS rappel</a>` : `<button type="button" id="btnAdCopySms" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Copier SMS</button>`}
+          </div>
+        </div>`;
+
+      if (a.status === 'pending' && !adCashState.editing) {
+        bodyHtml += `
+          <div class="p-4 rounded-2xl space-y-3" style="background:#FBF5E8; border:1.5px solid #D6BD80;">
+            <div class="font-grace text-xl font-semibold leading-none" style="color:#2A1F18;">Encaisser directement ce rendez-vous</div>
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold" style="color:#5C4A33;">Option réalisée</span>
+              <div class="flex flex-wrap gap-1.5">${QUICK_OPTIONS.map((o) => `<button type="button" data-ad-opt="${o.id}" class="touch-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer" style="background:${o.id === adCashState.optionId ? '#2A1F18' : '#FFFFFF'}; color:${o.id === adCashState.optionId ? '#FFFCEE' : '#5C4A33'}; border:1px solid ${o.id === adCashState.optionId ? '#2A1F18' : '#E6D3A6'};">${esc(o.name)}${o.price > 0 ? ' +' + o.price + ' €' : ''}</button>`).join('')}</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-1.5">
+                ${[-10, -5, 0, 5, 10].map((d) => `<button type="button" data-ad-adj="${d}" class="touch-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#5C4A33; border:1px solid #E6D3A6;">${d === 0 ? 'Base' : (d > 0 ? '+' + d + ' €' : d + ' €')}</button>`).join('')}
+              </div>
+              <div class="flex items-center gap-1">
+                <input id="adFinalPrice" type="number" min="0" step="1" value="${finalP}" class="dore-input w-20 px-2.5 py-1.5 rounded-xl text-right font-bold num-mono" />
+                <span class="font-bold">€</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold" style="color:#5C4A33;">Moyen de paiement</span>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${PAYMENT_METHODS.map((pm) => `<button type="button" data-ad-pay="${pm}" class="touch-btn py-1.5 px-2 rounded-xl font-semibold cursor-pointer" style="background:${pm === adCashState.pay ? '#2A1F18' : '#FFFFFF'}; color:${pm === adCashState.pay ? '#FFFCEE' : '#5C4A33'}; border:1.5px solid ${pm === adCashState.pay ? '#2A1F18' : '#E6D3A6'};">${esc(pm)}</button>`).join('')}</div>
+            </div>
+            <button id="btnAdCashNow" type="button" class="dore-cream-cta touch-btn w-full py-3 rounded-full text-sm font-bold cursor-pointer">Encaisser ${fmt(finalP)} (${esc(adCashState.pay)})</button>
+          </div>`;
+      } else if (a.status === 'validated') {
+        const linkedInv = (appState.ledger || []).find((l) => l.date === a.date && norm(l.clientName) === norm(a.clientName));
+        bodyHtml += `
+          <div class="p-4 rounded-2xl flex flex-wrap items-center justify-between gap-2" style="background:#E8F3EC; border:1px solid #B4D7C0; color:#2F7A4A;">
+            <div><strong>Déjà encaissé</strong> · ${fmt(a.paidAmount !== undefined ? a.paidAmount : (sv ? sv.price : 0))} (${esc(a.paymentMethod || DEFAULT_PAY)})</div>
+            ${linkedInv ? `<button type="button" id="btnAdOpenPdf" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#2F7A4A; border:1px solid #B4D7C0;">Voir note PDF</button>` : ''}
+          </div>`;
+      }
+
+      if (adCashState.editing) {
+        bodyHtml += `
+          <form id="adEditForm" class="p-4 rounded-2xl space-y-3" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+            <div class="font-semibold">Modifier le créneau</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="col-span-2 space-y-1"><span class="text-[11px] font-semibold" style="color:#5C4A33;">Prestation</span><select id="adEditSvc" class="dore-input w-full px-3 py-2 rounded-xl">${appState.services.map((s) => `<option value="${s.id}" ${s.id === a.serviceId ? 'selected' : ''}>${esc(s.name)} (${fmt(s.price)})</option>`).join('')}</select></label>
+              <label class="space-y-1"><span class="text-[11px] font-semibold" style="color:#5C4A33;">Date</span><input id="adEditDate" type="date" value="${esc(a.date)}" class="dore-input w-full px-2.5 py-2 rounded-xl num-mono" /></label>
+              <label class="space-y-1"><span class="text-[11px] font-semibold" style="color:#5C4A33;">Heure</span><input id="adEditTime" type="time" value="${esc(a.time || '10:00')}" class="dore-input w-full px-2.5 py-2 rounded-xl num-mono" /></label>
+              <label class="space-y-1"><span class="text-[11px] font-semibold" style="color:#5C4A33;">Durée (min)</span><input id="adEditMin" type="number" min="15" step="5" value="${dur}" class="dore-input w-full px-2.5 py-2 rounded-xl num-mono" /></label>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btnAdCancelEdit" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">Annuler</button>
+              <button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Enregistrer</button>
+            </div>
+          </form>`;
+      }
+
+      bodyHtml += `
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E7DDD4]">
+          <button type="button" id="btnAdToggleEdit" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">${adCashState.editing ? 'Retour encaissement' : 'Modifier créneau'}</button>
+          <div class="flex items-center gap-2">
+            ${a.status === 'pending' ? `<button type="button" id="btnAdNoShow" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FBECEC; color:#A63A3A;">Annulé</button>` : ''}
+            <button type="button" id="btnAdDelete" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#A63A3A; border:1px solid #EBC6C6;">Supprimer</button>
+          </div>
+        </div>`;
+
+      const body = document.getElementById('apptDetailBody');
+      body.innerHTML = bodyHtml;
+
+      const btnOpenCli = document.getElementById('btnAdOpenClient');
+      if (btnOpenCli && cli) btnOpenCli.addEventListener('click', () => { closeModalById('apptDetailModal'); openClientDetailModal(cli.id); });
+      const btnCopySms = document.getElementById('btnAdCopySms');
+      if (btnCopySms) btnCopySms.addEventListener('click', () => copyTextSafe(buildReminderSmsText(a.clientName, a.date, a.time), 'SMS rappel copié'));
+      body.querySelectorAll('[data-ad-opt]').forEach((b) => b.addEventListener('click', () => { adCashState.optionId = b.dataset.adOpt; renderApptDetailModal(); }));
+      body.querySelectorAll('[data-ad-adj]').forEach((b) => b.addEventListener('click', () => { const d = Number(b.dataset.adAdj || 0); adCashState.adjust = d === 0 ? 0 : (adCashState.adjust + d); renderApptDetailModal(); }));
+      body.querySelectorAll('[data-ad-pay]').forEach((b) => b.addEventListener('click', () => { adCashState.pay = b.dataset.adPay; renderApptDetailModal(); }));
+      const fpIn = document.getElementById('adFinalPrice');
+      if (fpIn) fpIn.addEventListener('input', () => { const btn = document.getElementById('btnAdCashNow'); if (btn) btn.textContent = `Encaisser ${fmt(Math.max(0, Number(fpIn.value) || 0))} (${adCashState.pay})`; });
+      const btnCash = document.getElementById('btnAdCashNow');
+      if (btnCash) btnCash.addEventListener('click', () => {
+        const snap = snapshotState();
+        const finalAmt = Math.max(0, Number((document.getElementById('adFinalPrice') || {}).value) || 0);
+        const optObj = QUICK_OPTIONS.find((x) => x.id === adCashState.optionId) || QUICK_OPTIONS[0];
+        const finalMin = dur + (optObj ? Number(optObj.minutes || 0) : 0);
+        const desc = (sv ? sv.name : 'Prestation') + (optObj && optObj.id !== 'naturel' ? ` + ${optObj.name}` : '');
+        const pay = adCashState.pay || DEFAULT_PAY;
+        const recipe = [...((sv && sv.recipe) || []).map((r) => ({ ...r }))];
+        if (optObj && optObj.id === 'art') recipe.push({ productId: 'p_art', qty: 1 });
+        const prodCost = getServiceProdCost(sv) + (optObj && optObj.id === 'art' ? 0.6 : 0);
+        const entryId = Date.now() + Math.random();
+        appState.currentWeek.entries.push({ id: entryId, serviceId: sv ? sv.id : '', name: desc, clientName: a.clientName, date: a.date || todayIso(), price: finalAmt, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
+        consumeRecipe(recipe);
+        recordClientVisit(a.clientName, sv ? sv.id : '', finalAmt, a.date || todayIso());
+        recordLedgerEntry({ entryId, date: a.date || todayIso(), clientName: a.clientName, description: desc, amount: finalAmt, paymentMethod: pay });
+        a.status = 'validated'; a.paidAmount = finalAmt; a.paymentMethod = pay;
+        appState.isDemo = false;
+        closeModalById('apptDetailModal');
+        saveState(); renderAll();
+        showToast(`Encaissé : ${a.clientName} · ${fmt(finalAmt)} (${pay})`, snap);
+      });
+      const btnPdf = document.getElementById('btnAdOpenPdf');
+      if (btnPdf) btnPdf.addEventListener('click', () => {
+        const inv = (appState.ledger || []).find((l) => l.date === a.date && norm(l.clientName) === norm(a.clientName));
+        if (inv) { closeModalById('apptDetailModal'); openInvoiceModal(inv); }
+      });
+      document.getElementById('btnAdToggleEdit').addEventListener('click', () => { adCashState.editing = !adCashState.editing; renderApptDetailModal(); });
+      const btnCancelEd = document.getElementById('btnAdCancelEdit');
+      if (btnCancelEd) btnCancelEd.addEventListener('click', () => { adCashState.editing = false; renderApptDetailModal(); });
+      const edForm = document.getElementById('adEditForm');
+      if (edForm) edForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        a.serviceId = document.getElementById('adEditSvc').value;
+        a.date = document.getElementById('adEditDate').value || a.date;
+        a.time = document.getElementById('adEditTime').value || a.time;
+        a.customMinutes = Math.max(15, Number(document.getElementById('adEditMin').value) || 60);
+        adCashState.editing = false;
+        tsFocusDate = a.date;
+        saveState(); renderAll(); renderApptDetailModal();
+        showToast('Créneau mis à jour');
+      });
+      const btnNs = document.getElementById('btnAdNoShow');
+      if (btnNs) btnNs.addEventListener('click', () => {
+        const snap = snapshotState();
+        a.status = 'noshow';
+        if (cli) cli.noShows = Number(cli.noShows || 0) + 1;
+        closeModalById('apptDetailModal');
+        saveState(); renderAll();
+        showToast(`${a.clientName} marquée annulée`, snap);
+      });
+      document.getElementById('btnAdDelete').addEventListener('click', () => {
+        const snap = snapshotState();
+        appState.appointments = appState.appointments.filter((x) => x.id !== a.id);
+        closeModalById('apptDetailModal');
+        saveState(); renderAll();
+        showToast(`RDV de ${a.clientName} supprimé`, snap);
+      });
+    }
+
+    // ==================== FULL CLIENT PROFILE MODAL (FICHE CLIENTE COMPLETE) ====================
+    function openClientDetailModal(clientIdOrName) {
+      let c = (appState.clients || []).find((x) => x.id === clientIdOrName);
+      if (!c) c = (appState.clients || []).find((x) => norm(x.name) === norm(clientIdOrName));
+      if (!c) { showToast('Fiche cliente introuvable'); return; }
+      openClientDetailId = c.id;
+      renderClientDetailModal();
+      openModalById('clientDetailModal');
+    }
+
+    function renderClientDetailModal() {
+      const c = (appState.clients || []).find((x) => x.id === openClientDetailId);
+      if (!c) return;
+      const upcomingSet = getUpcomingClientNamesSet();
+      const st = getClientRecontactState(c, upcomingSet);
+      const fav = appState.services.find((x) => x.id === c.favoriteServiceId);
+      const phone = extractPhoneDigits(c.contact);
+      const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name, st.isLost))}` : '';
+      const p = String(c.name || '?').trim().split(/\s+/);
+      document.getElementById('cdAvatar').textContent = ((p[0] || '')[0] || '?').toUpperCase() + ((p[1] || '')[0] || '').toUpperCase();
+      document.getElementById('cdName').textContent = c.name;
+      const sp = document.getElementById('cdStatusPill');
+      if (st.hasUpcoming) { sp.textContent = 'RDV prévu'; sp.style.background = '#E8F3EC'; sp.style.color = '#2F7A4A'; }
+      else if (st.isLost) { sp.textContent = `Perdue (${st.dAgo} j)`; sp.style.background = '#FBECEC'; sp.style.color = '#A63A3A'; }
+      else if (st.isRecontact) { sp.textContent = `À recontacter (${st.dAgo} j)`; sp.style.background = '#FFFCEE'; sp.style.color = '#7E5A10'; }
+      else { sp.textContent = st.dAgo === null ? 'Nouvelle' : `Active · ${st.dAgo} j`; sp.style.background = '#ECE0D3'; sp.style.color = '#5C4A33'; }
+      document.getElementById('cdContactLine').innerHTML = phone
+        ? `<a href="tel:${esc(phone)}" class="underline font-semibold num-mono" style="color:#2A1F18;">${esc(c.contact)}</a><span>·</span><a href="${smsHref}" class="underline font-semibold" style="color:#7E5A10;">Envoyer un SMS</a>`
+        : `<span>${esc(c.contact || 'Aucun numéro renseigné')}</span>`;
+
+      const cliAppts = (appState.appointments || []).filter((a) => norm(a.clientName) === norm(c.name) && a.status === 'pending').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const cliLedger = (appState.ledger || []).filter((l) => norm(l.clientName) === norm(c.name)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const vCnt = Number(c.visits || 0), totSpent = Number(c.totalSpent || 0), avgBasket = vCnt > 0 ? Math.round(totSpent / vCnt) : 0;
+      const loyMod = vCnt % 10, loyReward = vCnt > 0 && loyMod === 0, loyDisp = loyReward ? 10 : loyMod;
+
+      const body = document.getElementById('clientDetailBody');
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnCdCash" class="dore-cream-cta touch-btn px-4 py-2 rounded-full font-bold cursor-pointer">Encaisser ${esc(c.name.split(' ')[0])}</button>
+          <button type="button" id="btnCdNewRdv" class="touch-btn px-4 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">+ Nouveau RDV</button>
+          <button type="button" id="btnCdEdit" class="touch-btn px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">Modifier infos</button>
+          <button type="button" id="btnCdDelete" class="touch-btn px-3 py-2 rounded-full font-semibold cursor-pointer ml-auto" style="background:#FBECEC; color:#A63A3A;">Supprimer</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">CA cumulé</div><div class="text-xl font-bold num-mono mt-0.5">${fmt(totSpent)}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Visites</div><div class="text-xl font-bold num-mono mt-0.5">${vCnt}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Panier moyen</div><div class="text-xl font-bold num-mono mt-0.5">${avgBasket > 0 ? fmt(avgBasket) : '-'}</div></div>
+          <div class="p-3 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Dernière visite</div><div class="text-base font-bold num-mono mt-1">${c.lastVisit ? fmtDateFr(c.lastVisit) : '-'}</div></div>
+        </div>
+
+        <div class="p-4 rounded-2xl space-y-3" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-sm">Suivi, préférences &amp; fidélité</strong>
+            <label class="flex items-center gap-1.5 text-xs"><span style="color:#6E6158;">Rythme :</span><select id="cdRhythmSel" class="dore-input px-2.5 py-1 rounded-full font-semibold">${[2, 3, 4, 5, 6].map((w) => `<option value="${w}" ${Number(c.rhythmWeeks || 3) === w ? 'selected' : ''}>${w} semaines</option>`).join('')}</select></label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
+            <div><span class="block" style="color:#6E6158;">Prestation fav.</span><strong>${esc(fav ? fav.name : 'Non définie')}</strong></div>
+            <div><span class="block" style="color:#6E6158;">Anniversaire</span><strong class="num-mono">${esc(c.birthday || '-')}</strong></div>
+            <div><span class="block" style="color:#6E6158;">Annulations</span><strong class="num-mono" style="color:${c.noShows ? '#A63A3A' : '#2A1F18'};">${Number(c.noShows || 0)}</strong></div>
+            <div><span class="block" style="color:#6E6158;">Source / Parrain</span><strong>${esc(c.referredBy || '-')}</strong></div>
+          </div>
+          <div class="flex items-center gap-2 text-[11.5px]">
+            <span class="font-semibold shrink-0" style="color:${loyReward ? '#2F7A4A' : '#7E5A10'};">${loyReward ? '10e pose fidélité atteinte' : `Fidélité ${loyDisp} / 10`}</span>
+            <div class="flex-1 h-2 rounded-full overflow-hidden" style="background:#E7DDD4;"><div class="h-full rounded-full" style="width:${loyDisp * 10}%; background:${loyReward ? '#2F7A4A' : '#A87A1C'};"></div></div>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <label for="cdNotesArea" class="block font-semibold" style="color:#5C4A33;">Notes beauté (forme, teintes, allergies, préférences)</label>
+            <div class="flex gap-2">
+              <input id="cdNotesArea" type="text" value="${esc(c.notes || '')}" placeholder="Ex. Amande courte, milky pink, cuticules sensibles..." class="dore-input flex-1 px-3 py-2 rounded-xl" />
+              <button type="button" id="btnCdSaveNote" class="touch-btn px-3.5 py-2 rounded-xl font-semibold cursor-pointer shrink-0" style="background:#2A1F18; color:#FFFCEE;">Enregistrer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between"><strong class="text-sm">Rendez-vous à venir (${cliAppts.length})</strong></div>
+          ${cliAppts.length === 0 ? `<div class="p-3 rounded-xl text-center" style="background:#FAF6F2; color:#6E6158;">Aucun rendez-vous programmé.</div>` : cliAppts.map((a) => {
+            const sv = appState.services.find((x) => x.id === a.serviceId);
+            return `<button type="button" data-cd-appt="${a.id}" class="w-full p-3 rounded-xl flex items-center justify-between gap-2 text-left cursor-pointer" style="background:#FFFCEE; border:1px solid #E6D3A6;">
+              <div><strong class="num-mono">${fmtDateFr(a.date)} à ${esc(a.time)}</strong> · ${esc(sv ? sv.name : 'Pose')}</div>
+              <span class="font-semibold" style="color:#7E5A10;">Encaisser / Ouvrir &rsaquo;</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between"><strong class="text-sm">Historique des encaissements (${cliLedger.length})</strong></div>
+          ${cliLedger.length === 0 ? `<div class="p-3 rounded-xl text-center" style="background:#FAF6F2; color:#6E6158;">Aucun encaissement enregistré dans l’historique.</div>` : `<div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">${cliLedger.map((l) => `
+            <div class="p-2.5 rounded-xl flex items-center justify-between gap-2" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+              <div class="min-w-0 flex-1"><div class="font-medium truncate">${esc(l.description)}</div><div class="text-[11px] num-mono" style="color:#6E6158;">${fmtDateFr(l.date)} · ${esc(l.paymentMethod)} · ${esc(l.number)}</div></div>
+              <div class="flex items-center gap-2 shrink-0"><strong class="num-mono">${fmt(l.amount)}</strong><button type="button" data-cd-pdf="${l.id}" class="touch-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">PDF</button></div>
+            </div>`).join('')}</div>`}
+        </div>`;
+
+      document.getElementById('btnCdCash').addEventListener('click', () => { closeModalById('clientDetailModal'); openQuickCashModal(c.name); });
+      document.getElementById('btnCdNewRdv').addEventListener('click', () => {
+        closeModalById('clientDetailModal');
+        activeTab = 'agenda'; renderAll();
+        const f = document.getElementById('agendaNewApptForm'); f.classList.remove('hidden');
+        document.getElementById('inAgClient').value = c.name;
+        if (c.favoriteServiceId) document.getElementById('inAgService').value = c.favoriteServiceId;
+        document.getElementById('inAgDate').value = ensureTsFocusDate();
+        f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      document.getElementById('btnCdEdit').addEventListener('click', () => { closeModalById('clientDetailModal'); activeTab = 'clientes'; renderAll(); openClientForm(c.id); });
+      document.getElementById('btnCdDelete').addEventListener('click', () => {
+        const snap = snapshotState();
+        appState.clients = appState.clients.filter((x) => x.id !== c.id);
+        closeModalById('clientDetailModal');
+        saveState(); renderAll();
+        showToast(`Fiche « ${c.name} » supprimée`, snap);
+      });
+      document.getElementById('cdRhythmSel').addEventListener('change', (e) => { c.rhythmWeeks = Math.max(2, Number(e.target.value) || 3); saveState(); renderAll(); renderClientDetailModal(); showToast(`Rythme mis à jour (${c.rhythmWeeks} sem.)`); });
+      document.getElementById('btnCdSaveNote').addEventListener('click', () => { c.notes = document.getElementById('cdNotesArea').value.trim(); saveState(); renderAll(); showToast('Note beauté enregistrée'); });
+      body.querySelectorAll('[data-cd-appt]').forEach((b) => b.addEventListener('click', () => { closeModalById('clientDetailModal'); openApptDetailModal(b.dataset.cdAppt); }));
+      body.querySelectorAll('[data-cd-pdf]').forEach((b) => b.addEventListener('click', () => { const inv = (appState.ledger || []).find((l) => l.id === b.dataset.cdPdf); if (inv) { closeModalById('clientDetailModal'); openInvoiceModal(inv); } }));
+    }
+
+    // ==================== DEDICATED HISTORIQUE TAB ====================
+    function renderHistoriqueTab() {
+      const monthSel = document.getElementById('selHistMonth');
+      if (!monthSel) return;
+      const allLed = [...(appState.ledger || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.number || '').localeCompare(String(a.number || '')));
+      const monthsSet = Array.from(new Set(allLed.map((l) => String(l.date || '').slice(0, 7)).filter((x) => /^\d{4}-\d{2}$/.test(x)))).sort((a, b) => b.localeCompare(a));
+      if (histMonthFilter === 'AUTO') histMonthFilter = monthsSet[0] || 'ALL';
+      if (histMonthFilter !== 'ALL' && monthsSet.length > 0 && !monthsSet.includes(histMonthFilter)) histMonthFilter = monthsSet[0];
+      const fmtYm = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); };
+      monthSel.innerHTML = `<option value="ALL" ${histMonthFilter === 'ALL' ? 'selected' : ''}>Tous les mois (${allLed.length})</option>` + monthsSet.map((ym) => `<option value="${ym}" ${histMonthFilter === ym ? 'selected' : ''}>${esc(fmtYm(ym).charAt(0).toUpperCase() + fmtYm(ym).slice(1))}</option>`).join('');
+
+      const q = norm(histSearch);
+      const inMonth = allLed.filter((l) => histMonthFilter === 'ALL' || String(l.date || '').startsWith(histMonthFilter));
+      const payCounts = Object.fromEntries(PAYMENT_METHODS.map((pm) => [pm, 0]));
+      inMonth.forEach((l) => { const k = payCounts[l.paymentMethod] !== undefined ? l.paymentMethod : DEFAULT_PAY; payCounts[k] += Number(l.amount || 0); });
+
+      document.getElementById('histPayFilterRow').innerHTML = [
+        `<button type="button" data-hist-pay="ALL" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:${histPayFilter === 'ALL' ? '#2A1F18' : '#ECE0D3'}; color:${histPayFilter === 'ALL' ? '#FFFCEE' : '#5C4A33'};">Tous</button>`,
+        ...PAYMENT_METHODS.filter((pm) => payCounts[pm] > 0 || histPayFilter === pm).map((pm) => `<button type="button" data-hist-pay="${pm}" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:${histPayFilter === pm ? '#2A1F18' : '#FAF6F2'}; color:${histPayFilter === pm ? '#FFFCEE' : '#5C4A33'}; border:1px solid ${histPayFilter === pm ? '#2A1F18' : '#E7DDD4'};">${esc(pm)} · ${fmt(payCounts[pm])}</button>`)
+      ].join('');
+
+      const filtered = inMonth.filter((l) => {
+        if (histPayFilter !== 'ALL' && l.paymentMethod !== histPayFilter) return false;
+        if (!q) return true;
+        return norm(`${l.clientName} ${l.description} ${l.number} ${l.paymentMethod}`).includes(q);
+      });
+      const totCa = filtered.reduce((a, l) => a + Number(l.amount || 0), 0);
+      const avg = filtered.length > 0 ? Math.round(totCa / filtered.length) : 0;
+      const uniqCli = new Set(filtered.map((l) => norm(l.clientName))).size;
+      document.getElementById('histSummaryStrip').innerHTML = `
+        <div class="p-3.5 rounded-2xl" style="background:#FFFCEE; border:1px solid #E6D3A6;"><div class="text-[11px]" style="color:#7E5A10;">Total encaissé</div><div class="text-xl font-bold num-mono mt-0.5">${fmt(totCa)}</div></div>
+        <div class="p-3.5 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Encaissements</div><div class="text-xl font-bold num-mono mt-0.5">${filtered.length}</div></div>
+        <div class="p-3.5 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Panier moyen</div><div class="text-xl font-bold num-mono mt-0.5">${avg > 0 ? fmt(avg) : '-'}</div></div>
+        <div class="p-3.5 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Clientes distinctes</div><div class="text-xl font-bold num-mono mt-0.5">${uniqCli}</div></div>`;
+
+      const payColors = { Wero: '#A87A1C', 'Espèces': '#2F7A4A', PayPal: '#4B6B9B', 'Chèque': '#8D6E63', CB: '#2A1F18', Virement: '#7E5A10', 'Bon cadeau': '#C59B57' };
+      const activePays = PAYMENT_METHODS.filter((pm) => payCounts[pm] > 0);
+      const totMonth = Object.values(payCounts).reduce((a, b) => a + b, 0);
+      document.getElementById('histPaySplitBar').innerHTML = totMonth === 0
+        ? `<span style="color:#6E6158;">Aucun encaissement sur cette période.</span>`
+        : `<div class="flex items-center justify-between"><strong style="color:#2A1F18;">Répartition des paiements</strong><span class="num-mono font-semibold" style="color:#7E5A10;">${fmt(totMonth)}</span></div>
+           <div class="w-full h-2.5 rounded-full overflow-hidden flex" style="background:#E7DDD4;">${activePays.map((pm) => `<div style="width:${(payCounts[pm] / totMonth) * 100}%; background:${payColors[pm] || '#A87A1C'};" title="${esc(pm)} : ${fmt(payCounts[pm])}"></div>`).join('')}</div>
+           <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px]">${activePays.map((pm) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${payColors[pm] || '#A87A1C'};"></span><strong>${esc(pm)}</strong> <span class="num-mono">${fmt(payCounts[pm])} (${Math.round((payCounts[pm] / totMonth) * 100)} %)</span></span>`).join('')}</div>`;
+
+      const byDay = new Map();
+      filtered.forEach((l) => {
+        const d = l.date || todayIso();
+        if (!byDay.has(d)) byDay.set(d, []);
+        byDay.get(d).push(l);
+      });
+      const dayEntries = Array.from(byDay.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      document.getElementById('histGroupedList').innerHTML = dayEntries.length === 0
+        ? `<div class="p-6 text-center text-xs rounded-2xl" style="background:#FAF6F2; color:#6E6158;">Aucun encaissement trouvé avec ces filtres.</div>`
+        : dayEntries.map(([dateIso, rows]) => {
+            const p = dateIso.split('-').map(Number);
+            const dLbl = p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : dateIso;
+            const dSum = rows.reduce((a, r) => a + Number(r.amount || 0), 0);
+            return `<div class="space-y-1.5">
+              <div class="flex items-center justify-between px-1 text-xs">
+                <strong class="capitalize font-semibold" style="color:#5C4A33;">${esc(dLbl)}</strong>
+                <span class="num-mono font-semibold" style="color:#7E5A10;">${plural(rows.length, 'pose', 'poses')} · ${fmt(dSum)}</span>
+              </div>
+              <div class="space-y-1.5">${rows.map((l) => {
+                const hasCli = appState.clients.some((c) => norm(c.name) === norm(l.clientName));
+                return `<div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-xs" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${hasCli ? `<button type="button" data-open-client-name="${esc(l.clientName)}" class="font-bold hover:underline cursor-pointer text-left" style="background:none; border:0; padding:0; color:#2A1F18;">${esc(l.clientName)}</button>` : `<strong>${esc(l.clientName)}</strong>`}
+                      <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold" style="background:#FFFFFF; color:#5C4A33; border:1px solid #E7DDD4;">${esc(l.paymentMethod)}</span>
+                    </div>
+                    <div class="text-[11.5px] truncate mt-0.5" style="color:#6E6158;">${esc(l.description)} · <span class="num-mono">${esc(l.number)}</span></div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <strong class="text-sm num-mono" style="color:#2A1F18;">${fmt(l.amount)}</strong>
+                    <button type="button" data-open-ledger-pdf="${l.id}" class="touch-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">PDF</button>
+                    <button type="button" data-del-ledger="${l.id}" aria-label="Supprimer encaissement" class="touch-btn w-8 h-8 rounded-full cursor-pointer" style="background:#FBECEC; color:#A63A3A;">&times;</button>
+                  </div>
+                </div>`;
+              }).join('')}</div>
+            </div>`;
+          }).join('');
+    }
+
+    // ==================== DEDICATED BONS CADEAUX TAB ====================
+    function getVoucherStatus(v) {
+      if (!v) return 'used';
+      if (v.status === 'used' || Number(v.remaining || 0) <= 0) return 'used';
+      if (v.expiryDate && v.expiryDate < todayIso()) return 'expired';
+      return 'active';
+    }
+    function addMonthsIso(baseIso, months) {
+      const p = String(baseIso || todayIso()).split('-').map(Number);
+      const d = new Date(p[0], (p[1] || 1) - 1 + Number(months || 6), p[2] || 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function buildVoucherSmsText(v) {
+      return `Hello ${v.recipientName || ''} ! Tu as reçu un Bon Cadeau Le Studio Doré de la part de ${v.buyerName || 'un proche'} : ${v.serviceLabel || fmt(v.amount)} (${fmt(v.amount)}) · Code ${v.code}, valable jusqu'au ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}. Pour réserver : 06 26 04 91 12 ou lestudiodore ! Jade`;
+    }
+    function openVoucherPrintModal(vouchId) {
+      const v = (appState.vouchers || []).find((x) => x.id === vouchId);
+      if (!v) return;
+      const expFull = v.expiryDate ? v.expiryDate.split('-').reverse().join('/') : '-';
+      currentVoucherText = buildVoucherSmsText(v);
+      document.getElementById('voucherPrintSheet').innerHTML = `
+        <div class="text-[11px] uppercase tracking-[0.22em] font-bold" style="color:#7E5A10;">Bon Cadeau · Le Studio Doré</div>
+        <div class="font-grace text-4xl font-semibold tracking-tight" style="color:#2A1F18;">${fmt(v.amount)}</div>
+        <div class="text-sm font-semibold" style="color:#5C4A33;">${esc(v.serviceLabel || 'Soin & Prothésie Ongulaire')}</div>
+        <div class="py-4 px-5 rounded-2xl space-y-1.5 text-xs" style="background:rgba(255,255,255,0.78); border:1px solid #E6D3A6;">
+          <div><span style="color:#6E6158;">Pour :</span> <strong class="text-sm">${esc(v.recipientName)}</strong></div>
+          <div><span style="color:#6E6158;">Offert par :</span> <strong>${esc(v.buyerName)}</strong></div>
+          ${v.note ? `<div class="italic pt-1" style="color:#5C4A33;">« ${esc(v.note)} »</div>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs num-mono">
+          <span class="px-3 py-1 rounded-full font-bold" style="background:#2A1F18; color:#FFFCEE;">Code : ${esc(v.code)}</span>
+          <span class="px-3 py-1 rounded-full font-semibold" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">Valable jusqu’au ${esc(expFull)}</span>
+        </div>
+        <div class="pt-3 border-t border-[#E6D3A6] text-[11px]" style="color:#6E6158;">Le Studio Doré · La Garde (Var) · 06 26 04 91 12 · @le_studio_dore</div>`;
+      openModalById('voucherPrintModal');
+    }
+    function renderVouchersTab() {
+      const listEl = document.getElementById('vouchersList');
+      if (!listEl) return;
+      const presetSel = document.getElementById('inVouchPreset');
+      if (presetSel && presetSel.options.length === 0) {
+        presetSel.innerHTML = `<option value="custom|50">Montant libre (50 €)</option>` + appState.services.filter((s) => s.id !== 's_art').map((s) => `<option value="${s.id}|${s.price}">${esc(s.name)} (${fmt(s.price)})</option>`).join('');
+      }
+      if (!document.getElementById('inVouchDate').value) document.getElementById('inVouchDate').value = todayIso();
+
+      const allV = appState.vouchers || [];
+      const activeV = allV.filter((v) => getVoucherStatus(v) === 'active');
+      const usedV = allV.filter((v) => getVoucherStatus(v) === 'used');
+      const remTotal = activeV.reduce((a, v) => a + Number(v.remaining || 0), 0);
+      const issuedTotal = allV.reduce((a, v) => a + Number(v.amount || 0), 0);
+      document.getElementById('voucherStatsStrip').innerHTML = `
+        <div class="p-3.5 rounded-2xl" style="background:#FFFCEE; border:1px solid #E6D3A6;"><div class="text-[11px]" style="color:#7E5A10;">Bons actifs</div><div class="text-lg font-bold num-mono mt-0.5">${activeV.length} · ${fmt(remTotal)}</div></div>
+        <div class="p-3.5 rounded-2xl" style="background:#E8F3EC; border:1px solid #B4D7C0;"><div class="text-[11px]" style="color:#2F7A4A;">Utilisés</div><div class="text-lg font-bold num-mono mt-0.5" style="color:#2F7A4A;">${usedV.length}</div></div>
+        <div class="p-3.5 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Total émis</div><div class="text-lg font-bold num-mono mt-0.5">${fmt(issuedTotal)}</div></div>`;
+
+      document.querySelectorAll('.vouch-filter-btn').forEach((b) => {
+        const act = b.dataset.vouchFilter === voucherFilter;
+        b.style.background = act ? '#2A1F18' : '#ECE0D3';
+        b.style.color = act ? '#FFFCEE' : '#5C4A33';
+      });
+      const shown = allV.filter((v) => voucherFilter === 'all' || getVoucherStatus(v) === voucherFilter).sort((a, b) => String(b.issuedDate || '').localeCompare(String(a.issuedDate || '')));
+      listEl.innerHTML = shown.length === 0
+        ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF6F2; color:#6E6158;">Aucun bon cadeau dans ce filtre. Clique sur <strong>+ Nouveau bon cadeau</strong> pour créer ta première carte cadeau dorée !</div>`
+        : shown.map((v) => {
+            const st = getVoucherStatus(v);
+            const pillBg = st === 'active' ? '#FFFCEE' : (st === 'used' ? '#E8F3EC' : '#FBECEC');
+            const pillCol = st === 'active' ? '#7E5A10' : (st === 'used' ? '#2F7A4A' : '#A63A3A');
+            const pillTxt = st === 'active' ? `Actif · reste ${fmt(v.remaining)}` : (st === 'used' ? 'Utilisé' : 'Expiré');
+            return `<div class="p-4 rounded-2xl space-y-3 text-xs" style="background:${st === 'active' ? '#FBF5E8' : '#FAF6F2'}; border:1px solid ${st === 'active' ? '#E6D3A6' : '#E7DDD4'};">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="num-mono text-[11px] font-bold" style="color:#7E5A10;">${esc(v.code)}</span>
+                  <div class="font-grace text-2xl font-semibold leading-tight">${fmt(v.amount)} <span class="font-soft text-xs font-medium" style="color:#5C4A33;">· ${esc(v.serviceLabel || 'Bon cadeau')}</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0" style="background:${pillBg}; color:${pillCol}; border:1px solid ${st === 'active' ? '#D6BD80' : 'transparent'};">${pillTxt}</span>
+              </div>
+              <div class="space-y-0.5" style="color:#5C4A33;">
+                <div>Pour : <strong>${esc(v.recipientName)}</strong> · Offert par : <strong>${esc(v.buyerName)}</strong></div>
+                <div class="text-[11px] num-mono" style="color:#6E6158;">Émis le ${fmtDateFr(v.issuedDate)} (${esc(v.paymentMethod || DEFAULT_PAY)}) · Expire le ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}</div>
+                ${v.note ? `<div class="italic text-[11px]">« ${esc(v.note)} »</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E6D3A6]">
+                <button type="button" data-vouch-pdf="${v.id}" class="dore-cream-cta touch-btn px-3 py-1.5 rounded-full font-bold cursor-pointer">Carte PDF</button>
+                <button type="button" data-vouch-sms="${v.id}" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#2A1F18; border:1px solid #E7DDD4;">Copier SMS</button>
+                ${st === 'active' ? `<button type="button" data-vouch-use="${v.id}" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#2F7A4A; color:#FFFFFF;">Marquer utilisé</button>` : ''}
+                <button type="button" data-vouch-del="${v.id}" aria-label="Supprimer bon" class="touch-btn w-8 h-8 rounded-full cursor-pointer ml-auto" style="background:#FBECEC; color:#A63A3A;">&times;</button>
+              </div>
+            </div>`;
+          }).join('');
     }
 
     function getPeriodBounds(periodKey) {
@@ -2775,6 +3781,43 @@
     }
 
     function bindDynamicEvents() {
+      document.querySelectorAll('[data-open-appt-detail]').forEach((b) => b.addEventListener('click', () => openApptDetailModal(b.dataset.openApptDetail)));
+      document.querySelectorAll('[data-open-client]').forEach((b) => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClient)));
+      document.querySelectorAll('[data-open-client-name]').forEach((b) => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClientName)));
+      document.querySelectorAll('[data-ts-pickday]').forEach((b) => b.addEventListener('click', () => { tsFocusDate = b.dataset.tsPickday; renderTimeSlotAgenda(); bindDynamicEvents(); }));
+      document.querySelectorAll('[data-ts-jumpday]').forEach((b) => b.addEventListener('click', () => { tsFocusDate = b.dataset.tsJumpday; tsViewMode = 'day'; renderTimeSlotAgenda(); bindDynamicEvents(); }));
+      document.querySelectorAll('[data-ts-empty]').forEach((el) => el.addEventListener('click', () => {
+        const [dt, tm] = String(el.dataset.tsEmpty || '').split('|');
+        const f = document.getElementById('agendaNewApptForm'); f.classList.remove('hidden');
+        if (dt) document.getElementById('inAgDate').value = dt;
+        if (tm) document.getElementById('inAgTime').value = tm;
+        f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('inAgClient').focus();
+      }));
+      document.querySelectorAll('[data-hist-pay]').forEach((b) => b.addEventListener('click', () => { histPayFilter = b.dataset.histPay; renderHistoriqueTab(); bindDynamicEvents(); }));
+      document.querySelectorAll('[data-del-ledger]').forEach((b) => b.addEventListener('click', () => {
+        const item = (appState.ledger || []).find((l) => l.id === b.dataset.delLedger); if (!item) return;
+        const snap = snapshotState();
+        appState.ledger = appState.ledger.filter((l) => l.id !== item.id);
+        saveState(); renderAll();
+        showToast(`Encaissement ${item.number} (${fmt(item.amount)}) supprimé`, snap);
+      }));
+      document.querySelectorAll('[data-vouch-pdf]').forEach((b) => b.addEventListener('click', () => openVoucherPrintModal(b.dataset.vouchPdf)));
+      document.querySelectorAll('[data-vouch-sms]').forEach((b) => b.addEventListener('click', () => { const v = (appState.vouchers || []).find((x) => x.id === b.dataset.vouchSms); if (v) copyTextSafe(buildVoucherSmsText(v), `Message bon cadeau copié pour ${v.recipientName}`); }));
+      document.querySelectorAll('[data-vouch-use]').forEach((b) => b.addEventListener('click', () => {
+        const v = (appState.vouchers || []).find((x) => x.id === b.dataset.vouchUse); if (!v) return;
+        const snap = snapshotState();
+        v.remaining = 0; v.status = 'used'; v.usedDate = todayIso();
+        saveState(); renderAll();
+        showToast(`Bon ${v.code} (${v.recipientName}) marqué utilisé`, snap);
+      }));
+      document.querySelectorAll('[data-vouch-del]').forEach((b) => b.addEventListener('click', () => {
+        const v = (appState.vouchers || []).find((x) => x.id === b.dataset.vouchDel); if (!v) return;
+        const snap = snapshotState();
+        appState.vouchers = appState.vouchers.filter((x) => x.id !== v.id);
+        saveState(); renderAll();
+        showToast(`Bon ${v.code} supprimé`, snap);
+      }));
       document.querySelectorAll('[data-rem-done]').forEach((b) => b.addEventListener('click', () => {
         const a = appState.appointments.find((x) => x.id === b.dataset.remDone); if (!a) return;
         a.reminded = !a.reminded; saveState(); renderAll();
@@ -3013,13 +4056,13 @@
     document.getElementById('btnTutoJump').addEventListener('click', () => { const st = TUTO_STEPS[tutoStepIdx]; closeTuto(); switchTab(st.tab, st.subTab); });
 
     // ==================== VISUAL SPOTLIGHT GUIDED TOUR (100% FULL COVERAGE · PER-PAGE + FULL APP) ====================
-    const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', clientes: 'Clientes', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
+    const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', agenda: 'Agenda', clientes: 'Clientes', historique: 'Historique', bons: 'Bons cadeaux', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
         { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : CA du mois face à ton objectif (2 500 €), vrai tarif horaire, net mensuel estimé et Feux verts + refus.', tip: 'Tout se recalcule instantanément dès que tu encaisses une cliente ou valides un RDV.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#quickActionsRow', title: 'Encaisser en 3 touches & Raccourcis', body: 'Touche « Encaisser une cliente » pour enregistrer une pose en 3 secondes (Cliente, Prestation + option, Wero / Espèces / PayPal / Chèque / CB) - ou ajoute un RDV / une cliente en 1 tap.', tip: 'Chaque encaissement met automatiquement à jour ton CA, ton stock, la fiche cliente et ton Livre des recettes.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre ton Planning, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) - sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « Planning » avec tes rappels SMS de demain en haut.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Calendrier, Planning, SMS J-1 & Validation', body: 'Navigue sur tout le calendrier mois par mois, envoie tes rappels SMS J-1 en 1 tap et valide chaque rendez-vous (Wero, Espèces, PayPal, Chèque, CB, Virement).', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#quickActionsRow', title: 'Encaisser en 3 touches & Raccourcis', body: 'Touche « Encaisser une cliente » pour enregistrer une pose en 3 secondes (Cliente, Prestation + option, Wero / Espèces / PayPal / Chèque / CB / Bon cadeau) - ou ajoute un RDV / une cliente en 1 tap.', tip: 'Chaque encaissement met automatiquement à jour ton CA, ton stock, la fiche cliente et ton Historique.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre ton Planning, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) - sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, utilise aussi l’onglet dédié « Agenda » pour voir tes créneaux heure par heure.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Calendrier, Planning, SMS J-1 & Validation', body: 'Navigue sur tout le calendrier mois par mois, touche une cliente pour l’encaisser directement ou valide toute ta journée en 1 clic.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
         { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) - ou reçois-les depuis ta page /reserver.html : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et prépare le SMS créneau libre.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
         { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
@@ -3029,10 +4072,19 @@
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardLedger', title: 'Livre des recettes, Cartes cadeaux & Notes PDF', body: 'Chaque pose validée est numérotée (SD-2026-001) avec répartition CB / Espèces / Virement. Émets une Carte cadeau PDF en 1 tap ou une Note / Facture libre (formation, huile cuticules) et exporte ton livre CSV.', tip: 'La mention légale TVA (art. 293 B ou 20 %) s’adapte toute seule à ton statut.' },
         { tab: 'rdv', subTab: 'fiscal', selector: '#cardExpensesBook', title: 'Carnet des achats & Pack comptable HT/TVA/TTC', body: 'Tous tes réassorts de stock s’y ajoutent automatiquement ! Renseigne TVA (0 / 5,5 / 10 / 20 %) et n° facture pour exporter ton Pack comptable HT/TVA/TTC complet en 1 clic.', tip: 'Alimente automatiquement ta TVA déductible en mode EURL.' }
       ],
+      agenda: [
+        { tab: 'agenda', selector: '#tsCalendarHost', title: 'Ton agenda à créneaux horaires (Jour / Semaine / Mois)', body: 'Visualise tes créneaux heure par heure (09h à 20h) avec chaque cliente positionnée sur sa vraie durée. Touche une cliente pour l’encaisser directement en 1 clic, ou touche un créneau vide pour ajouter un RDV.', tip: 'Le bouton « Prochain RDV » saute directement sur ta prochaine journée travaillée !' }
+      ],
       clientes: [
-        { tab: 'clientes', selector: '#clientsHeaderActions', title: 'Ton carnet 100 % indépendant', body: 'Ce fichier clientes t’appartient à 100 %. Crée une fiche manuellement (+ Nouvelle cliente avec date d’anniversaire) ou exporte tout ton fichier en CSV (Excel) en un clic.', tip: 'Chaque RDV validé, modifié ou retiré met automatiquement à jour visites, fidélité et CA cumulé.' },
-        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Recherche & filtre « À relancer (> 4 sem.) »', body: 'Retrouve une cliente par prénom, teinte ou numéro, et clique « À relancer » pour isoler toutes tes habituées sans visite depuis plus de 28 jours.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes créneaux vides sans pub !' },
-        { tab: 'clientes', selector: '#clientsGrid', title: 'Fidélité 10 poses, Parrainage −10 % & Anniversaires', body: 'Suis automatiquement la jauge Fidélité (10e pose), repère tes marraines ( Marraine + SMS Merci −10 % en 1 tap), les anniversaires du mois () et garde tes notes beauté.', tip: 'En cas d’erreur, supprimer une fiche offre un bouton Annuler pendant 6 secondes.' }
+        { tab: 'clientes', selector: '#clientsStatsStrip', title: 'Vue d’ensemble de ton carnet', body: 'Repère en un coup d’œil ton nombre total de clientes, celles à recontacter (rythme 3 sem.), les perdues (> 45 j) et ton CA fidélité.', tip: 'Ce fichier clientes t’appartient à 100 % et s’exporte en CSV en 1 clic.' },
+        { tab: 'clientes', selector: '#clientsFilterRow', title: 'Recherche, tri & filtres de suivi', body: 'Trie par dernière visite, nom, meilleur CA ou nombre de visites, et isole instantanément tes clientes à recontacter ou perdues.', tip: 'Relancer 4 habituées par semaine suffit souvent à remplir tes créneaux vides sans pub !' },
+        { tab: 'clientes', selector: '#clientsGrid', title: 'Liste claire & Fiche cliente complète au clic', body: 'Chaque ligne affiche CA cumulé, visites et panier moyen. Touche n’importe quelle cliente pour ouvrir sa fiche complète : encaissement direct, notes beauté, fidélité, RDV à venir et historique complet !', tip: 'Tu peux aussi modifier son rythme de relance (2 à 6 sem.) directement dans sa fiche.' }
+      ],
+      historique: [
+        { tab: 'historique', selector: '#histSummaryStrip', title: 'Historique complet des encaissements', body: 'Filtre par mois et par moyen de paiement (Wero, Espèces, PayPal, Chèque, CB, Virement, Bon cadeau), vérifie ta répartition et imprime n’importe quelle note PDF.', tip: 'Touche le nom d’une cliente dans l’historique pour ouvrir sa fiche complète.' }
+      ],
+      bons: [
+        { tab: 'bons', selector: '#voucherStatsStrip', title: 'Bons cadeaux & Cartes PDF dorées', body: 'Crée un bon cadeau en 10 secondes (montant libre ou prestation), génère une carte cadeau PDF dorée prête à offrir par WhatsApp/SMS, et marque-le utilisé le jour du rendez-vous.', tip: 'L’encaissement peut s’ajouter automatiquement dans ton Historique & Livre des recettes.' }
       ],
       studio: [
         { tab: 'studio', subTab: 'services', selector: '#studioSubNav', title: 'Tes 3 réglages studio réunis', body: 'Bascule simplement entre ta Carte de prestations, ton Stock de flacons et tes Charges fixes mensuelles. Tu les règles une fois, toute l’app se calcule toute seule.', tip: 'Une pastille indique ici dès qu’un produit passe en stock bas.' },
@@ -3057,7 +4109,7 @@
         { tab: 'reglages', selector: '#auraFab', title: 'Aura · Ton aide disponible sur chaque page', body: 'À tout moment si tu as un doute sur un écran ou sur ton plan de croissance (EURL/SAS, financement 0 %, caisse NF525, tarifs, embauche), touche cette petite lumière dorée !', tip: 'Aura fonctionne 100 % hors-ligne et connaît tes vrais chiffres en direct.' }
       ]
     };
-    const TOUR_FULL_ORDER = ['rdv', 'clientes', 'studio', 'croissance', 'reglages'];
+    const TOUR_FULL_ORDER = ['rdv', 'agenda', 'clientes', 'historique', 'bons', 'studio', 'croissance', 'reglages'];
     let tourActive = false, tourMode = 'page', tourQueue = [], tourIdx = 0, tourRepositionTimer = null;
 
     function buildTourQueue(mode, pageKey) {
@@ -3823,8 +4875,96 @@
     });
 
     // ==================== GENERAL UI EVENTS ====================
-    document.querySelectorAll('.nav-btn, .nav-btn-rail').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.nav-btn, .nav-btn-rail, .nav-btn-top').forEach((btn) => btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+      if (btn.classList.contains('nav-btn-top')) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }));
     const btnOpenTutoRail = document.getElementById('btnOpenTutoRail'); if (btnOpenTutoRail) btnOpenTutoRail.addEventListener('click', () => startVisualTour('page'));
+    document.getElementById('btnCloseApptDetail').addEventListener('click', () => closeModalById('apptDetailModal'));
+    document.getElementById('btnCloseClientDetail').addEventListener('click', () => closeModalById('clientDetailModal'));
+    document.getElementById('btnCloseVoucherPrint').addEventListener('click', () => closeModalById('voucherPrintModal'));
+    document.getElementById('btnCopyVoucherText').addEventListener('click', () => { if (currentVoucherText) copyTextSafe(currentVoucherText, 'Message bon cadeau copié !'); });
+    document.getElementById('btnPrintVoucher').addEventListener('click', () => {
+      document.body.classList.add('printing-voucher');
+      const cleanup = () => document.body.classList.remove('printing-voucher');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1500);
+    });
+    document.querySelectorAll('.ts-mode-btn').forEach((b) => b.addEventListener('click', () => { tsViewMode = b.dataset.tsMode; renderTimeSlotAgenda(); bindDynamicEvents(); }));
+    document.getElementById('btnTsPrev').addEventListener('click', () => {
+      const f = ensureTsFocusDate();
+      if (tsViewMode === 'day') tsFocusDate = addDaysIsoStr(f, -1);
+      else if (tsViewMode === 'week') tsFocusDate = addDaysIsoStr(f, -7);
+      else { const p = f.split('-').map(Number); const d = new Date(p[0], p[1] - 2, 1); tsFocusDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; }
+      renderTimeSlotAgenda(); bindDynamicEvents();
+    });
+    document.getElementById('btnTsNext').addEventListener('click', () => {
+      const f = ensureTsFocusDate();
+      if (tsViewMode === 'day') tsFocusDate = addDaysIsoStr(f, 1);
+      else if (tsViewMode === 'week') tsFocusDate = addDaysIsoStr(f, 7);
+      else { const p = f.split('-').map(Number); const d = new Date(p[0], p[1], 1); tsFocusDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; }
+      renderTimeSlotAgenda(); bindDynamicEvents();
+    });
+    document.getElementById('btnTsToday').addEventListener('click', () => { tsFocusDate = todayIso(); renderTimeSlotAgenda(); bindDynamicEvents(); });
+    document.getElementById('btnTsNextBooked').addEventListener('click', () => { tsFocusDate = getNextBookedDateIso(todayIso()); renderTimeSlotAgenda(); bindDynamicEvents(); });
+    document.getElementById('btnAgendaNewRdv').addEventListener('click', () => {
+      const f = document.getElementById('agendaNewApptForm'); f.classList.toggle('hidden');
+      if (!f.classList.contains('hidden')) { document.getElementById('inAgDate').value = ensureTsFocusDate(); document.getElementById('inAgClient').focus(); }
+    });
+    document.getElementById('btnCancelAgForm').addEventListener('click', () => document.getElementById('agendaNewApptForm').classList.add('hidden'));
+    document.getElementById('agendaNewApptForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clientName = document.getElementById('inAgClient').value.trim(), serviceId = document.getElementById('inAgService').value, date = document.getElementById('inAgDate').value || todayIso(), time = document.getElementById('inAgTime').value || '10:00';
+      if (!clientName || !serviceId) return;
+      const sv = appState.services.find((x) => x.id === serviceId);
+      appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, customMinutes: sv ? Number(sv.minutes || 60) : 60, paymentMethod: DEFAULT_PAY, extraArt: false, status: 'pending' });
+      e.target.reset(); document.getElementById('agendaNewApptForm').classList.add('hidden');
+      tsFocusDate = date; saveState(); renderAll();
+      showToast(`RDV ajouté : ${clientName} (${fmtDateFr(date)} à ${time})`);
+    });
+    document.getElementById('selClientSort').addEventListener('change', (e) => { clientSort = e.target.value; renderAll(); });
+    document.getElementById('selHistMonth').addEventListener('change', (e) => { histMonthFilter = e.target.value; renderHistoriqueTab(); bindDynamicEvents(); });
+    document.getElementById('inHistSearch').addEventListener('input', (e) => { histSearch = e.target.value; renderHistoriqueTab(); bindDynamicEvents(); });
+    document.getElementById('btnHistQuickCash').addEventListener('click', () => openQuickCashModal(''));
+    document.getElementById('btnHistExportCsv').addEventListener('click', () => document.getElementById('btnExportLedgerCsv').click());
+    document.getElementById('btnToggleVoucherForm').addEventListener('click', () => { const f = document.getElementById('voucherForm'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) document.getElementById('inVouchBuyer').focus(); });
+    document.getElementById('btnCancelVoucherForm').addEventListener('click', () => document.getElementById('voucherForm').classList.add('hidden'));
+    document.getElementById('inVouchPreset').addEventListener('change', (e) => {
+      const parts = String(e.target.value || '').split('|');
+      if (parts[1]) document.getElementById('inVouchAmt').value = parts[1];
+    });
+    document.querySelectorAll('.vouch-filter-btn').forEach((b) => b.addEventListener('click', () => { voucherFilter = b.dataset.vouchFilter; renderVouchersTab(); bindDynamicEvents(); }));
+    document.getElementById('voucherForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amt = Math.max(5, Number(document.getElementById('inVouchAmt').value) || 0);
+      const buyer = document.getElementById('inVouchBuyer').value.trim();
+      const recipient = document.getElementById('inVouchRecipient').value.trim();
+      const pay = document.getElementById('inVouchPay').value || DEFAULT_PAY;
+      const issuedDate = document.getElementById('inVouchDate').value || todayIso();
+      const months = Number(document.getElementById('inVouchMonths').value) || 6;
+      const note = document.getElementById('inVouchNote').value.trim();
+      const presetVal = String(document.getElementById('inVouchPreset').value || '').split('|')[0];
+      const presetSvc = appState.services.find((s) => s.id === presetVal);
+      const serviceLabel = presetSvc ? presetSvc.name : 'Bon cadeau libre';
+      if (!buyer || !recipient || amt <= 0) return;
+      appState.voucherSeq = Number(appState.voucherSeq || 0) + 1;
+      const code = `SD-BON-${new Date().getFullYear()}-${String(appState.voucherSeq).padStart(2, '0')}`;
+      const expiryDate = addMonthsIso(issuedDate, months);
+      let ledgerId = null;
+      if (document.getElementById('chkVouchRecordLedger').checked) {
+        const rec = recordLedgerEntry({ entryId: null, date: issuedDate, clientName: buyer, description: `Bon cadeau (${serviceLabel} · pour ${recipient})`, category: 'service', amount: amt, paymentMethod: pay });
+        ledgerId = rec.id;
+      }
+      const vObj = { id: 'v_' + Date.now(), code, amount: amt, remaining: amt, serviceLabel, buyerName: buyer, recipientName: recipient, paymentMethod: pay, issuedDate, expiryDate, status: 'active', note, ledgerId };
+      appState.vouchers.unshift(vObj);
+      appState.isDemo = false;
+      e.target.reset(); document.getElementById('inVouchDate').value = todayIso(); document.getElementById('voucherForm').classList.add('hidden');
+      voucherFilter = 'active';
+      saveState(); renderAll(); openVoucherPrintModal(vObj.id);
+      showToast(`Bon cadeau ${code} (${fmt(amt)}) créé !`);
+    });
+    document.getElementById('btnQuickOpenAgenda').addEventListener('click', () => switchTab('agenda'));
     document.getElementById('btnQuickNewRdv').addEventListener('click', () => {
       rdvSubTab = 'queue'; renderAll();
       const f = document.getElementById('apptForm'); f.classList.remove('hidden');

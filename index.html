@@ -2963,7 +2963,7 @@
       byDate.forEach((list) => list.sort((a, b) => (a.time || '').localeCompare(b.time || '')));
 
       const openDays = (appState.bookingConfig && Array.isArray(appState.bookingConfig.openDays)) ? appState.bookingConfig.openDays : [3, 5];
-      const START_MIN = 540, END_MIN = 1200, PX_PER_MIN = 1.15;
+      const START_MIN = 540, END_MIN = 1200, PX_PER_MIN = 1.25;
       const TOTAL_H = Math.round((END_MIN - START_MIN) * PX_PER_MIN);
       const dShort = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 
@@ -3006,18 +3006,23 @@
           const sMin = Math.max(START_MIN, Math.min(END_MIN - 30, timeStrToMin(a.time, 600)));
           const dur = Math.max(25, Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0));
           const top = Math.round((sMin - START_MIN) * PX_PER_MIN);
-          const h = Math.max(44, Math.round(dur * PX_PER_MIN) - 3);
+          const h = Math.max(46, Math.round(dur * PX_PER_MIN) - 3);
           const price = a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0));
           const cls = a.status === 'validated' ? 'ts-appt-block is-validated' : (a.status === 'noshow' ? 'ts-appt-block is-noshow' : 'ts-appt-block');
-          const tag = a.status === 'validated' ? `Encaissé · ${esc(a.paymentMethod || DEFAULT_PAY)}` : (a.status === 'noshow' ? 'Annulé' : 'Encaisser');
+          const isWeek = tsViewMode === 'week';
+          const shortStart = `${String(Math.floor(sMin / 60)).padStart(2, '0')}h${String(sMin % 60).padStart(2, '0')}`;
+          const timeLbl = isWeek ? shortStart : fmtSlotRange(sMin, dur);
+          const tag = isWeek
+            ? (a.status === 'validated' ? 'OK' : (a.status === 'noshow' ? 'Ann.' : fmt(price)))
+            : (a.status === 'validated' ? `Encaissé · ${esc(a.paymentMethod || DEFAULT_PAY)}` : (a.status === 'noshow' ? 'Annulé' : 'Encaisser'));
           const tagCol = a.status === 'validated' ? '#2F7A4A' : (a.status === 'noshow' ? '#6E6158' : '#7E5A10');
           return `<button type="button" data-open-appt-detail="${a.id}" class="${cls}" style="top:${top}px; height:${h}px;">
             <div class="flex items-center justify-between gap-1 w-full">
-              <span class="text-[10.5px] font-semibold num-mono" style="color:${tagCol};">${fmtSlotRange(sMin, dur)}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background:rgba(255,255,255,0.78); color:${tagCol};">${tag}</span>
+              <span class="text-[10.5px] font-semibold num-mono whitespace-nowrap" style="color:${tagCol};">${timeLbl}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background:rgba(255,255,255,0.82); color:${tagCol};">${tag}</span>
             </div>
-            <div class="text-xs font-bold leading-tight truncate w-full">${esc(a.clientName)}</div>
-            ${h >= 56 ? `<div class="text-[11px] truncate w-full" style="color:#5C4A33;">${esc(sv ? sv.name : 'Pose')} · <strong class="num-mono">${fmt(price)}</strong></div>` : ''}
+            <div class="text-xs font-bold leading-snug truncate w-full">${esc(a.clientName)}</div>
+            ${h >= 66 ? `<div class="text-[10.5px] truncate w-full leading-tight" style="color:#5C4A33;">${esc(sv ? sv.name : 'Pose')}${isWeek ? '' : ` · <strong class="num-mono">${fmt(price)}</strong>`}</div>` : ''}
           </button>`;
         }).join('');
         return `<div class="ts-col-body ${isOpen ? 'is-open-day' : ''}" style="height:${TOTAL_H}px;">${lines}${blocks}</div>`;

@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Studio Doré" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link id="iosTouchIcon" rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link id="iosTouchIcon" rel="apple-touch-icon" href="./img/logo-studio-dore.jpg?v=24" />
+  <link rel="icon" type="image/png" href="./img/logo-studio-dore-icon.png?v=24" />
   <title>Le Studio Doré - Espace Dirigeante</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -778,7 +778,7 @@
   <!-- Desktop Calm Champagne Navigation Rail (Hidden on mobile & when embedded inside Hub) -->
   <aside id="studioSidebar" class="studio-sidebar hub-only-hide" aria-label="Navigation principale">
     <div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-[#DFCEBC]">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-grace text-lg font-semibold shrink-0" style="background:#2A1F18; color:#FFFCEE;">SD</div>
+      <img src="./img/logo-studio-dore-badge.jpg?v=24" alt="Logo Le Studio Doré" class="w-11 h-11 rounded-xl object-cover shrink-0" style="border:1.5px solid #D6BD80; box-shadow:0 2px 8px rgba(42,31,24,0.10);" />
       <div class="min-w-0">
         <div class="font-grace text-xl font-semibold leading-none truncate" style="color:#2A1F18;">Le Studio Doré</div>
         <div class="text-[11px] font-medium mt-0.5 truncate" style="color:#6E6158;">La Garde · 0 €/mois</div>
@@ -811,8 +811,8 @@
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
-            <span class="desktop-rail-hide inline-flex items-center gap-1 text-xs font-semibold" style="color:#7E5A10;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#A87A1C" stroke-width="1.6"/></svg>
+            <span class="desktop-rail-hide inline-flex items-center gap-1.5 text-xs font-semibold" style="color:#7E5A10;">
+              <img src="./img/logo-studio-dore-badge.jpg?v=24" alt="LS" class="w-6 h-6 rounded-md object-cover shrink-0" style="border:1px solid #D6BD80;" />
               Le Studio Doré
             </span>
             <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#ECE0D3; color:#5C4A33;"></span>
@@ -2158,10 +2158,13 @@
       const dateFull = inv.date ? inv.date.split('-').reverse().join('/') : todayIso().split('-').reverse().join('/');
       document.getElementById('invoicePrintSheet').innerHTML = `
         <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#EAE0D0]">
-          <div class="space-y-0.5">
-            <div class="font-grace text-2xl font-medium" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré - Jade')}</div>
-            <div style="color:#786B5E;">${esc(s.bizAddress || 'La Garde (83130), Var')}</div>
-            ${s.bizSiret ? `<div class="tabular-nums" style="color:#786B5E;">SIRET : ${esc(s.bizSiret)}</div>` : ''}
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./img/logo-studio-dore-badge.jpg?v=24" alt="Logo Le Studio Doré" class="w-12 h-12 rounded-xl object-cover shrink-0" style="border:1px solid #D6BD80;" />
+            <div class="space-y-0.5 min-w-0">
+              <div class="font-grace text-2xl font-medium" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré - Jade')}</div>
+              <div style="color:#786B5E;">${esc(s.bizAddress || 'La Garde (83130), Var')}</div>
+              ${s.bizSiret ? `<div class="tabular-nums" style="color:#786B5E;">SIRET : ${esc(s.bizSiret)}</div>` : ''}
+            </div>
           </div>
           <div class="text-right space-y-0.5 shrink-0">
             <div class="text-[11px] uppercase tracking-wider font-semibold" style="color:#9E783B;">${isEurl ? 'Facture' : 'Note de prestation'}</div>
@@ -3490,6 +3493,7 @@
       const expFull = v.expiryDate ? v.expiryDate.split('-').reverse().join('/') : '-';
       currentVoucherText = buildVoucherSmsText(v);
       document.getElementById('voucherPrintSheet').innerHTML = `
+        <img src="./img/logo-studio-dore.jpg?v=24" alt="Logo officiel Le Studio Doré" class="w-24 h-24 mx-auto rounded-2xl object-cover" style="border:1.5px solid #D6BD80; box-shadow:0 6px 18px rgba(42,31,24,0.10);" />
         <div class="text-[11px] uppercase tracking-[0.22em] font-bold" style="color:#7E5A10;">Bon Cadeau · Le Studio Doré</div>
         <div class="font-grace text-4xl font-semibold tracking-tight" style="color:#2A1F18;">${fmt(v.amount)}</div>
         <div class="text-sm font-semibold" style="color:#5C4A33;">${esc(v.serviceLabel || 'Soin & Prothésie Ongulaire')}</div>

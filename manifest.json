@@ -11,10 +11,16 @@
   "description": "Espace privé de pilotage « Zéro calcul » pour Le Studio Doré à La Garde : synchro Calendrier iPhone, validation 1-clic, inventaire produits, carnet clientes, feux verts et simulateurs.",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./img/logo-studio-dore-icon.png?v=24",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./img/logo-studio-dore.jpg?v=24",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

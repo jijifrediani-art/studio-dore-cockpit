@@ -2,7 +2,7 @@
 // Stratégie Network-First pour toujours recevoir les mises à jour instantanément,
 // avec repli hors-ligne sur le cache local si le réseau est coupé.
 
-const CACHE_NAME = 'studio-dore-shell-v23';
+const CACHE_NAME = 'studio-dore-shell-v24';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const APP_SHELL = [
   './reserver.html',
   './config.js',
   './manifest.json',
-  './icon.svg'
+  './img/logo-studio-dore.jpg?v=24',
+  './img/logo-studio-dore-badge.jpg?v=24',
+  './img/logo-studio-dore-icon.png?v=24'
 ];
 
 self.addEventListener('install', (event) => {

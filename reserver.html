@@ -7,9 +7,9 @@
   <meta name="description" content="Réservez votre rendez-vous au Studio Doré, prothésiste ongulaire à La Garde (Var)." />
   <meta name="theme-color" content="#ece0d3" />
   <meta property="og:title" content="Prendre rendez-vous - Le Studio Doré" />
-  <meta property="og:image" content="https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./img/logo-studio-dore.jpg" />
+  <meta property="og:image" content="https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg?v=24" />
+  <link rel="icon" href="./img/logo-studio-dore-icon.png?v=24" type="image/png" />
+  <link rel="apple-touch-icon" href="./img/logo-studio-dore.jpg?v=24" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..800&display=swap" rel="stylesheet" />
@@ -62,7 +62,13 @@
       padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 50px;
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
-    .resa-logo { display: block; width: 164px; height: auto; user-select: none; }
+    .resa-logo-img {
+      display: block; width: 138px; height: 138px; object-fit: cover;
+      border-radius: 22px; border: 1.5px solid #d6bd80;
+      box-shadow: 0 12px 28px rgba(42, 31, 24, 0.10);
+      margin-bottom: 10px; user-select: none;
+    }
+    .resa-titre-logo { margin: 0; font-family: var(--f-titre); font-size: 24px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); }
     .resa-soustitre { margin: 2px 0 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rail-texte); }
     .resa-corps { width: 100%; max-width: 620px; margin: -34px auto 0; padding: 0 14px 32px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
 
@@ -176,25 +182,9 @@
 </head>
 <body class="resa-page">
   <header class="resa-tete">
-    <a href="./vitrine.html" style="font-size:12px; font-weight:600; color:var(--or-texte); text-decoration:none; margin-bottom:10px; opacity:0.9;">← Retour au studio</a>
-    <svg class="resa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 250" role="img" aria-label="Le Studio Doré">
-      <defs>
-        <linearGradient id="goldGrad" x1="12%" y1="6%" x2="88%" y2="94%">
-          <stop offset="0%" stop-color="#d7bc81"/>
-          <stop offset="35%" stop-color="#bd9650"/>
-          <stop offset="68%" stop-color="#e1c78e"/>
-          <stop offset="100%" stop-color="#967032"/>
-        </linearGradient>
-      </defs>
-      <!-- Open brushed-gold circle + 4-point sparkle (Concept 1 - Héritage LS) -->
-      <path d="M 204 54 A 74 74 0 1 1 182 36" fill="none" stroke="url(#goldGrad)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M 196 30 Q 197 40 207 41 Q 197 42 196 52 Q 195 42 185 41 Q 195 40 196 30 Z" fill="url(#goldGrad)"/>
-      <g fill="url(#goldGrad)" font-family="'Bodoni Moda', Didot, Georgia, serif" font-weight="400">
-        <text x="95" y="132" font-size="88" letter-spacing="-2">L</text>
-        <text x="134" y="152" font-size="90">S</text>
-      </g>
-      <text id="logoStudioName" x="140" y="218" text-anchor="middle" fill="url(#goldGrad)" font-family="'Manrope', system-ui, sans-serif" font-size="20" font-weight="500" letter-spacing="4">LE STUDIO DORÉ</text>
-    </svg>
+    <a href="./vitrine.html" style="font-size:12px; font-weight:600; color:var(--or-texte); text-decoration:none; margin-bottom:12px; opacity:0.9;">← Retour au studio</a>
+    <img src="./img/logo-studio-dore.jpg?v=24" alt="Logo officiel Le Studio Doré" class="resa-logo-img" width="138" height="138" />
+    <div id="logoStudioName" class="resa-titre-logo">LE STUDIO DORÉ</div>
     <p id="studioSubtitle" class="resa-soustitre">Private Nails Studio · La Garde (Var)</p>
   </header>
 
@@ -722,7 +712,8 @@
           sbClient.from("public_slot_holds").select("slot_date, start_min, end_min").eq("studio_id", STUDIO_ID)
         ]);
         if (cat) {
-          if (cat.studio_name) document.getElementById("logoStudioName").textContent = String(cat.studio_name).toUpperCase().slice(0, 26);
+          const logoEl = document.getElementById("logoStudioName");
+          if (cat.studio_name && logoEl) logoEl.textContent = String(cat.studio_name).toUpperCase().slice(0, 26);
           if (cat.subtitle) document.getElementById("studioSubtitle").textContent = cat.subtitle;
           if (Array.isArray(cat.services) && cat.services.length > 0) state.servicesCatalog = cat.services;
           if (Array.isArray(cat.options) && cat.options.length > 0) state.optionsCatalog = cat.options;

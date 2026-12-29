@@ -703,6 +703,14 @@
           </div>
         </div>
 
+        <div id="qcVoucherWrap" class="hidden p-3.5 rounded-2xl space-y-2" style="background:#FFFCEE; border:1.5px solid #D6BD80;">
+          <label class="space-y-1 block">
+            <span class="font-semibold block" style="color:#7E5A10;">Déduire un bon cadeau actif (facultatif)</span>
+            <select id="qcVoucherSel" class="dore-input w-full px-3 py-2 rounded-xl font-medium" style="background:#FFFFFF;"></select>
+          </label>
+          <div id="qcVoucherInfo" class="hidden text-[11.5px] font-semibold" style="color:#2F7A4A;"></div>
+        </div>
+
         <div class="space-y-1.5">
           <span class="font-semibold block" style="color:#5C4A33;">3. Moyen de paiement</span>
           <div id="qcPayGrid" class="grid grid-cols-3 gap-2"></div>
@@ -786,19 +794,20 @@
     </div>
 
     <div class="space-y-1 flex-1">
-      <button type="button" data-tab="rdv" class="rail-nav-btn nav-btn-rail"><span>Aujourd’hui</span><span id="railBadgeRdv" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(168,122,28,0.14); color:#7E5A10;"></span></button>
+      <button type="button" data-tab="rdv" data-sub="queue" class="rail-nav-btn nav-btn-rail"><span>Aujourd’hui</span><span id="railBadgeRdv" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(168,122,28,0.14); color:#7E5A10;"></span></button>
+      <button id="btnRailQuickCash" type="button" class="dore-cream-cta w-full my-1.5 py-2.5 px-3 rounded-xl text-[13px] font-bold cursor-pointer flex items-center justify-between"><span>Encaisser</span><span class="text-[10.5px] font-semibold num-mono" style="color:#7E5A10;">3 touches</span></button>
       <button type="button" data-tab="agenda" class="rail-nav-btn nav-btn-rail"><span>Agenda</span><span id="railBadgeAgenda" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
       <button type="button" data-tab="clientes" class="rail-nav-btn nav-btn-rail"><span>Clientes</span><span id="railBadgeClients" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
       <button type="button" data-tab="historique" class="rail-nav-btn nav-btn-rail"><span>Historique</span><span id="railBadgeHist" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="rdv" data-sub="fiscal" class="rail-nav-btn nav-btn-rail"><span>Bilan &amp; Impôts</span></button>
+      <button type="button" data-tab="studio" data-sub="stock" class="rail-nav-btn nav-btn-rail"><span>Stock &amp; Prestas</span><span id="railBadgeStock" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FBF2E1; color:#9B5814;">Bas</span></button>
       <button type="button" data-tab="bons" class="rail-nav-btn nav-btn-rail"><span>Bons cadeaux</span><span id="railBadgeBons" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
       <div class="my-2 border-t border-[#DFCEBC]"></div>
-      <button type="button" data-tab="studio" class="rail-nav-btn nav-btn-rail"><span>Mon studio</span><span id="railBadgeStock" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FBF2E1; color:#9B5814;">Bas</span></button>
-      <button type="button" data-tab="croissance" class="rail-nav-btn nav-btn-rail"><span>Croissance</span><span id="railBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="croissance" class="rail-nav-btn nav-btn-rail"><span>Développement</span><span id="railBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(42,31,24,0.08); color:#5C4A33;"></span></button>
       <button type="button" data-tab="reglages" class="rail-nav-btn nav-btn-rail"><span>Réglages</span></button>
     </div>
 
     <div class="pt-3 mt-3 border-t border-[#DFCEBC] space-y-2 text-xs">
-      <button id="btnRailQuickCash" type="button" class="dore-cream-cta w-full py-2.5 px-3.5 rounded-xl font-bold cursor-pointer text-center">Encaisser (3 touches)</button>
       <button id="btnOpenTutoRail" type="button" class="w-full py-2 px-3 rounded-xl font-semibold cursor-pointer text-left" style="background:rgba(255,255,255,0.6); color:#7E5A10; border:1px solid #DFCEBC;">? Guide visuel</button>
       <a href="../jade-frediani/hub.html" class="block w-full py-2 px-3 rounded-xl font-semibold text-center" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;">Hub Mannequin &amp; Ongles</a>
     </div>
@@ -835,12 +844,14 @@
 
   <!-- Safari-Proof Sticky Top Tab Bar (Always visible at top on Mobile/Tablet & inside Hub iframe) -->
   <nav id="mobileTopTabBar" class="mobile-top-tabs" aria-label="Onglets Le Studio Doré">
-    <button type="button" data-tab="rdv" class="mobile-tab-pill nav-btn-top">Aujourd’hui</button>
+    <button type="button" data-tab="rdv" data-sub="queue" class="mobile-tab-pill nav-btn-top">Aujourd’hui</button>
+    <button id="btnTopQuickCash" type="button" class="mobile-tab-pill" style="background:#FFFCEE; color:#2A1F18; border-color:#D6BD80; font-weight:700;">Encaisser</button>
     <button type="button" data-tab="agenda" class="mobile-tab-pill nav-btn-top">Agenda</button>
     <button type="button" data-tab="clientes" class="mobile-tab-pill nav-btn-top">Clientes</button>
     <button type="button" data-tab="historique" class="mobile-tab-pill nav-btn-top">Historique</button>
+    <button type="button" data-tab="rdv" data-sub="fiscal" class="mobile-tab-pill nav-btn-top">Bilan</button>
+    <button type="button" data-tab="studio" data-sub="stock" class="mobile-tab-pill nav-btn-top">Stock</button>
     <button type="button" data-tab="bons" class="mobile-tab-pill nav-btn-top">Bons</button>
-    <button type="button" data-tab="studio" class="mobile-tab-pill nav-btn-top">Studio</button>
     <button type="button" data-tab="croissance" class="mobile-tab-pill nav-btn-top">Croissance</button>
     <button type="button" data-tab="reglages" class="mobile-tab-pill nav-btn-top">Réglages</button>
   </nav>
@@ -870,15 +881,27 @@
       </div>
 
       <section id="topKpiSection" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 min-w-0">
-        <div class="dore-champagne p-3 sm:p-5 rounded-2xl space-y-1 min-w-0">
-          <div class="text-[11px] sm:text-xs font-medium" style="color:#7E5A10;">CA du mois</div>
-          <div id="topMonthCa" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums" style="color:#2E251F;"></div>
-          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:rgba(168,122,28,0.16);"><div id="topMonthCaBar" class="h-full rounded-full transition-all duration-300" style="width:0%; background:#A87A1C;"></div></div>
-          <div id="topMonthCaSub" class="text-[11px] sm:text-xs tabular-nums" style="color:#7E5A10;"></div>
+        <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Encaissé aujourd’hui</div>
+          <div id="kpiTodayCa" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono" style="color:#2A1F18;">0 €</div>
+          <div id="kpiTodayCaSub" class="text-[11px] sm:text-xs truncate" style="color:#6E6158;">0 cliente</div>
         </div>
-        <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Tarif horaire réel</div><div id="topHourly" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topHourlySub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
-        <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Net estimé / mois</div><div id="topNet" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums" style="color:#2E251F;"></div><div id="topNetSub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
-        <div class="dore-velvet p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-medium" style="color:#E8CFA1;">Feux verts</span><span id="topRefusals" class="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(255,255,255,0.12); color:#E8CFA1;"></span></div><div id="topGoScore" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topRefusalsSub" class="text-[11px] sm:text-xs truncate" style="color:#D7C7B2;"></div><div id="topGoSub" class="hidden"></div></div>
+        <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Espèces du jour</div>
+          <div id="kpiTodayCash" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono" style="color:#2A1F18;">0 €</div>
+          <div id="kpiTodayCashSub" class="text-[11px] sm:text-xs truncate" style="color:#6E6158;">À mettre de côté</div>
+        </div>
+        <div class="dore-champagne p-3 sm:p-5 rounded-2xl space-y-1 min-w-0">
+          <div id="topMonthCaTitle" class="text-[11px] sm:text-xs font-medium capitalize" style="color:#7E5A10;">CA du mois</div>
+          <div id="topMonthCa" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono" style="color:#2A1F18;"></div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:rgba(168,122,28,0.16);"><div id="topMonthCaBar" class="h-full rounded-full transition-all duration-300" style="width:0%; background:#A87A1C;"></div></div>
+          <div id="topMonthCaSub" class="text-[11px] sm:text-xs num-mono" style="color:#7E5A10;"></div>
+        </div>
+        <button id="kpiTodayRelanceCard" type="button" class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0 text-left cursor-pointer">
+          <div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">À recontacter</div>
+          <div id="kpiTodayRelance" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono" style="color:#7E5A10;">0</div>
+          <div id="kpiTodayRelanceSub" class="text-[11px] sm:text-xs truncate" style="color:#6E6158;">Rythme 3 sem.</div>
+        </button>
       </section>
     </div>
 
@@ -899,27 +922,24 @@
       </div>
 
       <div id="rdvPaneQueue" class="space-y-4 min-w-0">
-      <!-- 2 Streamlined Quick-Action Cards (3-Tap Cash + Fast RDV/Client) -->
+      <!-- 2 Clean Habitual Quick-Action Cards (Encaisser une cliente + Nouvelle cliente) -->
       <div id="quickActionsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
         <button id="btnOpenQuickCash" type="button" class="dore-cream-cta p-4 sm:p-5 rounded-3xl text-left flex items-center justify-between gap-3 cursor-pointer min-w-0">
           <div class="space-y-0.5 min-w-0">
             <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#A87A1C;">Action rapide</div>
-            <div class="font-grace text-2xl font-semibold leading-tight" style="color:#2E251F;">Encaisser une cliente</div>
-            <div class="text-xs" style="color:#6F5E4D;">Cliente, prestation, paiement (Wero, Espèces…) : 3 touches</div>
+            <div class="font-grace text-2xl font-semibold leading-tight" style="color:#2A1F18;">Encaisser une cliente</div>
+            <div class="text-xs" style="color:#6F5E4D;">Cliente, prestation, paiement : 3 touches</div>
           </div>
-          <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0" style="background:#2E251F; color:#FFFCEE;">+</span>
+          <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0" style="background:#2A1F18; color:#FFFCEE;">+</span>
         </button>
-        <div class="dore-surface p-4 sm:p-5 rounded-3xl flex flex-col justify-between gap-3 min-w-0">
-          <div class="space-y-0.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#8F8173;">Raccourcis studio</div>
-            <div class="font-grace text-2xl font-medium leading-tight" style="color:#2E251F;">Planning &amp; carnet</div>
+        <button id="btnQuickNewClient" type="button" class="dore-surface p-4 sm:p-5 rounded-3xl text-left flex items-center justify-between gap-3 cursor-pointer min-w-0 hover:border-[#D6BD80] transition">
+          <div class="space-y-0.5 min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#8F8173;">Carnet clientes</div>
+            <div class="font-grace text-2xl font-semibold leading-tight" style="color:#2A1F18;">Nouvelle cliente</div>
+            <div class="text-xs" style="color:#6E6158;">Nom, téléphone, préférences beauté</div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button id="btnQuickOpenAgenda" type="button" class="touch-btn flex-1 px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Agenda créneaux</button>
-            <button id="btnQuickNewRdv" type="button" class="touch-btn px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2A1F18; border:1px solid #E7DDD4;">+ RDV</button>
-            <button id="btnQuickNewClient" type="button" class="touch-btn px-3 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2A1F18; border:1px solid #E7DDD4;">+ Cliente</button>
-          </div>
-        </div>
+          <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0" style="background:#ECE0D3; color:#5C4A33;">+</span>
+        </button>
       </div>
 
       <!-- Tomorrow SMS Reminders Banner (Auto-detected for J+1) -->
@@ -952,10 +972,60 @@
         <div id="onlineReqList" class="space-y-2.5 min-w-0"></div>
       </div>
 
-      <div id="cardRdvQueue" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
+      <!-- Clean Focused Card: Rendez-vous du jour -->
+      <div id="cardTodayAppts" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <h2 class="font-grace text-2xl sm:text-[26px] font-semibold tracking-tight leading-none">Rendez-vous du jour</h2>
+            <span id="todayApptsCountPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#5C4A33;"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 text-xs">
+            <button id="btnQuickNewRdv" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#2A1F18; border:1px solid #E7DDD4;">+ RDV</button>
+            <button id="btnQuickOpenAgenda" type="button" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Agenda</button>
+          </div>
+        </div>
+        <div id="todayApptsList" class="space-y-2 min-w-0"></div>
+      </div>
+
+      <!-- Clean Focused Card: Encaissements du jour -->
+      <div id="cardTodayReceipts" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <h2 class="font-grace text-2xl sm:text-[26px] font-semibold tracking-tight leading-none">Encaissements du jour</h2>
+            <span id="todayReceiptsPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold num-mono" style="background:#E8F3EC; color:#2F7A4A;"></span>
+          </div>
+          <button id="btnTodayGoHist" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-semibold cursor-pointer shrink-0" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">Voir l’historique</button>
+        </div>
+        <div id="todayReceiptsList" class="space-y-2 min-w-0"></div>
+      </div>
+
+      <!-- Home Card: Clients to Recontact (3-week rhythm) & Lost (> 45 days) -->
+      <div id="cardRecontactHome" class="hidden dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-grace text-2xl font-medium tracking-tight leading-none">À recontacter</h2>
+              <span id="homeRecontactPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;"></span>
+              <span id="homeLostPill" class="hidden text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#F9ECEB; color:#A04444;"></span>
+            </div>
+            <p class="text-xs" style="color:#786B5E;">Habituées sans prochain RDV qui approchent leur rythme de 3 semaines (et alertes &gt; 45 jours).</p>
+          </div>
+          <button id="btnGoClientesRelance" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer shrink-0" style="background:#F6F1EC; color:#5C4A33; border:1px solid #E5D9C5;">Tout le carnet</button>
+        </div>
+        <div id="homeRecontactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0"></div>
+      </div>
+
+      <!-- Collapsible Advanced Week Tools (Synchro iPhone, Batch Validation, Cloturer Semaine) -->
+      <details id="todayWeekToolsDetails" class="dore-surface rounded-3xl p-4 sm:p-5 min-w-0">
+        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-xs font-semibold" style="color:#5C4A33;">
+          <span class="flex items-center gap-2"><span class="font-grace text-xl font-semibold" style="color:#2A1F18;">Outils semaine, synchro iPhone &amp; validation groupée</span><span id="currentWeekPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;"></span></span>
+          <span id="todayWeekSummaryTag" class="px-3 py-1 rounded-full num-mono" style="background:#FAF6F2; color:#7E5A10; border:1px solid #E7DDD4;">Ouvrir ▾</span>
+        </summary>
+        <div class="pt-4 mt-3 border-t border-[#E7DDD4]">
+      <div id="cardRdvQueue" class="space-y-4 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
           <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Planning et Rendez-vous</h2><span id="currentWeekPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;"></span></div>
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-xl sm:text-2xl font-medium tracking-tight leading-none">File des rendez-vous &amp; semaine</h2></div>
             <div id="rdvViewToggle" class="inline-flex p-0.5 rounded-full text-[11px] shrink-0" style="background:#F5EFE6; border:1px solid #EAE0D0;">
               <button type="button" data-rdv-view="cal" class="rdv-view-btn min-h-[32px] px-3 py-1 rounded-full font-medium cursor-pointer transition">Calendrier</button>
               <button type="button" data-rdv-view="agenda" class="rdv-view-btn min-h-[32px] px-3 py-1 rounded-full font-medium cursor-pointer transition">Planning</button>
@@ -1043,22 +1113,8 @@
 
         <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium" style="color:#786B5E;">Ajout express :</span><select id="inQuickPosePay" class="dore-input px-2.5 py-1 rounded-full text-xs font-medium" style="background:#FFFFFF;"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
       </div>
-
-      <!-- Home Card: Clients to Recontact (3-week rhythm) & Lost (> 45 days) -->
-      <div id="cardRecontactHome" class="hidden dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-          <div class="space-y-0.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="font-grace text-2xl font-medium tracking-tight leading-none">À recontacter</h2>
-              <span id="homeRecontactPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;"></span>
-              <span id="homeLostPill" class="hidden text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#F9ECEB; color:#A04444;"></span>
-            </div>
-            <p class="text-xs" style="color:#786B5E;">Habituées sans prochain RDV qui approchent leur rythme de 3 semaines (et alertes &gt; 45 jours).</p>
-          </div>
-          <button id="btnGoClientesRelance" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer shrink-0" style="background:#F6F1EC; color:#5C4A33; border:1px solid #E5D9C5;">Tout le carnet</button>
         </div>
-        <div id="homeRecontactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0"></div>
-      </div>
+      </details>
       </div>
 
       <div id="rdvPaneWaitlist" class="hidden space-y-4 min-w-0">
@@ -1130,6 +1186,13 @@
       </div>
 
       <div id="rdvPaneFiscal" class="hidden space-y-4 min-w-0">
+      <!-- Performance & Rentability Summary Strip (moved cleanly to Bilan & Impots) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 min-w-0">
+        <div class="dore-surface p-3.5 sm:p-5 rounded-2xl space-y-0.5 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Tarif horaire réel</div><div id="topHourly" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono"></div><div id="topHourlySub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
+        <div class="dore-surface p-3.5 sm:p-5 rounded-2xl space-y-0.5 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Net estimé / mois</div><div id="topNet" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono" style="color:#2E251F;"></div><div id="topNetSub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
+        <div class="dore-velvet p-3.5 sm:p-5 rounded-2xl space-y-0.5 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-medium" style="color:#E8CFA1;">Feux verts</span><span id="topRefusals" class="text-[10px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:rgba(255,255,255,0.12); color:#E8CFA1;"></span></div><div id="topGoScore" class="text-xl sm:text-3xl font-semibold tracking-tight num-mono"></div><div id="topRefusalsSub" class="text-[11px] sm:text-xs truncate" style="color:#D7C7B2;"></div><div id="topGoSub" class="hidden"></div></div>
+      </div>
+
       <!-- Card 1: URSSAF (Micro) OR TVA CA3 & Provisions (EURL) -->
       <div id="cardUrssafBox" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
@@ -1262,8 +1325,10 @@
             <button id="btnTsNext" type="button" class="touch-btn w-9 h-9 rounded-full font-bold cursor-pointer" style="background:#FAF6F2; border:1px solid #E7DDD4;">&rsaquo;</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button id="btnTsWeekScope" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">Jours ouverts</button>
             <button id="btnTsToday" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FAF6F2; color:#5C4A33; border:1px solid #E7DDD4;">Aujourd’hui</button>
             <button id="btnTsNextBooked" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">Prochain RDV</button>
+            <button id="btnAgendaOpenWaitlist" type="button" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#FBF5E8; color:#7E5A10; border:1px solid #E6D3A6;">Attente (0)</button>
             <span id="tsDaySummaryPill" class="px-3 py-1.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#2A1F18;"></span>
           </div>
         </div>
@@ -1371,6 +1436,13 @@
 
         <form id="voucherForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF6F2; border:1.5px solid #D6BD80;">
           <div class="flex items-center justify-between"><strong class="text-sm">Créer un bon cadeau Le Studio Doré</strong><button id="btnCancelVoucherForm" type="button" class="touch-btn text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">Fermer &times;</button></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold mr-1" style="color:#5C4A33;">Montants rapides :</span>
+            <button type="button" data-vouch-quickamt="30" class="touch-btn px-3 py-1 rounded-full font-semibold num-mono cursor-pointer" style="background:#FFFFFF; color:#2A1F18; border:1px solid #D6BD80;">30 €</button>
+            <button type="button" data-vouch-quickamt="50" class="touch-btn px-3 py-1 rounded-full font-semibold num-mono cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">50 €</button>
+            <button type="button" data-vouch-quickamt="80" class="touch-btn px-3 py-1 rounded-full font-semibold num-mono cursor-pointer" style="background:#FFFFFF; color:#2A1F18; border:1px solid #D6BD80;">80 €</button>
+            <button type="button" data-vouch-quickamt="100" class="touch-btn px-3 py-1 rounded-full font-semibold num-mono cursor-pointer" style="background:#FFFFFF; color:#2A1F18; border:1px solid #D6BD80;">100 €</button>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Prestation ou montant libre</span><select id="inVouchPreset" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"></select></label>
             <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Montant (€)</span><input id="inVouchAmt" type="number" min="5" step="1" required value="50" class="dore-input w-full px-3 py-2.5 rounded-xl font-bold num-mono" /></label>
@@ -1380,7 +1452,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Paiement</span><select id="inVouchPay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></label>
             <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Date d’émission</span><input id="inVouchDate" type="date" class="dore-input w-full px-2.5 py-2.5 rounded-xl num-mono" /></label>
-            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Validité</span><select id="inVouchMonths" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"><option value="3">3 mois</option><option value="6" selected>6 mois</option><option value="12">12 mois</option></select></label>
+            <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Validité</span><select id="inVouchMonths" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium"><option value="6">6 mois</option><option value="12" selected>1 an</option><option value="24">2 ans</option><option value="0">Sans limite</option></select></label>
             <label class="space-y-1 min-w-0"><span class="font-semibold block" style="color:#5C4A33;">Mot personnalisé (opt.)</span><input id="inVouchNote" type="text" placeholder="Joyeux anniversaire !" class="dore-input w-full px-3 py-2.5 rounded-xl" /></label>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1884,6 +1956,7 @@
     let appState = (function () { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.services) && Array.isArray(p.inventory) && Array.isArray(p.appointments) && Array.isArray(p.clients)) return ensureStateShape(p); } } catch (e) {} return makeDemoState(); })();
     let activeTab = 'rdv', rdvSubTab = 'queue', rdvViewMode = 'cal', rdvPeriodMode = 'all', nailCalYear = new Date().getFullYear(), nailCalMonth = new Date().getMonth(), nailCalSelectedDay = '', studioSubTab = 'services', croissanceSubTab = 'feux', clientFilter = 'all', clientSearch = '', clientSort = 'recent', waitlistDayFilter = 'ALL', openApptMenuId = null, editingPoseId = null, currentInvoiceData = null, currentBilanText = '', currentVoucherText = '', toastTimer = null, undoSnapshot = null, restockQtyMap = {}, auraMessages = [], onlineRequests = [];
     let tsViewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'day' : 'week';
+    let tsWeekAllDays = false;
     let tsFocusDate = '', openApptDetailId = null, openClientDetailId = null;
     let adCashState = { optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY, editing: false };
     let histMonthFilter = 'AUTO', histPayFilter = 'ALL', histSearch = '', voucherFilter = 'active';
@@ -2370,10 +2443,9 @@
 
     function renderAll() {
       const m = getMetrics(), s = appState.settings;
-      // On mobile (< 640px), show overview banners & 4 KPIs ONLY on Home ('rdv') tab so secondary tabs open straight above the fold!
+      const isHomeToday = activeTab === 'rdv' && rdvSubTab === 'queue';
       const ov = document.getElementById('homeOverviewWrap');
-      ov.classList.toggle('hidden', activeTab !== 'rdv');
-      ov.classList.add('sm:block');
+      ov.classList.toggle('hidden', !isHomeToday);
 
       document.getElementById('demoBanner').classList.toggle('hidden', !appState.isDemo);
       document.getElementById('statusModePill').textContent = (s.status === 'micro' ? 'Micro' : 'EURL · TVA') + ' · ' + fmt(m.monthFixed) + '/m';
@@ -2384,8 +2456,18 @@
       if (lowItems.length > 0) { lowBanner.classList.remove('hidden'); document.getElementById('lowStockText').innerHTML = `<strong>Réassort (${lowItems.length}) :</strong> ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} p.)`).join(' · ')}`; } else lowBanner.classList.add('hidden');
 
       document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2A1F18' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FFFCEE' : '#6E6158'; });
-      document.querySelectorAll('.nav-btn-rail, .nav-btn-top').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === activeTab));
+      document.querySelectorAll('.nav-btn-rail, .nav-btn-top').forEach((btn) => {
+        const t = btn.dataset.tab, sub = btn.dataset.sub || '';
+        let act = false;
+        if (t === 'rdv' && sub === 'queue') act = (activeTab === 'rdv' && rdvSubTab === 'queue');
+        else if (t === 'rdv' && sub === 'fiscal') act = (activeTab === 'rdv' && (rdvSubTab === 'fiscal' || rdvSubTab === 'history'));
+        else if (t === 'agenda') act = (activeTab === 'agenda' || (activeTab === 'rdv' && rdvSubTab === 'waitlist'));
+        else act = (activeTab === t);
+        btn.classList.toggle('is-active', act);
+      });
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
+      const rdvSubNavEl = document.getElementById('rdvSubNav');
+      if (rdvSubNavEl) rdvSubNavEl.classList.toggle('hidden', isHomeToday);
 
       const hDateEl = document.getElementById('headerTodayDate');
       if (hDateEl) hDateEl.textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -2425,6 +2507,23 @@
       document.getElementById('croisPaneSimu').classList.toggle('hidden', croissanceSubTab !== 'simu');
 
       const curYm = todayIso().slice(0, 7);
+      const tIsoNow = todayIso();
+      const todayLed = (appState.ledger || []).filter((l) => l.date === tIsoNow);
+      const todayCaSum = todayLed.reduce((a, l) => a + Number(l.amount || 0), 0);
+      const todayCashSum = todayLed.filter((l) => norm(l.paymentMethod) === 'especes').reduce((a, l) => a + Number(l.amount || 0), 0);
+      const todayCliCnt = new Set(todayLed.map((l) => norm(l.clientName || l.id))).size;
+      const upcomingSetTop = getUpcomingClientNamesSet();
+      const recTopCnt = (appState.clients || []).filter((c) => getClientRecontactState(c, upcomingSetTop).isRecontact).length;
+      const lostTopCnt = (appState.clients || []).filter((c) => getClientRecontactState(c, upcomingSetTop).isLost).length;
+
+      const kpiTCa = document.getElementById('kpiTodayCa'); if (kpiTCa) kpiTCa.textContent = fmt(todayCaSum);
+      const kpiTCaS = document.getElementById('kpiTodayCaSub'); if (kpiTCaS) kpiTCaS.textContent = plural(todayCliCnt, 'cliente', 'clientes') + (todayLed.length ? ` · ${todayLed.length} enc.` : '');
+      const kpiTCash = document.getElementById('kpiTodayCash'); if (kpiTCash) kpiTCash.textContent = fmt(todayCashSum);
+      const kpiTCashS = document.getElementById('kpiTodayCashSub'); if (kpiTCashS) kpiTCashS.textContent = todayCashSum > 0 ? 'À mettre de côté pour le dépôt' : 'Aucune espèce aujourd’hui';
+      const kpiTRel = document.getElementById('kpiTodayRelance'); if (kpiTRel) kpiTRel.textContent = String(recTopCnt);
+      const kpiTRelS = document.getElementById('kpiTodayRelanceSub'); if (kpiTRelS) kpiTRelS.textContent = lostTopCnt > 0 ? `${plural(lostTopCnt, 'cliente perdue', 'clientes perdues')} (> 45 j)` : 'Aucune cliente en retard';
+      const mCaTitle = document.getElementById('topMonthCaTitle'); if (mCaTitle) mCaTitle.textContent = new Date().toLocaleDateString('fr-FR', { month: 'long' });
+
       const curMonthLedCa = (appState.ledger || []).filter((l) => String(l.date || '').startsWith(curYm)).reduce((a, l) => a + Number(l.amount || 0), 0);
       const caGoal = Math.max(100, Number(s.caGoalMonthly || 2500));
       const caPct = Math.min(100, Math.round((curMonthLedCa / caGoal) * 100));
@@ -2439,6 +2538,66 @@
       document.getElementById('topRefusalsSub').textContent = activeWaitlist.length > 0 ? `${plural(activeWaitlist.length, 'en attente', 'en attente')} · ${m.topDays.slice(0, 2).join(', ') || 'prêt'}` : (m.topDays.length ? `Pics : ${m.topDays.join(' · ')}` : 'Avant 1re salariée 24 h');
       const goEl = document.getElementById('topGoScore'); goEl.textContent = `${m.goCount} / 4`; goEl.style.color = m.goCount === 4 ? '#E8CFA1' : '#FAF7F2';
       document.getElementById('topGoSub').textContent = m.goCount === 4 ? 'Prête 1re salariée' : 'Avant 1re salariée 24 h';
+
+      const agWaitBtn = document.getElementById('btnAgendaOpenWaitlist');
+      if (agWaitBtn) agWaitBtn.textContent = `Attente (${activeWaitlist.length})`;
+      const wkTag = document.getElementById('todayWeekSummaryTag');
+      if (wkTag) wkTag.textContent = `${pendingAllCount} RDV à venir ▾`;
+
+      // Focused Today's Appointments & Today's Receipts cards
+      const todayAppts = (appState.appointments || []).filter((a) => a.date === tIsoNow && a.status !== 'noshow').sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      const todayApptsPill = document.getElementById('todayApptsCountPill');
+      if (todayApptsPill) {
+        const tApptCa = todayAppts.reduce((sum, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return sum + (a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0))); }, 0);
+        todayApptsPill.textContent = todayAppts.length ? `${todayAppts.length} RDV · ${fmt(tApptCa)}` : '0 RDV aujourd’hui';
+      }
+      const todayApptsList = document.getElementById('todayApptsList');
+      if (todayApptsList) {
+        if (todayAppts.length === 0) {
+          const nextDate = getNextBookedDateIso(tIsoNow);
+          const nextDayAppts = (appState.appointments || []).filter((a) => a.date === nextDate && a.status === 'pending');
+          const nextCa = nextDayAppts.reduce((sum, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return sum + (sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0); }, 0);
+          todayApptsList.innerHTML = `<div class="p-4 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:#FAF6F2; border:1px dashed #DFCEBC; color:#6E6158;">
+            <span>Aucun rendez-vous prévu aujourd’hui.</span>
+            ${nextDayAppts.length > 0 ? `<button type="button" data-jump-agenda-date="${nextDate}" class="dore-cream-cta touch-btn px-3.5 py-1.5 rounded-full font-bold cursor-pointer">Prochaine journée : ${fmtDateFr(nextDate)} (${nextDayAppts.length} RDV · ${fmt(nextCa)})</button>` : ''}
+          </div>`;
+        } else {
+          todayApptsList.innerHTML = todayAppts.map((a) => {
+            const sv = appState.services.find((x) => x.id === a.serviceId) || appState.services[0];
+            const dur = Number(a.customMinutes || (sv ? sv.minutes : 60)) + (a.extraArt ? 15 : 0);
+            const price = a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0));
+            const isDone = a.status === 'validated';
+            return `<div class="p-3 rounded-2xl flex items-center justify-between gap-2.5 text-xs" style="background:${isDone ? '#E8F3EC' : '#FAF6F2'}; border:1px solid ${isDone ? '#B4D7C0' : '#E7DDD4'};">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="px-2.5 py-1.5 rounded-xl font-bold num-mono shrink-0" style="background:#FFFFFF; color:${isDone ? '#2F7A4A' : '#7E5A10'}; border:1px solid ${isDone ? '#B4D7C0' : '#E6D3A6'};">${esc(a.time || '-')}</span>
+                <div class="min-w-0">
+                  <button type="button" data-open-appt-detail="${a.id}" class="font-bold text-sm truncate block text-left hover:underline cursor-pointer" style="background:none; border:0; padding:0; color:#2A1F18;">${esc(a.clientName)}</button>
+                  <div class="text-[11.5px] truncate" style="color:#6E6158;">${esc(sv ? sv.name : 'Pose')}${a.extraArt ? ' + Art' : ''} · <span class="num-mono">${dur} min · ${fmt(price)}</span></div>
+                </div>
+              </div>
+              <button type="button" data-open-appt-detail="${a.id}" class="${isDone ? '' : 'dore-cream-cta '}touch-btn px-3.5 py-1.5 rounded-full font-bold cursor-pointer shrink-0" style="${isDone ? 'background:#FFFFFF; color:#2F7A4A; border:1px solid #B4D7C0;' : ''}">${isDone ? 'Encaissé' : 'Encaisser'}</button>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      const todayRecPill = document.getElementById('todayReceiptsPill');
+      if (todayRecPill) todayRecPill.textContent = todayLed.length ? `${todayLed.length} · ${fmt(todayCaSum)}` : '0 €';
+      const todayRecList = document.getElementById('todayReceiptsList');
+      if (todayRecList) {
+        todayRecList.innerHTML = todayLed.length === 0
+          ? `<div class="p-4 rounded-2xl text-xs" style="background:#FAF6F2; color:#6E6158;">Aucun encaissement pour l’instant aujourd’hui.</div>`
+          : todayLed.map((l) => `<div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-xs" style="background:#FAF6F2; border:1px solid #E7DDD4;">
+              <div class="min-w-0 flex-1">
+                <strong class="text-sm block truncate">${esc(l.clientName || 'Cliente')}</strong>
+                <span class="text-[11.5px] truncate block" style="color:#6E6158;">${esc(l.description)} · <strong>${esc(l.paymentMethod)}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <strong class="num-mono text-sm">${fmt(l.amount)}</strong>
+                <button type="button" data-ledger-pdf="${l.id}" class="touch-btn px-2.5 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">PDF</button>
+              </div>
+            </div>`).join('');
+      }
 
       const cw = appState.currentWeek, cwTot = getWeekTotals(cw);
       document.getElementById('currentWeekPill').textContent = cw.label;
@@ -3040,6 +3199,15 @@
         return `<div class="ts-hour-col" style="height:${TOTAL_H}px;">${hHtml}</div>`;
       };
 
+      const wkScopeBtn = document.getElementById('btnTsWeekScope');
+      if (wkScopeBtn) {
+        wkScopeBtn.classList.toggle('hidden', tsViewMode !== 'week');
+        wkScopeBtn.textContent = tsWeekAllDays ? 'Semaine 7 j' : 'Jours ouverts';
+        wkScopeBtn.style.background = tsWeekAllDays ? '#2A1F18' : '#FFFCEE';
+        wkScopeBtn.style.color = tsWeekAllDays ? '#FFFCEE' : '#7E5A10';
+        wkScopeBtn.style.borderColor = tsWeekAllDays ? '#2A1F18' : '#D6BD80';
+      }
+
       if (tsViewMode === 'day') {
         const p = focus.split('-').map(Number);
         const dObj = new Date(p[0], p[1] - 1, p[2]);
@@ -3050,9 +3218,19 @@
         host.innerHTML = `<div class="ts-wrap"><div class="ts-day-grid">${renderHoursAxis()}${renderColSlots(focus)}</div></div>`;
       } else if (tsViewMode === 'week') {
         const monIso = getMondayIso(focus);
-        const days = Array.from({ length: 6 }, (_, i) => addDaysIsoStr(monIso, i));
-        const p1 = monIso.split('-').map(Number), p2 = days[5].split('-').map(Number);
-        const wkItems = days.flatMap((d) => (byDate.get(d) || []).filter((x) => x.status !== 'noshow'));
+        const allWeekDays = Array.from({ length: 7 }, (_, i) => addDaysIsoStr(monIso, i));
+        let days = allWeekDays;
+        if (!tsWeekAllDays) {
+          days = allWeekDays.filter((iso) => {
+            const p = iso.split('-').map(Number);
+            const dow = new Date(p[0], p[1] - 1, p[2]).getDay();
+            const hasBooking = (byDate.get(iso) || []).some((x) => x.status !== 'noshow');
+            return openDays.includes(dow) || hasBooking;
+          });
+          if (days.length === 0) days = [allWeekDays[2], allWeekDays[4]];
+        }
+        const p1 = monIso.split('-').map(Number), p2 = allWeekDays[6].split('-').map(Number);
+        const wkItems = allWeekDays.flatMap((d) => (byDate.get(d) || []).filter((x) => x.status !== 'noshow'));
         const wkCa = wkItems.reduce((s, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return s + (a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0))); }, 0);
         document.getElementById('tsRangeLabel').textContent = `Semaine du ${String(p1[2]).padStart(2, '0')}/${String(p1[1]).padStart(2, '0')} au ${String(p2[2]).padStart(2, '0')}/${String(p2[1]).padStart(2, '0')}`;
         document.getElementById('tsDaySummaryPill').textContent = `${wkItems.length} RDV · ${fmt(wkCa)}`;
@@ -3065,7 +3243,9 @@
             <div class="text-[10.5px] font-semibold num-mono mt-0.5" style="color:${cnt > 0 ? '#7E5A10' : '#9E9187'};">${cnt > 0 ? cnt + ' RDV' : 'Libre'}</div>
           </button>`;
         }).join('');
-        host.innerHTML = `<div class="ts-wrap ts-week-scroll"><div class="ts-week-grid">
+        const colMinW = days.length <= 2 ? '130px' : '126px';
+        const gridMinW = days.length <= 2 ? '100%' : `${50 + days.length * 130}px`;
+        host.innerHTML = `<div class="ts-wrap ts-week-scroll"><div class="ts-week-grid" style="grid-template-columns:50px repeat(${days.length}, minmax(${colMinW}, 1fr)); min-width:${gridMinW};">
           <div class="border-b border-r border-[#E7DDD4]" style="background:#FAF6F2;"></div>${heads}
           ${renderHoursAxis()}${days.map(renderColSlots).join('')}
         </div></div>`;
@@ -3103,7 +3283,7 @@
       const a = (appState.appointments || []).find((x) => x.id === apptId);
       if (!a) return;
       openApptDetailId = a.id;
-      adCashState = { optionId: a.extraArt ? 'art' : 'naturel', adjust: 0, pay: a.paymentMethod || DEFAULT_PAY, editing: false };
+      adCashState = { optionId: a.extraArt ? 'art' : 'naturel', adjust: 0, pay: a.paymentMethod || DEFAULT_PAY, voucherId: '', editing: false };
       renderApptDetailModal();
       openModalById('apptDetailModal');
     }
@@ -3141,6 +3321,10 @@
         </div>`;
 
       if (a.status === 'pending' && !adCashState.editing) {
+        const activeVouchersAd = (appState.vouchers || []).filter((v) => getVoucherStatus(v) === 'active' && Number(v.remaining || 0) > 0);
+        const selVouchAd = activeVouchersAd.find((v) => v.id === adCashState.voucherId) || null;
+        const adDeduct = selVouchAd ? Math.min(finalP, Number(selVouchAd.remaining || 0)) : 0;
+        const adRest = Math.max(0, finalP - adDeduct);
         bodyHtml += `
           <div class="p-4 rounded-2xl space-y-3" style="background:#FBF5E8; border:1.5px solid #D6BD80;">
             <div class="font-grace text-xl font-semibold leading-none" style="color:#2A1F18;">Encaisser directement ce rendez-vous</div>
@@ -3157,11 +3341,16 @@
                 <span class="font-bold">€</span>
               </div>
             </div>
+            ${activeVouchersAd.length > 0 ? `<div class="p-2.5 rounded-xl space-y-1" style="background:#FFFFFF; border:1px solid #E6D3A6;">
+              <label class="block space-y-1"><span class="text-[11px] font-semibold block" style="color:#7E5A10;">Utiliser un bon cadeau actif</span>
+              <select id="adVoucherSel" class="dore-input w-full px-2.5 py-1.5 rounded-lg text-xs font-medium"><option value="">Aucun bon cadeau</option>${activeVouchersAd.map((v) => `<option value="${v.id}" ${v.id === adCashState.voucherId ? 'selected' : ''}>${esc(v.code)} · ${esc(v.recipientName)} (reste ${fmt(v.remaining)})</option>`).join('')}</select></label>
+              ${selVouchAd ? `<div class="text-[11px] font-semibold" style="color:#2F7A4A;">Déduit du bon : -${fmt(adDeduct)} · Reste à payer : ${fmt(adRest)} (solde bon après : ${fmt(Math.max(0, Number(selVouchAd.remaining) - adDeduct))})</div>` : ''}
+            </div>` : ''}
             <div class="space-y-1">
               <span class="text-[11px] font-semibold" style="color:#5C4A33;">Moyen de paiement</span>
               <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${PAYMENT_METHODS.map((pm) => `<button type="button" data-ad-pay="${pm}" class="touch-btn py-1.5 px-2 rounded-xl font-semibold cursor-pointer" style="background:${pm === adCashState.pay ? '#2A1F18' : '#FFFFFF'}; color:${pm === adCashState.pay ? '#FFFCEE' : '#5C4A33'}; border:1.5px solid ${pm === adCashState.pay ? '#2A1F18' : '#E6D3A6'};">${esc(pm)}</button>`).join('')}</div>
             </div>
-            <button id="btnAdCashNow" type="button" class="dore-cream-cta touch-btn w-full py-3 rounded-full text-sm font-bold cursor-pointer">Encaisser ${fmt(finalP)} (${esc(adCashState.pay)})</button>
+            <button id="btnAdCashNow" type="button" class="dore-cream-cta touch-btn w-full py-3 rounded-full text-sm font-bold cursor-pointer">${selVouchAd ? (adRest > 0 ? `Valider : bon -${fmt(adDeduct)} + ${fmt(adRest)} (${esc(adCashState.pay)})` : `Valider par bon cadeau (${fmt(adDeduct)})`) : `Encaisser ${fmt(finalP)} (${esc(adCashState.pay)})`}</button>
           </div>`;
       } else if (a.status === 'validated') {
         const linkedInv = (appState.ledger || []).find((l) => l.date === a.date && norm(l.clientName) === norm(a.clientName));
@@ -3208,6 +3397,8 @@
       body.querySelectorAll('[data-ad-opt]').forEach((b) => b.addEventListener('click', () => { adCashState.optionId = b.dataset.adOpt; renderApptDetailModal(); }));
       body.querySelectorAll('[data-ad-adj]').forEach((b) => b.addEventListener('click', () => { const d = Number(b.dataset.adAdj || 0); adCashState.adjust = d === 0 ? 0 : (adCashState.adjust + d); renderApptDetailModal(); }));
       body.querySelectorAll('[data-ad-pay]').forEach((b) => b.addEventListener('click', () => { adCashState.pay = b.dataset.adPay; renderApptDetailModal(); }));
+      const adVSel = document.getElementById('adVoucherSel');
+      if (adVSel) adVSel.addEventListener('change', (e) => { adCashState.voucherId = e.target.value; renderApptDetailModal(); });
       const fpIn = document.getElementById('adFinalPrice');
       if (fpIn) fpIn.addEventListener('input', () => { const btn = document.getElementById('btnAdCashNow'); if (btn) btn.textContent = `Encaisser ${fmt(Math.max(0, Number(fpIn.value) || 0))} (${adCashState.pay})`; });
       const btnCash = document.getElementById('btnAdCashNow');
@@ -3216,21 +3407,31 @@
         const finalAmt = Math.max(0, Number((document.getElementById('adFinalPrice') || {}).value) || 0);
         const optObj = QUICK_OPTIONS.find((x) => x.id === adCashState.optionId) || QUICK_OPTIONS[0];
         const finalMin = dur + (optObj ? Number(optObj.minutes || 0) : 0);
-        const desc = (sv ? sv.name : 'Prestation') + (optObj && optObj.id !== 'naturel' ? ` + ${optObj.name}` : '');
+        const descBase = (sv ? sv.name : 'Prestation') + (optObj && optObj.id !== 'naturel' ? ` + ${optObj.name}` : '');
         const pay = adCashState.pay || DEFAULT_PAY;
+        const usedVouch = adCashState.voucherId ? (appState.vouchers || []).find((v) => v.id === adCashState.voucherId && getVoucherStatus(v) === 'active') : null;
+        const deducted = usedVouch ? Math.min(finalAmt, Number(usedVouch.remaining || 0)) : 0;
+        const restToPay = Math.max(0, finalAmt - deducted);
+        const desc = usedVouch ? `${descBase} (Bon ${usedVouch.code} -${fmt(deducted)})` : descBase;
+        if (usedVouch && deducted > 0) {
+          usedVouch.remaining = Math.max(0, Number(usedVouch.remaining || 0) - deducted);
+          if (usedVouch.remaining <= 0) usedVouch.status = 'used';
+        }
         const recipe = [...((sv && sv.recipe) || []).map((r) => ({ ...r }))];
         if (optObj && optObj.id === 'art') recipe.push({ productId: 'p_art', qty: 1 });
         const prodCost = getServiceProdCost(sv) + (optObj && optObj.id === 'art' ? 0.6 : 0);
         const entryId = Date.now() + Math.random();
-        appState.currentWeek.entries.push({ id: entryId, serviceId: sv ? sv.id : '', name: desc, clientName: a.clientName, date: a.date || todayIso(), price: finalAmt, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
+        appState.currentWeek.entries.push({ id: entryId, serviceId: sv ? sv.id : '', name: desc, clientName: a.clientName, date: a.date || todayIso(), price: finalAmt, minutes: finalMin, paymentMethod: restToPay === 0 && usedVouch ? 'Bon cadeau' : pay, prodCost, recipe });
         consumeRecipe(recipe);
         recordClientVisit(a.clientName, sv ? sv.id : '', finalAmt, a.date || todayIso());
-        recordLedgerEntry({ entryId, date: a.date || todayIso(), clientName: a.clientName, description: desc, amount: finalAmt, paymentMethod: pay });
-        a.status = 'validated'; a.paidAmount = finalAmt; a.paymentMethod = pay;
+        if (!usedVouch || restToPay > 0) {
+          recordLedgerEntry({ entryId, date: a.date || todayIso(), clientName: a.clientName, description: desc, amount: usedVouch ? restToPay : finalAmt, paymentMethod: pay });
+        }
+        a.status = 'validated'; a.paidAmount = finalAmt; a.paymentMethod = restToPay === 0 && usedVouch ? 'Bon cadeau' : pay;
         appState.isDemo = false;
         closeModalById('apptDetailModal');
         saveState(); renderAll();
-        showToast(`Encaissé : ${a.clientName} · ${fmt(finalAmt)} (${pay})`, snap);
+        showToast(usedVouch ? `Validé : ${a.clientName} · bon -${fmt(deducted)}${restToPay > 0 ? ` + ${fmt(restToPay)} (${pay})` : ''}` : `Encaissé : ${a.clientName} · ${fmt(finalAmt)} (${pay})`, snap);
       });
       const btnPdf = document.getElementById('btnAdOpenPdf');
       if (btnPdf) btnPdf.addEventListener('click', () => {
@@ -3485,12 +3686,13 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function buildVoucherSmsText(v) {
-      return `Hello ${v.recipientName || ''} ! Tu as reçu un Bon Cadeau Le Studio Doré de la part de ${v.buyerName || 'un proche'} : ${v.serviceLabel || fmt(v.amount)} (${fmt(v.amount)}) · Code ${v.code}, valable jusqu'au ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}. Pour réserver : 06 26 04 91 12 ou lestudiodore ! Jade`;
+      const expTxt = !v.expiryDate || v.expiryDate === '9999-12-31' ? 'sans limite de durée' : `valable jusqu'au ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}`;
+      return `Hello ${v.recipientName || ''} ! Tu as reçu un Bon Cadeau Le Studio Doré de la part de ${v.buyerName || 'un proche'} : ${v.serviceLabel || fmt(v.amount)} (${fmt(v.amount)}) · Code ${v.code}, ${expTxt}. Pour réserver : 06 26 04 91 12 ou lestudiodore ! Jade`;
     }
     function openVoucherPrintModal(vouchId) {
       const v = (appState.vouchers || []).find((x) => x.id === vouchId);
       if (!v) return;
-      const expFull = v.expiryDate ? v.expiryDate.split('-').reverse().join('/') : '-';
+      const expFull = !v.expiryDate || v.expiryDate === '9999-12-31' ? 'Sans limite' : v.expiryDate.split('-').reverse().join('/');
       currentVoucherText = buildVoucherSmsText(v);
       document.getElementById('voucherPrintSheet').innerHTML = `
         <img src="./img/logo-studio-dore.jpg?v=24" alt="Logo officiel Le Studio Doré" class="w-24 h-24 mx-auto rounded-2xl object-cover" style="border:1.5px solid #D6BD80; box-shadow:0 6px 18px rgba(42,31,24,0.10);" />
@@ -3504,7 +3706,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-center gap-3 text-xs num-mono">
           <span class="px-3 py-1 rounded-full font-bold" style="background:#2A1F18; color:#FFFCEE;">Code : ${esc(v.code)}</span>
-          <span class="px-3 py-1 rounded-full font-semibold" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">Valable jusqu’au ${esc(expFull)}</span>
+          <span class="px-3 py-1 rounded-full font-semibold" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">${expFull === 'Sans limite' ? 'Validité : Sans limite' : `Valable jusqu’au ${esc(expFull)}`}</span>
         </div>
         <div class="pt-3 border-t border-[#E6D3A6] text-[11px]" style="color:#6E6158;">Le Studio Doré · La Garde (Var) · 06 26 04 91 12 · @le_studio_dore</div>`;
       openModalById('voucherPrintModal');
@@ -3551,7 +3753,7 @@
               </div>
               <div class="space-y-0.5" style="color:#5C4A33;">
                 <div>Pour : <strong>${esc(v.recipientName)}</strong> · Offert par : <strong>${esc(v.buyerName)}</strong></div>
-                <div class="text-[11px] num-mono" style="color:#6E6158;">Émis le ${fmtDateFr(v.issuedDate)} (${esc(v.paymentMethod || DEFAULT_PAY)}) · Expire le ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}</div>
+                <div class="text-[11px] num-mono" style="color:#6E6158;">Émis le ${fmtDateFr(v.issuedDate)} (${esc(v.paymentMethod || DEFAULT_PAY)}) · ${!v.expiryDate || v.expiryDate === '9999-12-31' ? 'Sans limite' : `Expire le ${fmtDateFr(v.expiryDate)}/${String(v.expiryDate || '').slice(0, 4)}`}</div>
                 ${v.note ? `<div class="italic text-[11px]">« ${esc(v.note)} »</div>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E6D3A6]">
@@ -3791,6 +3993,8 @@
 
     function bindDynamicEvents() {
       document.querySelectorAll('[data-open-appt-detail]').forEach((b) => b.addEventListener('click', () => openApptDetailModal(b.dataset.openApptDetail)));
+      document.querySelectorAll('[data-jump-agenda-date]').forEach((b) => b.addEventListener('click', () => { tsFocusDate = b.dataset.jumpAgendaDate; tsViewMode = 'day'; switchTab('agenda'); }));
+      document.querySelectorAll('[data-ledger-pdf]').forEach((b) => b.addEventListener('click', () => { const inv = (appState.ledger || []).find((l) => l.id === b.dataset.ledgerPdf); if (inv) openInvoiceModal(inv); }));
       document.querySelectorAll('[data-open-client]').forEach((b) => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClient)));
       document.querySelectorAll('[data-open-client-name]').forEach((b) => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClientName)));
       document.querySelectorAll('[data-ts-pickday]').forEach((b) => b.addEventListener('click', () => { tsFocusDate = b.dataset.tsPickday; renderTimeSlotAgenda(); bindDynamicEvents(); }));
@@ -4068,10 +4272,10 @@
     const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', agenda: 'Agenda', clientes: 'Clientes', historique: 'Historique', bons: 'Bons cadeaux', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
-        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : CA du mois face à ton objectif (2 500 €), vrai tarif horaire, net mensuel estimé et Feux verts + refus.', tip: 'Tout se recalcule instantanément dès que tu encaisses une cliente ou valides un RDV.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#quickActionsRow', title: 'Encaisser en 3 touches & Raccourcis', body: 'Touche « Encaisser une cliente » pour enregistrer une pose en 3 secondes (Cliente, Prestation + option, Wero / Espèces / PayPal / Chèque / CB / Bon cadeau) - ou ajoute un RDV / une cliente en 1 tap.', tip: 'Chaque encaissement met automatiquement à jour ton CA, ton stock, la fiche cliente et ton Historique.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre ton Planning, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) - sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, utilise aussi l’onglet dédié « Agenda » pour voir tes créneaux heure par heure.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Calendrier, Planning, SMS J-1 & Validation', body: 'Navigue sur tout le calendrier mois par mois, touche une cliente pour l’encaisser directement ou valide toute ta journée en 1 clic.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs du jour et du mois', body: 'En haut de l’accueil : Encaissé aujourd’hui, Espèces du jour, CA du mois face à ton objectif (2 500 €) et clientes à recontacter.', tip: 'Tout se recalcule instantanément dès que tu encaisses une cliente.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#quickActionsRow', title: 'Encaisser en 3 touches & Nouvelle cliente', body: 'Touche « Encaisser une cliente » pour enregistrer une pose en 3 secondes (avec déduction automatique d’un bon cadeau actif si besoin) ou « Nouvelle cliente » pour créer une fiche.', tip: 'Chaque encaissement met automatiquement à jour ton CA, ton stock, la fiche cliente et ton Historique.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardTodayAppts', title: 'Tes rendez-vous du jour & Encaissement direct', body: 'Retrouve ici uniquement les clientes attendues aujourd’hui avec un bouton « Encaisser » direct sur chaque ligne, puis tes encaissements du jour et tes clientes à recontacter juste dessous.', tip: 'Utilise l’onglet « Agenda » dans le menu pour voir ta semaine (Mercredi & Vendredi par défaut) heure par heure.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Outils semaine, Synchro iPhone & Validation', body: 'Déplie ce tiroir si tu veux importer ton calendrier iPhone, valider toute une journée en 1 clic ou clôturer ta semaine.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
         { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) - ou reçois-les depuis ta page /reserver.html : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et prépare le SMS créneau libre.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
         { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
@@ -4151,6 +4355,10 @@
     function positionTourSpotlight() {
       if (!tourActive || !tourQueue[tourIdx]) return;
       const step = tourQueue[tourIdx];
+      if (step.selector === '#cardRdvQueue' || step.selector === '#cwSummaryBox') {
+        const wkDet = document.getElementById('todayWeekToolsDetails');
+        if (wkDet) wkDet.open = true;
+      }
       const target = document.querySelector(step.selector);
       const ring = document.getElementById('tourRing');
       const beacon = document.getElementById('tourBeacon');
@@ -4239,6 +4447,10 @@
       document.getElementById('btnTourPrev').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
       document.getElementById('btnTourNext').textContent = tourIdx === tourQueue.length - 1 ? 'Terminer' : 'Suivant →';
 
+      if (step.selector === '#cardRdvQueue' || step.selector === '#cwSummaryBox') {
+        const wkDet = document.getElementById('todayWeekToolsDetails');
+        if (wkDet) wkDet.open = true;
+      }
       const target = document.querySelector(step.selector);
       if (target && !keepAuraVisible) {
         const blockPos = window.innerWidth < 640 ? 'start' : 'center';
@@ -4820,14 +5032,38 @@
       }).join('');
       const finalPrice = Math.max(0, getQuickCashBasePrice() + Number(qcState.adjust || 0));
       document.getElementById('qcPrice').value = finalPrice;
-      document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(finalPrice)} (${qcState.pay})`;
+      const activeVouchers = (appState.vouchers || []).filter((v) => getVoucherStatus(v) === 'active' && Number(v.remaining || 0) > 0);
+      const vWrap = document.getElementById('qcVoucherWrap'), vSel = document.getElementById('qcVoucherSel'), vInfo = document.getElementById('qcVoucherInfo');
+      if (vWrap && vSel && vInfo) {
+        vWrap.classList.toggle('hidden', activeVouchers.length === 0);
+        if (activeVouchers.length > 0) {
+          vSel.innerHTML = `<option value="">Aucun bon cadeau</option>` + activeVouchers.map((v) => `<option value="${v.id}" ${v.id === qcState.voucherId ? 'selected' : ''}>${esc(v.code)} · ${esc(v.recipientName)} (reste ${fmt(v.remaining)})</option>`).join('');
+          const chosen = activeVouchers.find((v) => v.id === qcState.voucherId) || null;
+          if (chosen) {
+            const ded = Math.min(finalPrice, Number(chosen.remaining || 0));
+            const rest = Math.max(0, finalPrice - ded);
+            vInfo.textContent = `Bon ${chosen.code} : -${fmt(ded)} · Reste à payer : ${fmt(rest)} (solde bon après : ${fmt(Math.max(0, Number(chosen.remaining) - ded))})`;
+            vInfo.classList.remove('hidden');
+            document.getElementById('btnSubmitQuickCash').textContent = rest > 0 ? `Valider : bon -${fmt(ded)} + ${fmt(rest)} (${qcState.pay})` : `Valider par bon cadeau (${fmt(ded)})`;
+          } else {
+            vInfo.classList.add('hidden');
+            document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(finalPrice)} (${qcState.pay})`;
+          }
+        } else {
+          qcState.voucherId = '';
+          vInfo.classList.add('hidden');
+          document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(finalPrice)} (${qcState.pay})`;
+        }
+      } else {
+        document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(finalPrice)} (${qcState.pay})`;
+      }
 
       document.querySelectorAll('[data-qc-svc]').forEach((b) => b.addEventListener('click', () => { qcState.serviceId = b.dataset.qcSvc; qcState.adjust = 0; renderQuickCashModal(); }));
       document.querySelectorAll('[data-qc-opt]').forEach((b) => b.addEventListener('click', () => { qcState.optionId = b.dataset.qcOpt; renderQuickCashModal(); }));
       document.querySelectorAll('[data-qc-pay]').forEach((b) => b.addEventListener('click', () => { qcState.pay = b.dataset.qcPay; renderQuickCashModal(); }));
     }
     function openQuickCashModal(prefillClient) {
-      qcState = { serviceId: 's_gel', optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY };
+      qcState = { serviceId: 's_gel', optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY, voucherId: '' };
       document.getElementById('qcClient').value = prefillClient || '';
       document.getElementById('qcDate').value = todayIso();
       if (prefillClient) {
@@ -4839,6 +5075,8 @@
     }
     document.getElementById('btnOpenQuickCash').addEventListener('click', () => openQuickCashModal(''));
     const btnRailQc = document.getElementById('btnRailQuickCash'); if (btnRailQc) btnRailQc.addEventListener('click', () => openQuickCashModal(''));
+    const btnTopQc = document.getElementById('btnTopQuickCash'); if (btnTopQc) btnTopQc.addEventListener('click', () => openQuickCashModal(''));
+    const qcVSelEl = document.getElementById('qcVoucherSel'); if (qcVSelEl) qcVSelEl.addEventListener('change', (e) => { qcState.voucherId = e.target.value; renderQuickCashModal(); });
     document.getElementById('btnCloseQuickCash').addEventListener('click', () => closeModalById('quickCashModal'));
     document.getElementById('qcClient').addEventListener('change', (e) => {
       const cli = appState.clients.find((c) => norm(c.name) === norm(e.target.value));
@@ -4850,7 +5088,13 @@
     });
     document.getElementById('qcPrice').addEventListener('input', (e) => {
       const v = Math.max(0, Number(e.target.value) || 0);
-      document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(v)} (${qcState.pay})`;
+      const chosen = qcState.voucherId ? (appState.vouchers || []).find((x) => x.id === qcState.voucherId && getVoucherStatus(x) === 'active') : null;
+      if (chosen) {
+        const ded = Math.min(v, Number(chosen.remaining || 0)), rest = Math.max(0, v - ded);
+        document.getElementById('btnSubmitQuickCash').textContent = rest > 0 ? `Valider : bon -${fmt(ded)} + ${fmt(rest)} (${qcState.pay})` : `Valider par bon cadeau (${fmt(ded)})`;
+      } else {
+        document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(v)} (${qcState.pay})`;
+      }
     });
     document.querySelectorAll('[data-qc-adj]').forEach((b) => b.addEventListener('click', () => {
       const delta = Number(b.dataset.qcAdj || 0);
@@ -4866,27 +5110,53 @@
       const dateIso = document.getElementById('qcDate').value || todayIso();
       const finalPrice = Math.max(0, Number(document.getElementById('qcPrice').value) || 0);
       const finalMin = Number(sv.minutes || 60) + (opt ? Number(opt.minutes || 0) : 0);
-      const desc = sv.name + (opt && opt.id !== 'naturel' ? ` + ${opt.name}` : '');
+      const descBase = sv.name + (opt && opt.id !== 'naturel' ? ` + ${opt.name}` : '');
       const pay = qcState.pay || DEFAULT_PAY;
       const snap = snapshotState();
+      const usedVouch = qcState.voucherId ? (appState.vouchers || []).find((v) => v.id === qcState.voucherId && getVoucherStatus(v) === 'active') : null;
+      const deducted = usedVouch ? Math.min(finalPrice, Number(usedVouch.remaining || 0)) : 0;
+      const restToPay = Math.max(0, finalPrice - deducted);
+      const desc = usedVouch ? `${descBase} (Bon ${usedVouch.code} -${fmt(deducted)})` : descBase;
+      if (usedVouch && deducted > 0) {
+        usedVouch.remaining = Math.max(0, Number(usedVouch.remaining || 0) - deducted);
+        if (usedVouch.remaining <= 0) usedVouch.status = 'used';
+      }
       const recipe = (sv.recipe || []).map((r) => ({ ...r }));
       if (opt && opt.id === 'art') recipe.push({ productId: 'p_art', qty: 1 });
       const prodCost = getServiceProdCost(sv) + (opt && opt.id === 'art' ? 0.6 : 0);
       const entryId = Date.now() + Math.random();
-      appState.currentWeek.entries.push({ id: entryId, serviceId: sv.id, name: desc, clientName, date: dateIso, price: finalPrice, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
+      appState.currentWeek.entries.push({ id: entryId, serviceId: sv.id, name: desc, clientName, date: dateIso, price: finalPrice, minutes: finalMin, paymentMethod: restToPay === 0 && usedVouch ? 'Bon cadeau' : pay, prodCost, recipe });
       consumeRecipe(recipe);
       if (clientName) recordClientVisit(clientName, sv.id, finalPrice, dateIso);
-      recordLedgerEntry({ entryId, date: dateIso, clientName: clientName || 'Cliente comptoir', description: desc, amount: finalPrice, paymentMethod: pay });
+      if (!usedVouch || restToPay > 0) {
+        recordLedgerEntry({ entryId, date: dateIso, clientName: clientName || 'Cliente comptoir', description: desc, amount: usedVouch ? restToPay : finalPrice, paymentMethod: pay });
+      }
       appState.isDemo = false;
       closeModalById('quickCashModal');
       saveState(); renderAll();
-      showToast(`Encaissé : ${clientName || 'Cliente'} · ${fmt(finalPrice)} (${pay})`, snap);
+      showToast(usedVouch ? `Validé : ${clientName || 'Cliente'} · bon -${fmt(deducted)}${restToPay > 0 ? ` + ${fmt(restToPay)} (${pay})` : ''}` : `Encaissé : ${clientName || 'Cliente'} · ${fmt(finalPrice)} (${pay})`, snap);
     });
 
     // ==================== GENERAL UI EVENTS ====================
     document.querySelectorAll('.nav-btn, .nav-btn-rail, .nav-btn-top').forEach((btn) => btn.addEventListener('click', () => {
-      switchTab(btn.dataset.tab);
+      switchTab(btn.dataset.tab, btn.dataset.sub || undefined);
       if (btn.classList.contains('nav-btn-top')) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }));
+    const kpiRelCard = document.getElementById('kpiTodayRelanceCard');
+    if (kpiRelCard) kpiRelCard.addEventListener('click', () => {
+      const el = document.getElementById('cardRecontactHome');
+      if (el && !el.classList.contains('hidden')) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else { clientFilter = 'relance'; switchTab('clientes'); }
+    });
+    const btnTodayHist = document.getElementById('btnTodayGoHist');
+    if (btnTodayHist) btnTodayHist.addEventListener('click', () => switchTab('historique'));
+    const btnTsScope = document.getElementById('btnTsWeekScope');
+    if (btnTsScope) btnTsScope.addEventListener('click', () => { tsWeekAllDays = !tsWeekAllDays; renderTimeSlotAgenda(); bindDynamicEvents(); });
+    const btnAgWait = document.getElementById('btnAgendaOpenWaitlist');
+    if (btnAgWait) btnAgWait.addEventListener('click', () => switchTab('rdv', 'waitlist'));
+    document.querySelectorAll('[data-vouch-quickamt]').forEach((b) => b.addEventListener('click', () => {
+      document.getElementById('inVouchAmt').value = b.dataset.vouchQuickamt;
+      const ps = document.getElementById('inVouchPreset'); if (ps && ps.options.length) ps.selectedIndex = 0;
     }));
     const btnOpenTutoRail = document.getElementById('btnOpenTutoRail'); if (btnOpenTutoRail) btnOpenTutoRail.addEventListener('click', () => startVisualTour('page'));
     document.getElementById('btnCloseApptDetail').addEventListener('click', () => closeModalById('apptDetailModal'));
@@ -4951,7 +5221,8 @@
       const recipient = document.getElementById('inVouchRecipient').value.trim();
       const pay = document.getElementById('inVouchPay').value || DEFAULT_PAY;
       const issuedDate = document.getElementById('inVouchDate').value || todayIso();
-      const months = Number(document.getElementById('inVouchMonths').value) || 6;
+      const monthsRaw = Number(document.getElementById('inVouchMonths').value);
+      const months = isNaN(monthsRaw) ? 12 : monthsRaw;
       const note = document.getElementById('inVouchNote').value.trim();
       const presetVal = String(document.getElementById('inVouchPreset').value || '').split('|')[0];
       const presetSvc = appState.services.find((s) => s.id === presetVal);
@@ -4959,7 +5230,7 @@
       if (!buyer || !recipient || amt <= 0) return;
       appState.voucherSeq = Number(appState.voucherSeq || 0) + 1;
       const code = `SD-BON-${new Date().getFullYear()}-${String(appState.voucherSeq).padStart(2, '0')}`;
-      const expiryDate = addMonthsIso(issuedDate, months);
+      const expiryDate = months === 0 ? '9999-12-31' : addMonthsIso(issuedDate, months);
       let ledgerId = null;
       if (document.getElementById('chkVouchRecordLedger').checked) {
         const rec = recordLedgerEntry({ entryId: null, date: issuedDate, clientName: buyer, description: `Bon cadeau (${serviceLabel} · pour ${recipient})`, category: 'service', amount: amt, paymentMethod: pay });
@@ -4975,11 +5246,11 @@
     });
     document.getElementById('btnQuickOpenAgenda').addEventListener('click', () => switchTab('agenda'));
     document.getElementById('btnQuickNewRdv').addEventListener('click', () => {
-      rdvSubTab = 'queue'; renderAll();
-      const f = document.getElementById('apptForm'); f.classList.remove('hidden');
-      document.getElementById('inApptDate').value = todayIso();
+      switchTab('agenda');
+      const f = document.getElementById('agendaNewApptForm'); f.classList.remove('hidden');
+      document.getElementById('inAgDate').value = ensureTsFocusDate();
       f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      document.getElementById('inApptClient').focus();
+      document.getElementById('inAgClient').focus();
     });
     document.getElementById('btnQuickNewClient').addEventListener('click', () => { switchTab('clientes'); openClientForm(null); });
     document.getElementById('btnToggleTomorrowRem').addEventListener('click', () => { tomorrowRemExpanded = !tomorrowRemExpanded; renderAll(); });

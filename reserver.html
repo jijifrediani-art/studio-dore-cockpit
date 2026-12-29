@@ -267,9 +267,9 @@
       { id: "couleurs", name: "Couleurs", minutes: 15, price: 5, exclusive: false, onQuote: false },
       { id: "effets", name: "Effets", minutes: 15, price: 5, exclusive: false, onQuote: false },
       { id: "babyboomer", name: "Babyboomer", minutes: 15, price: 5, exclusive: false, onQuote: false },
-      { id: "nails-art", name: "Nails art", minutes: 0, price: 0, exclusive: false, onQuote: true }
+      { id: "nails-art", name: "Nails art", minutes: 5, price: 0, exclusive: false, onQuote: true }
     ];
-    const DEFAULT_SCHEDULE = { openDays: [3, 5], morningStart: 600, morningEnd: 780, afternoonStart: 780, afternoonEnd: 1140, stepMin: 30, daysAhead: 28 };
+    const DEFAULT_SCHEDULE = { openDays: [3, 5], morningStart: 600, morningEnd: 1140, afternoonStart: 1140, afternoonEnd: 1140, stepMin: 30, daysAhead: 42 };
 
     const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
     const JOURS_CODES = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
@@ -329,12 +329,12 @@
     const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
     function buildUpcomingDays() {
-      const openDays = Array.isArray(state.schedule.openDays) && state.schedule.openDays.length ? state.schedule.openDays : [3, 5, 6];
-      const daysAhead = Math.min(45, Math.max(7, Number(state.schedule.daysAhead || 21)));
+      const openDays = Array.isArray(state.schedule.openDays) && state.schedule.openDays.length ? state.schedule.openDays : [3, 5];
+      const daysAhead = Math.min(60, Math.max(7, Number(state.schedule.daysAhead || 42)));
       const out = [], cur = new Date();
       cur.setHours(12, 0, 0, 0);
       cur.setDate(cur.getDate() + 1);
-      for (let i = 0; i < daysAhead && out.length < 14; i++) {
+      for (let i = 0; i < daysAhead && out.length < 16; i++) {
         const dow = cur.getDay();
         if (openDays.includes(dow)) {
           const d = new Date(cur.getTime());

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF7F2" />
+  <meta name="theme-color" content="#F6F1EC" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Studio Doré" />
@@ -21,6 +21,8 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body.embedded-in-hub .hub-only-hide { display: none !important; }
+    body.embedded-in-hub .studio-sidebar { display: none !important; }
+    body.embedded-in-hub .studio-content-shell { margin-left: 0 !important; }
     body.embedded-in-hub header { padding-top: 6px !important; padding-bottom: 4px !important; }
     body.embedded-in-hub header .border-b { padding-bottom: 6px !important; }
     html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
@@ -31,11 +33,66 @@
       overflow-x: clip;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      background-color: #FAF7F2;
-      background-image: radial-gradient(ellipse 85% 36% at 90% 0%, rgba(235, 217, 183, 0.36), transparent 65%),
-                        radial-gradient(ellipse 55% 28% at 8% 6%, rgba(244, 232, 208, 0.32), transparent 60%);
+      background-color: #F6F1EC;
+      background-image: radial-gradient(ellipse 85% 36% at 90% 0%, rgba(235, 217, 183, 0.28), transparent 65%),
+                        radial-gradient(ellipse 55% 28% at 8% 6%, rgba(236, 224, 211, 0.34), transparent 60%);
       color: #2E251F;
     }
+    .studio-sidebar { display: none; }
+    @media (min-width: 1024px) {
+      body:not(.embedded-in-hub) .studio-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 242px;
+        background-color: #ECE0D3;
+        border-right: 1px solid #DFD0BE;
+        z-index: 30;
+        padding: 22px 14px 18px;
+      }
+      body:not(.embedded-in-hub) .studio-content-shell {
+        margin-left: 242px;
+      }
+      body:not(.embedded-in-hub) .desktop-rail-hide {
+        display: none !important;
+      }
+    }
+    .rail-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5C4A33;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      text-align: left;
+    }
+    .rail-nav-btn:hover { background-color: rgba(255, 252, 238, 0.55); color: #2E251F; }
+    .rail-nav-btn.is-active {
+      background-color: #FFFCEE;
+      color: #2E251F;
+      border-color: #D8BE88;
+      box-shadow: 0 4px 14px -8px rgba(168, 122, 28, 0.35);
+    }
+    .dore-cream-cta {
+      background: linear-gradient(135deg, #FFFCEE 0%, #F8EED6 100%);
+      border: 1.5px solid #D6BD80;
+      color: #2E251F;
+      box-shadow: 0 8px 22px -12px rgba(168, 122, 28, 0.34);
+      transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .dore-cream-cta:hover { border-color: #A87A1C; }
+    .dore-cream-cta:active { transform: scale(0.99); }
     @media (max-width: 639px) {
       input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
@@ -154,7 +211,7 @@
   <div id="tourLayer" class="hidden fixed inset-0 z-[55]">
     <div id="tourBackdrop" class="fixed inset-0"></div>
     <div id="tourRing"></div>
-    <div id="tourBeacon" class="fixed pointer-events-none px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-lg" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Regarde ici </div>
+    <div id="tourBeacon" class="fixed pointer-events-none px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-lg" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Regarde ici</div>
     <div id="tourCard" class="dore-surface rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl w-[calc(100vw-24px)] sm:w-[370px] max-h-[46vh] sm:max-h-[70vh] overflow-y-auto" style="border-top:3px solid #C59B57;">
       <div class="flex items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -457,32 +514,122 @@
     </div>
   </div>
 
-  <header class="pt-3 pb-1.5 sm:pt-6 sm:pb-2 w-full">
+  <!-- 3-Tap Quick Cash Modal (Encaisser une cliente) -->
+  <div id="quickCashModal" data-backdrop-close="quickCashModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(46,37,31,0.52); backdrop-filter:blur(4px);">
+    <div class="dore-surface w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="p-4 sm:p-5 pb-3 border-b border-[#EFE8DC] flex items-start justify-between gap-3 shrink-0" style="background:#FAF7F2;">
+        <div class="space-y-0.5">
+          <span class="text-xs font-semibold" style="color:#A87A1C;">Encaissement express · 3 touches</span>
+          <h2 class="font-grace text-2xl font-medium leading-tight">Encaisser une cliente</h2>
+        </div>
+        <button id="btnCloseQuickCash" type="button" aria-label="Fermer" class="w-9 h-9 flex items-center justify-center text-sm rounded-full cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">&times;</button>
+      </div>
+      <form id="quickCashForm" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 text-xs" style="background:#FFFFFF;">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <label class="sm:col-span-2 space-y-1 min-w-0">
+            <span class="font-semibold block" style="color:#5C4A33;">1. Cliente (ou laisser vide si passage)</span>
+            <input id="qcClient" list="clientsDatalist" type="text" placeholder="Ex. Anaïs Morteau" class="dore-input w-full px-3.5 py-2.5 rounded-xl" />
+          </label>
+          <label class="space-y-1 min-w-0">
+            <span class="font-semibold block" style="color:#5C4A33;">Date</span>
+            <input id="qcDate" type="date" class="dore-input w-full px-2.5 py-2.5 rounded-xl tabular-nums" />
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="font-semibold block" style="color:#5C4A33;">2. Prestation</span>
+          <div id="qcServiceGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="font-semibold block" style="color:#5C4A33;">Option (facultative)</span>
+          <div id="qcOptionRow" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl space-y-2.5" style="background:#F6F1EC; border:1px solid #E7DDD4;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold" style="color:#5C4A33;">Ajustement rapide ou montant final</span>
+            <div class="flex items-center gap-1.5">
+              <input id="qcPrice" type="number" min="0" step="1" required class="dore-input w-24 px-3 py-1.5 rounded-xl text-right text-base font-bold tabular-nums" style="background:#FFFFFF;" />
+              <span class="font-semibold text-sm">€</span>
+            </div>
+          </div>
+          <div id="qcAdjustRow" class="flex flex-wrap gap-1.5">
+            <button type="button" data-qc-adj="-10" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E5D9C5;">−10 €</button>
+            <button type="button" data-qc-adj="-5" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E5D9C5;">−5 €</button>
+            <button type="button" data-qc-adj="0" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E5D9C5;">Tarif base</button>
+            <button type="button" data-qc-adj="5" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#8A6225; border:1px solid #DFC28C;">+5 €</button>
+            <button type="button" data-qc-adj="10" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#8A6225; border:1px solid #DFC28C;">+10 €</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="font-semibold block" style="color:#5C4A33;">3. Moyen de paiement</span>
+          <div id="qcPayGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <button id="btnSubmitQuickCash" type="submit" class="dore-cream-cta touch-btn flex-1 py-3 px-5 rounded-full text-sm font-bold cursor-pointer">Encaisser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Desktop Calm Champagne Navigation Rail (Hidden on mobile & when embedded inside Hub) -->
+  <aside id="studioSidebar" class="studio-sidebar hub-only-hide" aria-label="Navigation principale">
+    <div class="flex items-center gap-3 px-2 pb-5 mb-3 border-b border-[#DFD0BE]">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-grace text-lg font-semibold shrink-0" style="background:#2E251F; color:#F4DFB8;">SD</div>
+      <div class="min-w-0">
+        <div class="font-grace text-xl font-semibold leading-none truncate" style="color:#2E251F;">Le Studio Doré</div>
+        <div class="text-[11px] font-medium mt-0.5 truncate" style="color:#786552;">La Garde · 0 €/mois</div>
+      </div>
+    </div>
+
+    <div class="space-y-1.5 flex-1">
+      <button type="button" data-tab="rdv" class="rail-nav-btn nav-btn-rail"><span>Aujourd’hui</span><span id="railBadgeRdv" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(168,122,28,0.14); color:#7E5A10;"></span></button>
+      <button type="button" data-tab="clientes" class="rail-nav-btn nav-btn-rail"><span>Clientes</span><span id="railBadgeClients" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(46,37,31,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="studio" class="rail-nav-btn nav-btn-rail"><span>Mon studio</span><span id="railBadgeStock" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FBF2E1; color:#9B5814;">Bas</span></button>
+      <button type="button" data-tab="croissance" class="rail-nav-btn nav-btn-rail"><span>Croissance</span><span id="railBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(46,37,31,0.08); color:#5C4A33;"></span></button>
+      <button type="button" data-tab="reglages" class="rail-nav-btn nav-btn-rail"><span>Réglages</span></button>
+    </div>
+
+    <div class="pt-4 mt-4 border-t border-[#DFD0BE] space-y-2 text-xs">
+      <button id="btnRailQuickCash" type="button" class="dore-cream-cta w-full py-2.5 px-3.5 rounded-xl font-bold cursor-pointer text-center">Encaisser (3 touches)</button>
+      <button id="btnOpenTutoRail" type="button" class="w-full py-2 px-3 rounded-xl font-semibold cursor-pointer text-left" style="background:rgba(255,255,255,0.55); color:#7E5A10; border:1px solid #DFD0BE;">? Guide visuel</button>
+      <a href="../jade-frediani/hub.html" class="block w-full py-2 px-3 rounded-xl font-semibold text-center" style="background:#2E251F; color:#F4DFB8; text-decoration:none;">Hub Mannequin &amp; Ongles</a>
+    </div>
+  </aside>
+
+  <div class="studio-content-shell">
+  <header class="pt-3 pb-1.5 sm:pt-5 sm:pb-2 w-full">
     <div class="max-w-5xl w-full mx-auto px-3.5 sm:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3.5 pb-3 sm:pb-4 border-b border-[#EAE2D5]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3.5 pb-3 sm:pb-4 border-b border-[#E5D9CA]">
         <div class="flex items-center sm:items-start justify-between gap-2 min-w-0">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <a href="../jade-frediani/hub.html" class="hub-only-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#111111; color:#F4DFB8; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
-              <span class="inline-flex items-center gap-1 text-xs font-medium" style="color:#9E783B;">
+              <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#111111; color:#F4DFB8; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
+              <span class="desktop-rail-hide inline-flex items-center gap-1 text-xs font-medium" style="color:#9E783B;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C12.6 7.4 16.6 11.4 22 12C16.6 12.6 12.6 16.6 12 22C11.4 16.6 7.4 12.6 2 12C7.4 11.4 11.4 7.4 12 2Z" stroke="#C59B57" stroke-width="1.5"/></svg>
                 Le Studio Doré
               </span>
-              <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#F5EFE6; color:#786B5E;"></span>
+              <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#ECE0D3; color:#5C4A33;"></span>
               <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
-              <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide visuel</button>
+              <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex desktop-rail-hide items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;">? Guide visuel</button>
             </div>
-            <h1 class="hub-only-hide font-grace text-[26px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
-              Ton espace <em class="italic font-normal" style="color:#9E783B;">dirigeante</em>
-            </h1>
+            <div class="hub-only-hide flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <h1 class="font-grace text-[28px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
+                Bonjour <em class="italic font-normal" style="color:#A87A1C;">Jade</em>
+              </h1>
+              <span id="headerTodayDate" class="text-xs font-medium capitalize" style="color:#786B5E;"></span>
+            </div>
           </div>
           <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-            <button id="btnOpenTutoMobile" type="button" class="touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide</button>
+            <button id="btnOpenTutoMobile" type="button" class="touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;">? Guide</button>
             <button type="button" data-tab="reglages" aria-label="Réglages" class="nav-btn touch-btn w-10 h-10 rounded-full cursor-pointer border border-[#E6DCCB]" style="background:#FFFFFF; color:#786B5E;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           </div>
         </div>
 
-        <nav class="hidden sm:flex items-center gap-1 p-1.5 rounded-full dore-surface shrink-0">
+        <nav class="hidden sm:flex desktop-rail-hide items-center gap-1 p-1.5 rounded-full dore-surface shrink-0">
           <button type="button" data-tab="rdv" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Aujourd’hui</button>
           <button type="button" data-tab="clientes" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Clientes</button>
           <button type="button" data-tab="studio" class="nav-btn px-4 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mon studio</button>
@@ -518,10 +665,15 @@
       </div>
 
       <section id="topKpiSection" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 min-w-0">
+        <div class="dore-champagne p-3 sm:p-5 rounded-2xl space-y-1 min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium" style="color:#7E5A10;">CA du mois</div>
+          <div id="topMonthCa" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums" style="color:#2E251F;"></div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:rgba(168,122,28,0.16);"><div id="topMonthCaBar" class="h-full rounded-full transition-all duration-300" style="width:0%; background:#A87A1C;"></div></div>
+          <div id="topMonthCaSub" class="text-[11px] sm:text-xs tabular-nums" style="color:#7E5A10;"></div>
+        </div>
         <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Tarif horaire réel</div><div id="topHourly" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topHourlySub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
         <div class="dore-surface p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Net estimé / mois</div><div id="topNet" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums" style="color:#2E251F;"></div><div id="topNetSub" class="text-[11px] sm:text-xs" style="color:#8F8173;"></div></div>
-        <div class="dore-ivory p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#786B5E;">Demandes refusées</div><div id="topRefusals" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topRefusalsSub" class="text-[11px] sm:text-xs" style="color:#9E783B;"></div></div>
-        <div class="dore-velvet p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="text-[11px] sm:text-xs font-medium" style="color:#E8CFA1;">Feux verts embauche</div><div id="topGoScore" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topGoSub" class="text-[11px] sm:text-xs" style="color:#D7C7B2;"></div></div>
+        <div class="dore-velvet p-3 sm:p-5 rounded-2xl space-y-0.5 sm:space-y-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-medium" style="color:#E8CFA1;">Feux verts</span><span id="topRefusals" class="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums" style="background:rgba(255,255,255,0.12); color:#E8CFA1;"></span></div><div id="topGoScore" class="text-xl sm:text-3xl font-semibold tracking-tight tabular-nums"></div><div id="topRefusalsSub" class="text-[11px] sm:text-xs truncate" style="color:#D7C7B2;"></div><div id="topGoSub" class="hidden"></div></div>
       </section>
     </div>
 
@@ -542,6 +694,43 @@
       </div>
 
       <div id="rdvPaneQueue" class="space-y-4 min-w-0">
+      <!-- 2 Streamlined Quick-Action Cards (3-Tap Cash + Fast RDV/Client) -->
+      <div id="quickActionsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+        <button id="btnOpenQuickCash" type="button" class="dore-cream-cta p-4 sm:p-5 rounded-3xl text-left flex items-center justify-between gap-3 cursor-pointer min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#A87A1C;">Action rapide</div>
+            <div class="font-grace text-2xl font-semibold leading-tight" style="color:#2E251F;">Encaisser une cliente</div>
+            <div class="text-xs" style="color:#6F5E4D;">Cliente, prestation, paiement (Wero, Espèces…) : 3 touches</div>
+          </div>
+          <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0" style="background:#2E251F; color:#FFFCEE;">+</span>
+        </button>
+        <div class="dore-surface p-4 sm:p-5 rounded-3xl flex flex-col justify-between gap-3 min-w-0">
+          <div class="space-y-0.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#8F8173;">Raccourcis studio</div>
+            <div class="font-grace text-2xl font-medium leading-tight" style="color:#2E251F;">Planning &amp; carnet</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button id="btnQuickNewRdv" type="button" class="touch-btn flex-1 px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouveau RDV</button>
+            <button id="btnQuickNewClient" type="button" class="touch-btn flex-1 px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#F6F1EC; color:#2E251F; border:1px solid #E5D9C5;">+ Nouvelle cliente</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tomorrow SMS Reminders Banner (Auto-detected for J+1) -->
+      <div id="tomorrowRemindersBanner" class="hidden dore-champagne p-4 sm:p-5 rounded-3xl space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong id="tomorrowRemTitle" class="font-grace text-xl sm:text-2xl font-medium leading-none" style="color:#2E251F;"></strong>
+              <span id="tomorrowRemCountPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#FFFCEE;"></span>
+            </div>
+            <p class="text-xs" style="color:#6F5E4D;">Message déjà rédigé pour chaque cliente de demain (1 touche pour ouvrir Messages).</p>
+          </div>
+          <button id="btnToggleTomorrowRem" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-semibold cursor-pointer shrink-0" style="background:#FFFFFF; color:#7E5A10; border:1px solid #D6BD80;">Voir les rappels</button>
+        </div>
+        <div id="tomorrowRemList" class="hidden space-y-2 min-w-0"></div>
+      </div>
+
       <!-- Incoming Online Requests from /reserver.html (Live Supabase) -->
       <div id="cardOnlineRequests" class="hidden dore-champagne p-4 sm:p-5 rounded-3xl space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
@@ -579,7 +768,7 @@
           <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation</span><select id="inApptService" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"></select></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Date</span><input id="inApptDate" type="date" required class="dore-input w-full px-2.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Heure</span><input id="inApptTime" type="time" value="10:00" class="dore-input w-full px-2.5 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
-          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inApptPay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Espèces">Espèces</option><option value="Virement">Virement</option></select></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inApptPay" class="dore-input w-full px-2.5 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></label>
           <div class="col-span-2 sm:col-span-6 flex items-center justify-end gap-2 pt-1"><button id="btnCancelApptForm" type="button" class="touch-btn px-4 py-2 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Ajouter à la file</button></div>
         </form>
 
@@ -646,7 +835,23 @@
           </div>
         </div>
 
-        <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium" style="color:#786B5E;">Ajout express :</span><select id="inQuickPosePay" class="dore-input px-2.5 py-1 rounded-full text-xs font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Espèces">Espèces</option><option value="Virement">Virement</option></select></div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
+        <div id="quickPoseDrawer" class="hidden space-y-2 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-medium" style="color:#786B5E;">Ajout express :</span><select id="inQuickPosePay" class="dore-input px-2.5 py-1 rounded-full text-xs font-medium" style="background:#FFFFFF;"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></div><div id="serviceTapGrid" class="flex flex-wrap gap-2"></div></div>
+      </div>
+
+      <!-- Home Card: Clients to Recontact (3-week rhythm) & Lost (> 45 days) -->
+      <div id="cardRecontactHome" class="hidden dore-surface p-4 sm:p-6 rounded-3xl space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-grace text-2xl font-medium tracking-tight leading-none">À recontacter</h2>
+              <span id="homeRecontactPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#FFFCEE; color:#8A6225; border:1px solid #DFC28C;"></span>
+              <span id="homeLostPill" class="hidden text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums" style="background:#F9ECEB; color:#A04444;"></span>
+            </div>
+            <p class="text-xs" style="color:#786B5E;">Habituées sans prochain RDV qui approchent leur rythme de 3 semaines (et alertes &gt; 45 jours).</p>
+          </div>
+          <button id="btnGoClientesRelance" type="button" class="touch-btn text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer shrink-0" style="background:#F6F1EC; color:#5C4A33; border:1px solid #E5D9C5;">Tout le carnet</button>
+        </div>
+        <div id="homeRecontactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0"></div>
       </div>
       </div>
 
@@ -792,7 +997,7 @@
           <label class="col-span-2 sm:col-span-2 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Libellé (Formation, Huile cuticules…)</span><input id="inFreeDesc" type="text" required placeholder="Formation Perfectionnement Gel (1 jour)" class="dore-input w-full px-3 py-2 rounded-xl" style="background:#FFFFFF;" /></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Montant TTC (€)</span><input id="inFreeAmt" type="number" min="1" step="0.5" required placeholder="350" class="dore-input w-full px-3 py-2 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Type BIC</span><select id="inFreeCat" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="service">Prestation (21,2 %)</option><option value="product">Vente produit (12,3 %)</option></select></label>
-          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inFreePay" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="CB">CB</option><option value="Virement">Virement</option><option value="Espèces">Espèces</option></select></label>
+          <label class="col-span-2 sm:col-span-1 space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Paiement</span><select id="inFreePay" class="dore-input w-full px-2.5 py-2 rounded-xl font-medium" style="background:#FFFFFF;"><option value="Wero">Wero</option><option value="Espèces">Espèces</option><option value="PayPal">PayPal</option><option value="Chèque">Chèque</option><option value="CB">CB</option><option value="Virement">Virement</option></select></label>
           <div class="col-span-2 sm:col-span-6 flex items-center justify-end gap-2"><button id="btnCancelFreeInv" type="button" class="touch-btn px-3.5 py-1.5 rounded-full cursor-pointer" style="background:#F5EFE6; color:#786B5E;">Annuler</button><button type="submit" class="touch-btn px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Créer &amp; ouvrir PDF</button></div>
         </form>
         <div id="ledgerPayBreakdown" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -829,7 +1034,7 @@
     <section id="tab-clientes" class="tab-panel hidden space-y-5 sm:space-y-6 min-w-0">
       <div class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 sm:space-y-5 min-w-0">
         <div id="clientsHeaderActions" class="flex flex-wrap items-start justify-between gap-3 min-w-0">
-          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">100 % propriété de Jade · Mis à jour à chaque RDV</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Mon carnet clientes</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Notes couleurs &amp; préférences, historique automatique et relance SMS directe quand une habituée n’est pas revenue depuis plus de 4 semaines.</p></div>
+          <div class="space-y-1 min-w-0"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;">100 % propriété de Jade · Mis à jour à chaque RDV</span><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight">Mon carnet clientes</h2><p class="text-xs leading-relaxed" style="color:#786B5E;">Notes couleurs &amp; préférences, historique automatique, relance SMS au rythme de 3 semaines et suivi des clientes perdues (&gt; 45 j).</p></div>
           <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btnExportClientsCsv" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#2E251F;">Exporter (CSV)</button><button id="btnToggleAddClient" type="button" class="touch-btn text-xs px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Nouvelle cliente</button></div>
         </div>
         <form id="clientForm" class="hidden p-4 sm:p-5 rounded-2xl space-y-3 text-xs min-w-0" style="background:#FAF7F2; border:1px solid #E5CFA8;">
@@ -841,15 +1046,16 @@
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Prestation habituelle</span><select id="inCliFavSvc" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;"></select></label>
             <label class="space-y-1 min-w-0"><span class="font-medium block" style="color:#786B5E;">Anniversaire (JJ/MM · opt.)</span><input id="inCliBirthday" type="text" maxlength="5" placeholder="ex. 14/05" class="dore-input w-full px-3 py-2.5 rounded-xl tabular-nums" style="background:#FFFFFF;" /></label>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <label class="sm:col-span-2 space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Notes beauté (forme, teintes, allergies, sensibilité…)</span><input id="inCliNotes" type="text" placeholder="Amande courte, milky pink, cuticules sensibles" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Rythme de relance</span><select id="inCliRhythm" class="dore-input w-full px-3 py-2.5 rounded-xl font-medium" style="background:#FFFFFF;"><option value="2">2 semaines</option><option value="3" selected>3 semaines</option><option value="4">4 semaines</option><option value="5">5 semaines</option><option value="6">6 semaines</option></select></label>
             <label class="space-y-1 block min-w-0"><span class="font-medium block" style="color:#786B5E;">Parrainée par (opt. · −10 %)</span><input id="inCliReferrer" list="clientsDatalist" type="text" placeholder="ex. Camille Laurent" class="dore-input w-full px-3 py-2.5 rounded-xl" style="background:#FFFFFF;" /></label>
           </div>
           <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer la fiche</button></div>
         </form>
         <div id="clientsFilterRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
           <input id="inClientSearch" type="text" placeholder="Nom, teinte, téléphone…" class="dore-input w-full sm:flex-1 min-w-0 px-4 py-2.5 rounded-full" />
-          <div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" data-cli-filter="all" class="cli-filter-btn touch-btn px-4 py-2 rounded-full font-medium cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" id="btnFilterRelance"></button></div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" data-cli-filter="all" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer">Toutes</button><button type="button" data-cli-filter="relance" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" id="btnFilterRelance"></button><button type="button" data-cli-filter="lost" class="cli-filter-btn touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" id="btnFilterLost"></button></div>
         </div>
         <div id="clientsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0"></div>
       </div>
@@ -987,7 +1193,7 @@
       <div class="dore-champagne p-4 sm:p-5 rounded-3xl flex flex-wrap items-center justify-between gap-3 text-xs min-w-0">
         <div class="space-y-0.5 min-w-0"><strong class="text-sm block">Guide visuel assisté &amp; 5 premiers pas</strong><span style="color:#5C4F43;">Lance la visite visuelle avec repères lumineux (cette page ou toute l’app) ou ta checklist.</span></div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="btnOpenTourFullSettings" type="button" class="touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Guide visuel </button>
+          <button id="btnOpenTourFullSettings" type="button" class="touch-btn px-4 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Guide visuel</button>
           <button id="btnOpenTutoSettings" type="button" class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #DFC28C;">5 premiers pas</button>
         </div>
       </div>
@@ -1092,6 +1298,7 @@
           <p class="text-[11px] leading-relaxed" style="color:#7A4E16;"><strong>Mode EURL actif :</strong> tes factures PDF passent en TVA 20 %, l’onglet <em>Fiscalité</em> calcule ta TVA nette (CA3), tes provisions TNS et ton IS 15 %. Pense à relier une caisse certifiée NF525 (Hiboutik / Planity) dès le passage en TVA réelle.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs min-w-0">
+          <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif CA mensuel (€)</span><input id="setCaGoalMonthly" type="number" min="500" max="15000" step="100" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif heures de poses / semaine</span><input id="setTargetHours" type="number" min="5" max="45" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Objectif tarif horaire (Feu vert · €/h)</span><input id="setTargetHourly" type="number" min="35" max="75" step="1" class="dore-input w-full px-3.5 py-2.5 rounded-xl tabular-nums" /></label>
           <label class="space-y-1.5 min-w-0"><span class="font-medium block" style="color:#786B5E;">Nom commercial (en-tête PDF)</span><input id="setBizName" type="text" placeholder="Le Studio Doré - Jade" class="dore-input w-full px-3.5 py-2.5 rounded-xl" /></label>
@@ -1113,6 +1320,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <nav class="sm:hidden fixed safe-bottom-nav left-2.5 right-2.5 grid grid-cols-4 gap-1 p-1.5 rounded-2xl z-30 shadow-xl" style="background:rgba(255,255,255,0.97); backdrop-filter:blur(12px); border:1px solid #E8DFD1;">
     <button type="button" data-tab="rdv" class="nav-btn py-2 px-1 text-[11px] font-medium rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Aujourd’hui</span></button>
@@ -1124,6 +1332,24 @@
   <script>
     const STORAGE_KEY = 'studio_dore_cockpit_v4';
     const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    const PAYMENT_METHODS = ['Wero', 'Espèces', 'PayPal', 'Chèque', 'CB', 'Virement'];
+    const DEFAULT_PAY = 'Wero';
+    const QUICK_OPTIONS = [
+      { id: 'naturel', name: 'Naturel', price: 0, minutes: 0 },
+      { id: 'french', name: 'French', price: 5, minutes: 15 },
+      { id: 'couleurs', name: 'Couleurs', price: 5, minutes: 15 },
+      { id: 'effets', name: 'Effets', price: 5, minutes: 15 },
+      { id: 'babyboomer', name: 'Babyboomer', price: 5, minutes: 15 },
+      { id: 'art', name: 'Nail art', price: 10, minutes: 15 }
+    ];
+    const DEFAULT_PUBLIC_OPTIONS = [
+      { id: 'naturel', name: 'Naturel', minutes: 0, price: 0, exclusive: true, onQuote: false },
+      { id: 'french', name: 'French', minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: 'couleurs', name: 'Couleurs', minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: 'effets', name: 'Effets', minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: 'babyboomer', name: 'Babyboomer', minutes: 15, price: 5, exclusive: false, onQuote: false },
+      { id: 'nails-art', name: 'Nails art', minutes: 5, price: 0, exclusive: false, onQuote: true }
+    ];
     const DEFAULT_CHECKLIST = [
       { id: 'backup_clients', label: 'Exporter une copie de sauvegarde indépendante du fichier clientes', done: false },
       { id: 'bail_420', label: 'Obtenir l’accord écrit du bailleur du bureau 420 € pour salariée sur les jours vides', done: false },
@@ -1149,24 +1375,48 @@
       const m = String(contact || '').match(/(?:\+33|0)[1-9](?:[\s.\-]?\d{2}){4}/);
       return m ? m[0].replace(/[\s.\-]/g, '') : '';
     }
-    function buildRelanceSmsText(name) {
+    function buildRelanceSmsText(name, isLost) {
       const first = String(name || '').split(' ')[0] || '';
-      return `Coucou ${first} ! Ça fait un petit mois depuis ta dernière pose au Studio Doré, je t’écris au cas où tu souhaites réserver ton prochain créneau Belle journée, Jade`;
+      if (isLost) return `Hello ${first}, ça fait un moment qu’on ne s’est pas vues au Studio Doré ! Si tu as envie de reprendre soin de tes ongles, écris-moi quand tu veux, bisous ! Jade`;
+      return `Hello ${first}, ça fait bientôt 3 semaines depuis ta dernière pose au Studio Doré ! Dis-moi si tu veux qu’on cale ton prochain rendez-vous, bisous ! Jade`;
     }
     function buildWaitlistSmsText(name, day) {
       const first = String(name || '').split(' ')[0] || '';
       const dMap = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi' };
-      return `Coucou ${first} ! Un créneau vient de se libérer ${dMap[day] || day} au Studio Doré, tu es prioritaire sur ma liste d’attente Dis-moi vite si tu le veux ! Jade`;
+      return `Hello ${first} ! Un créneau vient de se libérer ${dMap[day] || day} au Studio Doré, tu es prioritaire sur ma liste d’attente. Dis-moi vite si tu le veux ! Jade`;
     }
-    function buildReminderSmsText(name, dateIso, timeStr, svcName) {
+    function buildReminderSmsText(name, dateIso, timeStr) {
       const first = String(name || '').split(' ')[0] || '';
       const tomorrow = isoDaysFromNow(1);
-      const whenLbl = dateIso === tomorrow ? 'demain' : `le ${fmtDateFr(dateIso)}`;
-      return `Coucou ${first} ! Petit rappel pour ton RDV au Studio Doré ${whenLbl}${timeStr ? ' à ' + timeStr.replace(':', 'h') : ''}${svcName ? ' (' + svcName + ')' : ''} À très vite, Jade`;
+      const tNice = timeStr ? timeStr.replace(':00', 'h').replace(':', 'h') : '';
+      if (dateIso === tomorrow) {
+        return `Hello ${first}, petit rappel du Studio Doré, pour ton rendez-vous de demain${tNice ? ' à ' + tNice : ''} ! Hâte de te voir, bisous`;
+      }
+      return `Hello ${first}, petit rappel du Studio Doré, pour ton rendez-vous du ${fmtDateFr(dateIso)}${tNice ? ' à ' + tNice : ''} ! Hâte de te voir, bisous`;
     }
     function buildConfirmOnlineSmsText(name, dateIso, timeStr, svcName) {
       const first = String(name || '').split(' ')[0] || '';
-      return `Coucou ${first} ! Ton rendez-vous au Studio Doré le ${fmtDateFr(dateIso)}${timeStr ? ' à ' + timeStr.replace(':', 'h') : ''} (${svcName}) est bien confirmé Hâte de te retrouver ! Jade`;
+      const tNice = timeStr ? timeStr.replace(':00', 'h').replace(':', 'h') : '';
+      return `Hello ${first} ! Ton rendez-vous au Studio Doré le ${fmtDateFr(dateIso)}${tNice ? ' à ' + tNice : ''} (${svcName}) est bien confirmé. Hâte de te voir, bisous ! Jade`;
+    }
+    function getUpcomingClientNamesSet() {
+      const t0 = todayIso();
+      return new Set((appState.appointments || []).filter((a) => a.status === 'pending' && String(a.date || '') >= t0).map((a) => norm(a.clientName)));
+    }
+    function getClientRecontactState(c, upcomingSet) {
+      if (!c || !c.lastVisit) return { dAgo: null, isRecontact: false, isLost: false, hasUpcoming: upcomingSet ? upcomingSet.has(norm(c && c.name)) : false };
+      const dAgo = daysSince(c.lastVisit);
+      const hasUpcoming = upcomingSet ? upcomingSet.has(norm(c.name)) : false;
+      if (hasUpcoming) return { dAgo, isRecontact: false, isLost: false, hasUpcoming: true };
+      const rhythmDays = Math.max(14, Number(c.rhythmWeeks || 3) * 7);
+      const isLost = dAgo > 45;
+      const isRecontact = !isLost && dAgo >= (rhythmDays - 3);
+      return { dAgo, isRecontact, isLost, hasUpcoming: false };
+    }
+    function getYearRealCa(yrStr) {
+      const ledSum = (appState.ledger || []).filter((l) => String(l.date || '').startsWith(yrStr)).reduce((a, l) => a + Number(l.amount || 0), 0);
+      const prior = yrStr === '2026' ? Number((appState.settings && appState.settings.annualPriorCa2026) || 0) : 0;
+      return { total: ledSum + prior, ledgerSum: ledSum, prior };
     }
     function buildBirthdaySmsText(name) {
       const first = String(name || '').split(' ')[0] || '';
@@ -1242,8 +1492,13 @@
       if (!st.settings.tvaFreq) st.settings.tvaFreq = 'quarterly';
       if (st.settings.eurlSalaryNet === undefined) st.settings.eurlSalaryNet = 1800;
       if (st.settings.eurlTnsRate === undefined) st.settings.eurlTnsRate = 45;
+      if (st.settings.caGoalMonthly === undefined) st.settings.caGoalMonthly = 2500;
+      if (st.settings.annualPriorCa2026 === undefined) st.settings.annualPriorCa2026 = 0;
       if (!st.bookingConfig || typeof st.bookingConfig !== 'object') {
-        st.bookingConfig = { openDays: [3, 5], morningStart: 600, morningEnd: 780, afternoonStart: 780, afternoonEnd: 1140, stepMin: 30, daysAhead: 28 };
+        st.bookingConfig = { openDays: [3, 5], morningStart: 600, morningEnd: 1140, afternoonStart: 1140, afternoonEnd: 1140, stepMin: 30, daysAhead: 42 };
+      }
+      if (Array.isArray(st.clients)) {
+        st.clients.forEach((c) => { if (!c.rhythmWeeks) c.rhythmWeeks = 3; });
       }
       if (Array.isArray(st.fixedCosts)) {
         st.fixedCosts.forEach((f) => {
@@ -1327,7 +1582,8 @@
     function snapshotState() { return JSON.stringify(appState); }
 
     // Modal Lifecycle Helpers (Backdrop + Escape + Body Scroll Lock)
-    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal', 'bilanModal'];
+    const MODAL_IDS = ['authModal', 'tutoModal', 'importModal', 'setPassModal', 'auraDrawer', 'invoiceModal', 'bilanModal', 'quickCashModal'];
+    let tomorrowRemExpanded = false, qcState = { serviceId: 's_gel', optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY };
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'));
       document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -1340,7 +1596,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (typeof tourActive !== 'undefined' && tourActive) { closeVisualTour(); return; }
-      ['bilanModal', 'invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
+      ['quickCashModal', 'bilanModal', 'invoiceModal', 'auraDrawer', 'importModal', 'tutoModal', 'authModal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModalById(id);
       });
     });
@@ -1457,7 +1713,7 @@
         description: info.description || 'Prestation onglerie',
         category: info.category === 'product' ? 'product' : 'service',
         amount: Number(info.amount || 0),
-        paymentMethod: info.paymentMethod || 'CB',
+        paymentMethod: info.paymentMethod || DEFAULT_PAY,
         status: appState.settings.status || 'micro'
       };
       appState.ledger.push(rec);
@@ -1483,7 +1739,7 @@
       const finalPrice = Number(svc.price) + (a.extraArt ? Number(artSvc.price || 10) : 0), finalMin = Number(a.customMinutes || svc.minutes) + (a.extraArt ? Number(artSvc.minutes || 15) : 0);
       const recipe = [...(svc.recipe || []).map((r) => ({ ...r }))]; if (a.extraArt) recipe.push({ productId: 'p_art', qty: 1 });
       const prodCost = getServiceProdCost(svc) + (a.extraArt ? getServiceProdCost(artSvc) : 0);
-      const pay = a.paymentMethod || 'CB';
+      const pay = a.paymentMethod || DEFAULT_PAY;
       const entryId = Date.now() + Math.random();
       const desc = svc.name + (a.extraArt ? ' + Art' : '');
       appState.currentWeek.entries.push({ id: entryId, serviceId: svc.id, name: desc, clientName: a.clientName, date: a.date || todayIso(), price: finalPrice, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
@@ -1496,7 +1752,7 @@
     function tapWalkInService(serviceId) {
       const svc = appState.services.find((x) => x.id === serviceId); if (!svc) return;
       const payEl = document.getElementById('inQuickPosePay');
-      const pay = payEl ? payEl.value : 'CB';
+      const pay = payEl ? payEl.value : DEFAULT_PAY;
       const recipe = (svc.recipe || []).map((r) => ({ ...r }));
       const entryId = Date.now() + Math.random();
       appState.currentWeek.entries.push({ id: entryId, serviceId: svc.id, name: svc.name, clientName: '', date: todayIso(), price: Number(svc.price), minutes: Number(svc.minutes), paymentMethod: pay, prodCost: getServiceProdCost(svc), recipe });
@@ -1534,7 +1790,7 @@
       e.name = newSvc ? newSvc.name : e.name;
       e.price = Math.max(0, Number(newPrice));
       e.minutes = Math.max(5, Number(newMin));
-      e.paymentMethod = newPay || e.paymentMethod || 'CB';
+      e.paymentMethod = newPay || e.paymentMethod || DEFAULT_PAY;
       e.prodCost = finalProdCost;
       e.recipe = finalRecipe;
       if (e.clientName && e.price !== oldPrice) adjustClientStats(e.clientName, 0, e.price - oldPrice);
@@ -1607,8 +1863,10 @@
       const caTtc = caSvc + caProd;
       const caHt = isEurl ? (caTtc / 1.2) : caTtc;
       const tvaColl = isEurl ? (caTtc - caHt) : 0;
-      const payTotals = { CB: 0, Espèces: 0, Virement: 0 };
-      inP.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : 'CB'; payTotals[k] += Number(l.amount || 0); });
+      const payTotals = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0]));
+      inP.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : DEFAULT_PAY; payTotals[k] += Number(l.amount || 0); });
+      const payBreakdownHtml = PAYMENT_METHODS.filter((k) => payTotals[k] > 0).map((k) => `${esc(k)} : <strong>${fmt(payTotals[k])}</strong>`).join(' · ') || 'Aucun encaissement';
+      const payBreakdownText = PAYMENT_METHODS.filter((k) => payTotals[k] > 0).map((k) => `${k} ${fmt(payTotals[k])}`).join(', ') || 'Aucun';
 
       const expsInP = (appState.expenses || []).filter((x) => x.date >= bounds.start && x.date <= bounds.end);
       const expTtc = expsInP.reduce((a, x) => a + Number(x.amountTtc || 0), 0);
@@ -1617,7 +1875,7 @@
       const fb = getMonthlyFixedBreakdown();
       const fixedTtcP = fb.totalTtc * periodMonths, fixedHtP = fb.totalHt * periodMonths, fixedVatP = fb.totalVat * periodMonths;
       const cfeP = Number(s.cfeMonthly !== undefined ? s.cfeMonthly : 35) * periodMonths;
-      const yearCaReal = allLed.filter((l) => String(l.date || '').startsWith(yrStr)).reduce((a, l) => a + Number(l.amount || 0), 0);
+      const yearCaReal = getYearRealCa(yrStr).total;
       const todayFr = todayIso().split('-').reverse().join('/');
 
       let fiscLabel = '', fiscAmount = 0, netPeriod = 0, fiscRowsHtml = '';
@@ -1681,7 +1939,7 @@
                 <tr style="border-bottom:1px solid #EAE0D0;"><td class="py-1.5 font-semibold">Total encaissé TTC</td><td class="py-1.5 text-right tabular-nums font-semibold">${fmtDec(caTtc)}</td></tr>
               </tbody>
             </table>
-            <div class="text-[11px] pt-1 tabular-nums" style="color:#786B5E;">CB : <strong>${fmt(payTotals.CB)}</strong> · Espèces : <strong>${fmt(payTotals.Espèces)}</strong> · Virement : <strong>${fmt(payTotals.Virement)}</strong></div>
+            <div class="text-[11px] pt-1 tabular-nums" style="color:#786B5E;">${payBreakdownHtml}</div>
           </div>
           <div class="space-y-1.5">
             <div class="font-semibold text-[11px] uppercase tracking-wider" style="color:#9E783B;">Charges &amp; Fiscalité estimée</div>
@@ -1700,7 +1958,7 @@
       currentBilanText = [
         `BILAN FINANCIER - ${s.bizName || 'Le Studio Doré'} (${bounds.label})`,
         `Statut : ${isEurl ? 'EURL à l’IS (TVA 20 %)' : 'Micro-entreprise BIC artisanale (' + mr.pctLabel + ')'}${s.bizSiret ? ' · SIRET ' + s.bizSiret : ''}`,
-        `CA TTC : ${fmtDec(caTtc)} (Prestations ${fmtDec(caSvc)} / Ventes ${fmtDec(caProd)}) - CB ${fmt(payTotals.CB)}, Espèces ${fmt(payTotals.Espèces)}, Virement ${fmt(payTotals.Virement)}`,
+        `CA TTC : ${fmtDec(caTtc)} (Prestations ${fmtDec(caSvc)} / Ventes ${fmtDec(caProd)}) - ${payBreakdownText}`,
         `${fiscLabel} : ${fmtDec(fiscAmount)} | Achats : ${fmtDec(isEurl ? expHt : expTtc)} | Charges fixes : ${fmtDec(isEurl ? fixedHtP : fixedTtcP)}`,
         `Net estimé sur la période : ${fmt(netPeriod)} | Cumul annuel ${yrStr} : ${fmt(yearCaReal)}`
       ].join('\n');
@@ -1785,10 +2043,18 @@
       if (lowItems.length > 0) { lowBanner.classList.remove('hidden'); document.getElementById('lowStockText').innerHTML = `<strong>Réassort (${lowItems.length}) :</strong> ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} p.)`).join(' · ')}`; } else lowBanner.classList.add('hidden');
 
       document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2E251F' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FAF7F2' : '#786B5E'; });
+      document.querySelectorAll('.nav-btn-rail').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === activeTab));
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
+
+      const hDateEl = document.getElementById('headerTodayDate');
+      if (hDateEl) hDateEl.textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
       const pendingAllCount = appState.appointments.filter((a) => a.status === 'pending').length;
       const activeWaitlist = (appState.waitlist || []).filter((w) => w.status === 'waiting');
+      const rBadgeRdv = document.getElementById('railBadgeRdv'); if (rBadgeRdv) rBadgeRdv.textContent = String(pendingAllCount);
+      const rBadgeCli = document.getElementById('railBadgeClients'); if (rBadgeCli) rBadgeCli.textContent = String((appState.clients || []).length);
+      const rBadgeStk = document.getElementById('railBadgeStock'); if (rBadgeStk) rBadgeStk.classList.toggle('hidden', lowItems.length === 0);
+      const rBadgeGo = document.getElementById('railBadgeGo'); if (rBadgeGo) rBadgeGo.textContent = `${m.goCount}/4`;
       document.getElementById('btnSubRdvQueue').textContent = pendingAllCount > 0 ? `Planning (${pendingAllCount})` : 'Planning';
       const kpiSec = document.getElementById('topKpiSection');
       if (kpiSec) kpiSec.classList.toggle('hidden', kpisHidden);
@@ -1813,12 +2079,19 @@
       document.getElementById('croisPaneFeux').classList.toggle('hidden', croissanceSubTab !== 'feux');
       document.getElementById('croisPaneSimu').classList.toggle('hidden', croissanceSubTab !== 'simu');
 
+      const curYm = todayIso().slice(0, 7);
+      const curMonthLedCa = (appState.ledger || []).filter((l) => String(l.date || '').startsWith(curYm)).reduce((a, l) => a + Number(l.amount || 0), 0);
+      const caGoal = Math.max(100, Number(s.caGoalMonthly || 2500));
+      const caPct = Math.min(100, Math.round((curMonthLedCa / caGoal) * 100));
+      const mCaEl = document.getElementById('topMonthCa'); if (mCaEl) mCaEl.textContent = fmt(curMonthLedCa);
+      const mCaBar = document.getElementById('topMonthCaBar'); if (mCaBar) mCaBar.style.width = caPct + '%';
+      const mCaSub = document.getElementById('topMonthCaSub'); if (mCaSub) mCaSub.textContent = `${caPct} % · obj. ${fmt(caGoal)}`;
       const hrEl = document.getElementById('topHourly'); hrEl.textContent = m.avgHourly > 0 ? m.avgHourly.toFixed(1).replace('.', ',') + ' €/h' : '-'; hrEl.style.color = m.avgHourly >= s.targetHourly ? '#2F6B54' : (m.avgHourly >= 45 ? '#9B641E' : (m.avgHourly > 0 ? '#A04444' : '#2E251F'));
       document.getElementById('topHourlySub').textContent = `Cible La Garde : ≥ ${s.targetHourly} €/h`;
       document.getElementById('topNet').textContent = m.nbW > 0 ? fmt(m.monthNet) : '-';
-      document.getElementById('topNetSub').textContent = m.nbW > 0 ? `CA ~${fmt(m.monthCa)}/m · ${m.occPct} %` : 'Valide ton 1er RDV';
-      const refEl = document.getElementById('topRefusals'); refEl.textContent = `${m.refusalsCount} / 15`; refEl.style.color = m.g2 ? '#2F6B54' : '#2E251F';
-      document.getElementById('topRefusalsSub').textContent = activeWaitlist.length > 0 ? `${plural(activeWaitlist.length, 'en attente', 'en attente')} · ${m.topDays.slice(0, 2).join(', ') || 'prêt'}` : (m.topDays.length ? `Top : ${m.topDays.join(' · ')}` : 'Note chaque refus (+1)');
+      document.getElementById('topNetSub').textContent = m.nbW > 0 ? `Moy. ~${fmt(m.monthCa)}/m · ${m.occPct} %` : 'Valide ton 1er RDV';
+      const refEl = document.getElementById('topRefusals'); refEl.textContent = `${m.refusalsCount}/15 refus`; refEl.style.color = m.g2 ? '#B7E4C7' : '#E8CFA1';
+      document.getElementById('topRefusalsSub').textContent = activeWaitlist.length > 0 ? `${plural(activeWaitlist.length, 'en attente', 'en attente')} · ${m.topDays.slice(0, 2).join(', ') || 'prêt'}` : (m.topDays.length ? `Pics : ${m.topDays.join(' · ')}` : 'Avant 1re salariée 24 h');
       const goEl = document.getElementById('topGoScore'); goEl.textContent = `${m.goCount} / 4`; goEl.style.color = m.goCount === 4 ? '#E8CFA1' : '#FAF7F2';
       document.getElementById('topGoSub').textContent = m.goCount === 4 ? 'Prête 1re salariée' : 'Avant 1re salariée 24 h';
 
@@ -1854,6 +2127,40 @@
 
       const artSvcRef = appState.services.find((x) => x.id === 's_art') || { price: 10, minutes: 15, recipe: [{ productId: 'p_art', qty: 1 }] };
       const getClientPhoneByName = (nm) => { const c = appState.clients.find((x) => norm(x.name) === norm(nm)); return c ? extractPhoneDigits(c.contact) : ''; };
+
+      // Tomorrow SMS Reminders Banner (J+1 pending appointments)
+      const tomIso = isoDaysFromNow(1);
+      const tomAppts = pendingAll.filter((a) => a.date === tomIso);
+      const tomBanner = document.getElementById('tomorrowRemindersBanner');
+      if (tomBanner) {
+        tomBanner.classList.toggle('hidden', tomAppts.length === 0);
+        if (tomAppts.length > 0) {
+          const leftCnt = tomAppts.filter((a) => !a.reminded).length;
+          const tomCa = tomAppts.reduce((sum, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return sum + (sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0); }, 0);
+          document.getElementById('tomorrowRemTitle').textContent = leftCnt > 0 ? `${plural(leftCnt, 'rappel SMS', 'rappels SMS')} à envoyer pour demain (${fmtDateFr(tomIso)})` : `Tous les rappels de demain (${fmtDateFr(tomIso)}) sont envoyés`;
+          document.getElementById('tomorrowRemCountPill').textContent = `${tomAppts.length} RDV · ${fmt(tomCa)}`;
+          const toggleBtn = document.getElementById('btnToggleTomorrowRem');
+          toggleBtn.textContent = tomorrowRemExpanded ? 'Masquer' : `Ouvrir (${tomAppts.length})`;
+          const remListEl = document.getElementById('tomorrowRemList');
+          remListEl.classList.toggle('hidden', !tomorrowRemExpanded);
+          remListEl.innerHTML = tomAppts.map((a) => {
+            const sv = appState.services.find((x) => x.id === a.serviceId);
+            const cPhone = extractPhoneDigits(a.clientPhone || '') || getClientPhoneByName(a.clientName);
+            const smsTxt = buildReminderSmsText(a.clientName, a.date, a.time);
+            const smsHref = cPhone ? `sms:${encodeURIComponent(cPhone)}?&body=${encodeURIComponent(smsTxt)}` : '';
+            return `<div class="p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:#FFFFFF; border:1px solid ${a.reminded ? '#C6DEC9' : '#E5CFA8'}; opacity:${a.reminded ? '0.72' : '1'};">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-lg font-semibold tabular-nums" style="background:#F6F1EC; color:#7E5A10;">${esc(a.time || '-')}</span><strong>${esc(a.clientName)}</strong><span style="color:#786B5E;">· ${esc(sv ? sv.name : 'Pose')}</span></div>
+                ${cPhone ? `<div class="text-[11px] tabular-nums mt-0.5" style="color:#8F8173;">${esc(cPhone)}</div>` : '<div class="text-[11px] mt-0.5" style="color:#A04444;">Numéro non renseigné</div>'}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${smsHref ? `<a href="${smsHref}" data-rem-sent-auto="${a.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-semibold" style="background:#2E251F; color:#FFFCEE;">Envoyer SMS</a>` : `<button type="button" data-rem-copy="${a.id}" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:#2E251F; color:#FFFCEE;">Copier SMS</button>`}
+                <button type="button" data-rem-done="${a.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${a.reminded ? '#EAF3EE' : '#F6F1EC'}; color:${a.reminded ? '#2F6B54' : '#786B5E'}; border:1px solid ${a.reminded ? '#C6DEC9' : '#E5D9C5'};">${a.reminded ? 'Envoyé' : 'Marquer fait'}</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
 
       document.querySelectorAll('.rdv-view-btn').forEach((b) => { const act = b.dataset.rdvView === rdvViewMode; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
       document.querySelectorAll('.rdv-period-btn').forEach((b) => { const act = b.dataset.rdvPeriod === rdvPeriodMode; b.style.background = act ? '#2E251F' : 'transparent'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
@@ -1935,7 +2242,7 @@
       document.getElementById('pendingApptsList').innerHTML = pending.length === 0
         ? `<div class="p-5 rounded-2xl text-center space-y-3 text-xs" style="background:#FAF7F2; border:1px dashed #DFD2BE; color:#786B5E;"><div>Aucun rendez-vous en attente.</div><div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-empty-import class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#9E783B; border:1px solid #DFC28C;">Synchroniser mon calendrier</button><button type="button" data-empty-new-rdv class="touch-btn px-3.5 py-2 rounded-full font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">+ Ajouter mon 1er RDV</button></div></div>`
         : pending.map((a) => {
-            const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0), pay = a.paymentMethod || 'CB', isMenuOpen = openApptMenuId === a.id;
+            const svc = appState.services.find((x) => x.id === a.serviceId) || appState.services[0], totPrice = (svc ? Number(svc.price) : 0) + (a.extraArt ? Number(artSvcRef.price || 10) : 0), totMin = (Number(a.customMinutes || (svc ? svc.minutes : 60))) + (a.extraArt ? Number(artSvcRef.minutes || 15) : 0), pay = a.paymentMethod || DEFAULT_PAY, isMenuOpen = openApptMenuId === a.id;
             const cPhone = extractPhoneDigits(a.clientPhone || '') || getClientPhoneByName(a.clientName);
             const remSmsHref = cPhone ? `sms:${encodeURIComponent(cPhone)}?&body=${encodeURIComponent(buildReminderSmsText(a.clientName, a.date, a.time, svc ? svc.name : ''))}` : '';
             return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs min-w-0" style="background:#FAF7F2; border:1px solid ${isMenuOpen ? '#DFC28C' : '#EAE0D0'};">
@@ -1953,7 +2260,7 @@
                   <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="sm:hidden touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFE8DC] pr-12 sm:pr-0">
-                  <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
+                  <select data-appt-pay="${a.id}" aria-label="Mode de paiement" class="dore-input touch-btn px-3 py-1.5 rounded-full text-xs font-medium" style="background:#FFFFFF;">${PAYMENT_METHODS.map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
                   <button type="button" data-appt-ok="${a.id}" class="touch-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full font-medium cursor-pointer" style="background:#2F6B54; color:#FFFFFF;">Valider</button>
                   <button type="button" data-appt-menu="${a.id}" aria-label="Options du rendez-vous" class="hidden sm:inline-flex touch-btn w-9 h-9 rounded-full font-bold cursor-pointer shrink-0" style="background:${isMenuOpen ? '#2E251F' : '#FFFFFF'}; color:${isMenuOpen ? '#FAF7F2' : '#786B5E'}; border:1px solid #EAE0D0;">⋯</button>
                 </div>
@@ -2019,7 +2326,7 @@
         const isOpen = !document.getElementById('validatedPosesDrawer').classList.contains('hidden');
         valListBtn.textContent = isOpen ? `Masquer (${cwTot.posesCount}) ▴` : `Détail (${plural(cwTot.posesCount, 'pose', 'poses')}) ▾`;
         document.getElementById('validatedPosesList').innerHTML = [...cw.entries].reverse().map((e) => {
-          const isEd = editingPoseId === String(e.id), pay = e.paymentMethod || 'CB';
+          const isEd = editingPoseId === String(e.id), pay = e.paymentMethod || DEFAULT_PAY;
           if (isEd) {
             return `<div class="p-3 rounded-xl space-y-2.5 text-xs" style="background:#FDF7EB; border:1px solid #DFC28C;">
               <div class="font-semibold" style="color:#2E251F;">Modifier la pose${e.clientName ? ' de ' + esc(e.clientName) : ''} :</div>
@@ -2029,7 +2336,7 @@
                 <input type="number" min="5" step="5" data-ep-min="${e.id}" value="${e.minutes}" aria-label="Durée min" class="dore-input px-2.5 py-2 rounded-xl text-xs tabular-nums" style="background:#FFFFFF;" placeholder="Min" />
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <select data-ep-pay="${e.id}" class="dore-input px-2.5 py-1.5 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${['CB', 'Espèces', 'Virement'].map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
+                <select data-ep-pay="${e.id}" class="dore-input px-2.5 py-1.5 rounded-xl text-xs font-medium" style="background:#FFFFFF;">${PAYMENT_METHODS.map((pm) => `<option value="${pm}" ${pm === pay ? 'selected' : ''}>${pm}</option>`).join('')}</select>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-ep-cancel="${e.id}" class="touch-btn px-3 py-1.5 rounded-full text-xs cursor-pointer" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">Annuler</button>
                   <button type="button" data-ep-save="${e.id}" class="touch-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;">Enregistrer</button>
@@ -2044,14 +2351,13 @@
       }
 
       const ledgerArr = [...(appState.ledger || [])].reverse();
-      const payTotals = { CB: 0, Espèces: 0, Virement: 0 };
-      ledgerArr.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : 'CB'; payTotals[k] += Number(l.amount || 0); });
-      const totLed = payTotals.CB + payTotals.Espèces + payTotals.Virement;
+      const payTotals = Object.fromEntries(PAYMENT_METHODS.map((pm) => [pm, 0]));
+      ledgerArr.forEach((l) => { const k = payTotals[l.paymentMethod] !== undefined ? l.paymentMethod : DEFAULT_PAY; payTotals[k] += Number(l.amount || 0); });
+      const totLed = Object.values(payTotals).reduce((a, b) => a + b, 0);
+      const shownPays = PAYMENT_METHODS.filter((pm) => payTotals[pm] > 0 || (totLed === 0 && (pm === 'Wero' || pm === 'Espèces')));
       document.getElementById('ledgerPayBreakdown').innerHTML = [
         `<span class="px-3 py-1 rounded-full font-semibold tabular-nums" style="background:#2E251F; color:#FAF7F2;">Total : ${fmt(totLed)}</span>`,
-        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">CB : ${fmt(payTotals.CB)}</span>`,
-        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">Espèces : ${fmt(payTotals.Espèces)}</span>`,
-        `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">Virement : ${fmt(payTotals.Virement)}</span>`
+        ...shownPays.map((pm) => `<span class="px-3 py-1 rounded-full font-medium tabular-nums" style="background:#F5EFE6; color:#5C4F43;">${esc(pm)} : ${fmt(payTotals[pm])}</span>`)
       ].join('');
       document.getElementById('ledgerList').innerHTML = ledgerArr.length === 0
         ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Ton livre des recettes se remplit automatiquement dès que tu valides un RDV ou crées une facture libre.</div>`
@@ -2105,10 +2411,50 @@
         ? `<div class="p-4 rounded-2xl text-center text-xs" style="background:#FAF7F2; color:#786B5E;">Aucune semaine enregistrée.</div>`
         : revWeeks.map((w) => { const t = getWeekTotals(w), hr = t.hours > 0 ? t.ca / t.hours : 0, wNet = calcWeekNet(t.ca, t.prod, s.status), col = hr >= s.targetHourly ? '#2F6B54' : (hr >= 45 ? '#9B641E' : '#A04444'), badge = w.isCurrent ? `<span class="text-[11px] px-2 py-0.5 rounded-full font-medium" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">en cours</span>` : '', acts = w.isCurrent ? `<span class="text-[11px]" style="color:#8F8173;">auto (${plural(t.posesCount, 'pose', 'poses')})</span>` : `<div class="flex items-center gap-2"><button type="button" data-edit-week="${w.id}" class="touch-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">Modifier</button><button type="button" data-del-week="${w.id}" aria-label="Supprimer semaine" class="touch-btn w-9 h-9 rounded-full text-xs cursor-pointer" style="background:#F9ECEB; color:#A04444;">&times;</button></div>`; return `<div class="p-3.5 rounded-2xl space-y-2.5 text-xs tabular-nums" style="background:#FAF7F2; border:1px solid #EDE6DA;"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5 font-semibold min-w-0"><span>${esc(w.label)}</span>${badge}</div><span class="font-semibold text-sm shrink-0" style="color:${col};">${hr.toFixed(1).replace('.', ',')} €/h</span></div><div class="flex flex-wrap items-center justify-between gap-2" style="color:#786B5E;"><span>CA <strong style="color:#2E251F;">${fmt(t.ca)}</strong> · ${t.hours.toFixed(1).replace('.', ',')} h · Net <strong style="color:#2F6B54;">${fmt(wNet)}</strong></span>${acts}</div></div>`; }).join('');
 
-      const relanceCount = appState.clients.filter((c) => c.lastVisit && daysSince(c.lastVisit) >= 28).length;
-      document.getElementById('btnFilterRelance').textContent = `À relancer (> 4 sem. · ${relanceCount})`;
+      const upcomingCliSet = getUpcomingClientNamesSet();
+      const cliStates = appState.clients.map((c) => ({ c, st: getClientRecontactState(c, upcomingCliSet) }));
+      const recontactCli = cliStates.filter((x) => x.st.isRecontact).sort((a, b) => b.st.dAgo - a.st.dAgo);
+      const lostCli = cliStates.filter((x) => x.st.isLost).sort((a, b) => b.st.dAgo - a.st.dAgo);
+
+      // Home Recontact & Lost Clients Card
+      const homeRecCard = document.getElementById('cardRecontactHome');
+      if (homeRecCard) {
+        const urgentAll = [...recontactCli, ...lostCli];
+        homeRecCard.classList.toggle('hidden', urgentAll.length === 0);
+        if (urgentAll.length > 0) {
+          document.getElementById('homeRecontactPill').textContent = `${plural(recontactCli.length, 'à recontacter', 'à recontacter')}`;
+          const lp = document.getElementById('homeLostPill');
+          lp.classList.toggle('hidden', lostCli.length === 0);
+          lp.textContent = `${plural(lostCli.length, 'perdue (> 45 j)', 'perdues (> 45 j)')}`;
+          document.getElementById('homeRecontactList').innerHTML = urgentAll.slice(0, 8).map(({ c, st }) => {
+            const phone = extractPhoneDigits(c.contact);
+            const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name, st.isLost))}` : '';
+            const fav = appState.services.find((x) => x.id === c.favoriteServiceId);
+            return `<div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:${st.isLost ? '#FBF3F2' : '#FFFCEE'}; border:1px solid ${st.isLost ? '#E8C5C2' : '#E5CFA8'};">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5"><strong class="truncate">${esc(c.name)}</strong><span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0" style="background:#FFFFFF; color:${st.isLost ? '#A04444' : '#8A6225'};">${st.dAgo} j</span></div>
+                <div class="text-[11px] truncate mt-0.5" style="color:#786B5E;">${fav ? esc(fav.name) : 'Habituée'} · rythme ${c.rhythmWeeks || 3} sem.</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${smsHref ? `<a href="${smsHref}" class="touch-btn px-3 py-1 rounded-full font-semibold" style="background:#2E251F; color:#FFFCEE;">SMS</a>` : `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1 rounded-full font-semibold cursor-pointer" style="background:#2E251F; color:#FFFCEE;">Copier</button>`}
+                <button type="button" data-cli-book="${c.id}" class="touch-btn px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#8A6225; border:1px solid #DFC28C;">+ RDV</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      document.getElementById('btnFilterRelance').textContent = `À recontacter (${recontactCli.length})`;
+      const btnLost = document.getElementById('btnFilterLost');
+      if (btnLost) btnLost.textContent = `Perdues > 45 j (${lostCli.length})`;
       document.querySelectorAll('.cli-filter-btn').forEach((b) => { const act = b.dataset.cliFilter === clientFilter; b.style.background = act ? '#2E251F' : '#F5EFE6'; b.style.color = act ? '#FAF7F2' : '#786B5E'; });
-      const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => { if (clientFilter === 'relance' && (!c.lastVisit || daysSince(c.lastVisit) < 28)) return false; if (!q) return true; return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q); }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
+      const q = norm(clientSearch), filteredClients = appState.clients.filter((c) => {
+        const st = getClientRecontactState(c, upcomingCliSet);
+        if (clientFilter === 'relance' && !st.isRecontact) return false;
+        if (clientFilter === 'lost' && !st.isLost) return false;
+        if (!q) return true;
+        return norm(c.name + ' ' + c.contact + ' ' + c.notes).includes(q);
+      }).sort((a, b) => (b.lastVisit ? daysSince(b.lastVisit) : -1) - (a.lastVisit ? daysSince(a.lastVisit) : -1));
       const curMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
       const referralMap = new Map();
       appState.clients.forEach((cl) => {
@@ -2117,18 +2463,25 @@
         if (!referralMap.has(refKey)) referralMap.set(refKey, []);
         referralMap.get(refKey).push(cl.name);
       });
-      document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente enregistrée. Clique sur <strong>+ Nouvelle cliente</strong> ou importe ton historique calendrier !</div>` : filteredClients.map((c) => {
-        const dAgo = c.lastVisit ? daysSince(c.lastVisit) : null, needsRelance = dAgo !== null && dAgo >= 28, statusLabel = dAgo === null ? 'Nouvelle' : (needsRelance ? `À relancer (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`)), fav = appState.services.find((x) => x.id === c.favoriteServiceId);
+      document.getElementById('clientsGrid').innerHTML = filteredClients.length === 0 ? `<div class="col-span-full p-6 text-center text-xs rounded-2xl" style="background:#FAF7F2; color:#786B5E;">Aucune cliente dans ce filtre.</div>` : filteredClients.map((c) => {
+        const st = getClientRecontactState(c, upcomingCliSet);
+        const dAgo = st.dAgo, needsRelance = st.isRecontact || st.isLost;
+        const statusLabel = st.hasUpcoming ? 'RDV prévu' : (dAgo === null ? 'Nouvelle' : (st.isLost ? `Perdue (${dAgo} j)` : (st.isRecontact ? `À recontacter (${dAgo} j)` : (dAgo === 0 ? 'Aujourd’hui' : `Il y a ${dAgo} j`))));
+        const fav = appState.services.find((x) => x.id === c.favoriteServiceId);
         const phone = extractPhoneDigits(c.contact);
         const contactHtml = phone ? `<a href="tel:${esc(phone)}" class="underline" style="color:#786B5E;">${esc(c.contact)}</a>` : esc(c.contact || 'Contact non renseigné');
-        const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name))}` : '';
+        const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildRelanceSmsText(c.name, st.isLost))}` : '';
         const bdayParts = String(c.birthday || '').split('/');
         const isBdayMonth = bdayParts.length === 2 && bdayParts[1].padStart(2, '0') === curMonthStr;
         const bdaySmsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildBirthdaySmsText(c.name))}` : '';
         const referredFriends = referralMap.get(norm(c.name)) || [];
         const refSmsHref = (phone && referredFriends.length > 0) ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(buildReferralThanksSmsText(c.name, referredFriends[referredFriends.length - 1]))}` : '';
         const vCnt = Number(c.visits || 0), loyMod = vCnt % 10, loyReward = vCnt > 0 && loyMod === 0, loyDisplay = loyReward ? 10 : loyMod;
-        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${needsRelance ? '#FDF7EB' : '#FAF7F2'}; border:1px solid ${needsRelance ? '#E5C68C' : '#EDE6DA'};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span>${referredFriends.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;" title="A parrainé : ${esc(referredFriends.join(', '))}">Marraine (${referredFriends.length})</span>` : ''}${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}${c.referredBy ? `<span class="text-[11px]" style="color:#9E783B;">· Parrainée par ${esc(c.referredBy)}</span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${needsRelance ? '#FFFFFF' : '#EAF3EE'}; color:${needsRelance ? '#9B5814' : '#2F6B54'}; border:1px solid ${needsRelance ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${referredFriends.length > 0 && refSmsHref ? `<a href="${refSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</a>` : (referredFriends.length > 0 ? `<button type="button" data-cli-ref-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</button>` : '')}${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">&times;</button></div></div></div>`;
+        const cardBg = st.isLost ? '#FBF3F2' : (st.isRecontact ? '#FFFCEE' : '#FAF7F2');
+        const cardBd = st.isLost ? '#E8C5C2' : (st.isRecontact ? '#E5C68C' : '#EDE6DA');
+        const pillBg = st.isLost ? '#F9ECEB' : (st.isRecontact ? '#FFFFFF' : '#EAF3EE');
+        const pillCol = st.isLost ? '#A04444' : (st.isRecontact ? '#9B5814' : '#2F6B54');
+        return `<div class="p-4 rounded-2xl space-y-3 text-xs min-w-0" style="background:${cardBg}; border:1px solid ${cardBd};"><div class="flex items-start justify-between gap-2 min-w-0"><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-sm">${esc(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full" style="background:#FFFFFF; color:#786B5E; border:1px solid #EAE0D0;">${c.rhythmWeeks || 3} sem.</span>${referredFriends.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;" title="A parrainé : ${esc(referredFriends.join(', '))}">Marraine (${referredFriends.length})</span>` : ''}${isBdayMonth ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">Anniv. ${esc(c.birthday)}</span>` : (c.birthday ? `<span class="text-[10px]" style="color:#8F8173;">${esc(c.birthday)}</span>` : '')}</div><div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug" style="color:#786B5E;"><span>${contactHtml}</span>${fav ? `<span>· <strong>${esc(fav.name)}</strong></span>` : ''}${c.referredBy ? `<span class="text-[11px]" style="color:#9E783B;">· Parrainée par ${esc(c.referredBy)}</span>` : ''}</div></div><span class="px-2.5 py-1 rounded-full font-medium shrink-0" style="background:${pillBg}; color:${pillCol}; border:1px solid ${st.isRecontact ? '#E5C68C' : 'transparent'};">${statusLabel}</span></div>${c.notes ? `<p class="leading-relaxed px-3 py-2 rounded-xl" style="background:#FFFFFF; color:#5C4F43; border:1px solid #EFE8DC;">${esc(c.notes)}</p>` : ''}<div class="flex items-center gap-2 text-[11px]"><span class="font-medium shrink-0" style="color:${loyReward ? '#2F6B54' : '#8A6225'};">${loyReward ? '10e pose fidélité !' : `Fidélité ${loyDisplay}/10`}</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#EAE0D0;"><div class="h-full rounded-full" style="width:${loyDisplay * 10}%; background:${loyReward ? '#2F6B54' : '#C59B57'};"></div></div></div><div class="space-y-2.5 pt-2 border-t border-[#EAE0D0]"><div class="tabular-nums" style="color:#786B5E;"><strong>${plural(vCnt, 'visite', 'visites')}</strong> · <strong>${fmt(c.totalSpent)}</strong>${c.noShows ? ` · <span style="color:#A04444;">${c.noShows} annul.</span>` : ''}</div><div class="flex flex-wrap items-center gap-2">${referredFriends.length > 0 && refSmsHref ? `<a href="${refSmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</a>` : (referredFriends.length > 0 ? `<button type="button" data-cli-ref-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#EAF3EE; color:#2F6B54; border:1px solid #C6DEC9;">SMS Merci (−10 %)</button>` : '')}${isBdayMonth && bdaySmsHref ? `<a href="${bdaySmsHref}" class="touch-btn px-3 py-1.5 rounded-full font-medium" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</a>` : (isBdayMonth ? `<button type="button" data-cli-bday-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FDF7EB; color:#8A6225; border:1px solid #DFC28C;">SMS Anniv.</button>` : '')}${needsRelance && smsHref ? `<a href="${smsHref}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium" style="background:#2E251F; color:#FAF7F2;">Envoyer SMS</a>` : ''}${needsRelance ? `<button type="button" data-cli-sms="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:${smsHref ? '#FFFFFF' : '#2E251F'}; color:${smsHref ? '#2E251F' : '#FAF7F2'}; border:1px solid ${smsHref ? '#E5D4B3' : 'transparent'};">Copier SMS</button>` : ''}<button type="button" data-cli-book="${c.id}" class="touch-btn px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style="background:#FFFFFF; color:#9E783B; border:1px solid #E5D4B3;">+ RDV</button><button type="button" data-cli-edit="${c.id}" class="touch-btn px-3 py-1.5 rounded-full font-medium cursor-pointer" style="background:#F5EFE6; color:#5C4F43;">Modifier</button><button type="button" data-cli-del="${c.id}" aria-label="Supprimer cette cliente" class="touch-btn w-9 h-9 rounded-full cursor-pointer ml-auto" style="background:#F9ECEB; color:#A04444;">&times;</button></div></div></div>`;
       }).join('');
 
       const rankedServices = [...appState.services].map((svc) => { const pCost = getServiceProdCost(svc); return { ...svc, pCost, hrNet: svc.minutes > 0 ? ((svc.price - pCost) / (svc.minutes / 60)) : 0 }; }).sort((a, b) => b.hrNet - a.hrNet);
@@ -2170,7 +2523,7 @@
       document.getElementById('checklistItems').innerHTML = appState.checklist.map((c) => `<label class="flex items-start gap-3 p-3.5 rounded-2xl cursor-pointer" style="background:#FAF7F2; border:1px solid #EDE6DA;"><input type="checkbox" data-check-id="${c.id}" ${c.done ? 'checked' : ''} class="mt-0.5 cursor-pointer shrink-0" /><span class="${c.done ? 'line-through' : ''}" style="color:${c.done ? '#9C8F82' : '#2E251F'};">${esc(c.label)}</span></label>`).join('');
 
       renderSimulators(m);
-      setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
+      setInputIfNotFocused('setStatus', s.status); setInputIfNotFocused('setCaGoalMonthly', s.caGoalMonthly !== undefined ? s.caGoalMonthly : 2500); setInputIfNotFocused('setTargetHours', s.targetHours); setInputIfNotFocused('setTargetHourly', s.targetHourly);
       setInputIfNotFocused('setBizName', s.bizName || ''); setInputIfNotFocused('setBizAddress', s.bizAddress || ''); setInputIfNotFocused('setBizSiret', s.bizSiret || '');
       setInputIfNotFocused('setUrssafFreq', s.urssafFreq || 'monthly'); setInputIfNotFocused('setAcreMode', s.acreMode || 'none'); setInputIfNotFocused('setCfeMonthly', s.cfeMonthly !== undefined ? s.cfeMonthly : 35);
       setInputIfNotFocused('setTvaFreq', s.tvaFreq || 'quarterly'); setInputIfNotFocused('setEurlSalaryNet', s.eurlSalaryNet !== undefined ? s.eurlSalaryNet : 1800); setInputIfNotFocused('setEurlTnsRate', s.eurlTnsRate !== undefined ? s.eurlTnsRate : 45);
@@ -2375,8 +2728,8 @@
       renderMicroVsEurlComparator(m);
 
       // Card 2: Real 2026 VAT Thresholds (37 500 € / 41 250 € / 77 700 €)
-      const yearLed2 = allLed.filter((l) => String(l.date || '').startsWith(yrStr));
-      const yearCaReal = yearLed2.reduce((a, l) => a + Number(l.amount || 0), 0);
+      const yrCaInfo = getYearRealCa(yrStr);
+      const yearCaReal = yrCaInfo.total;
       const pctBase = Math.min(100, Math.round((yearCaReal / 41250) * 100));
       const rem375 = Math.max(0, 37500 - yearCaReal);
       const rem412 = Math.max(0, 41250 - yearCaReal);
@@ -2392,7 +2745,7 @@
       }
       document.getElementById('vatThresholdsBody').innerHTML = `
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div>CA encaissé réel ${yrStr} (Livre) : <strong class="text-base tabular-nums">${fmt(yearCaReal)}</strong>${isEurl ? ` <span style="color:#786B5E;">(soit ${fmt(yearCaReal / 1.2)} HT)</span>` : ''}</div>
+          <div>CA encaissé réel ${yrStr} : <strong class="text-base tabular-nums">${fmt(yearCaReal)}</strong>${yrCaInfo.prior > 0 ? ` <span style="color:#786B5E;">(dont ${fmt(yrCaInfo.prior)} janv.-sept. + ${fmt(yrCaInfo.ledgerSum)} livre)</span>` : ''}${isEurl ? ` <span style="color:#786B5E;">(soit ${fmt(yearCaReal / 1.2)} HT)</span>` : ''}</div>
           <div style="color:#786B5E;">Rythme annuel projeté : <strong class="tabular-nums">${fmt(m.annualProjected)}</strong> / an</div>
         </div>
         <div class="w-full h-3 rounded-full overflow-hidden relative" style="background:#EFE8DC;">
@@ -2422,6 +2775,20 @@
     }
 
     function bindDynamicEvents() {
+      document.querySelectorAll('[data-rem-done]').forEach((b) => b.addEventListener('click', () => {
+        const a = appState.appointments.find((x) => x.id === b.dataset.remDone); if (!a) return;
+        a.reminded = !a.reminded; saveState(); renderAll();
+        showToast(a.reminded ? `Rappel marqué envoyé pour ${a.clientName.split(' ')[0]}` : `Rappel remis à faire`);
+      }));
+      document.querySelectorAll('[data-rem-sent-auto]').forEach((lnk) => lnk.addEventListener('click', () => {
+        const a = appState.appointments.find((x) => x.id === lnk.dataset.remSentAuto);
+        if (a && !a.reminded) { a.reminded = true; saveState(); setTimeout(() => renderAll(), 400); }
+      }));
+      document.querySelectorAll('[data-rem-copy]').forEach((b) => b.addEventListener('click', () => {
+        const a = appState.appointments.find((x) => x.id === b.dataset.remCopy); if (!a) return;
+        copyTextSafe(buildReminderSmsText(a.clientName, a.date, a.time), `Rappel SMS copié pour ${a.clientName.split(' ')[0]}`);
+        a.reminded = true; saveState(); renderAll();
+      }));
       document.querySelectorAll('[data-empty-import]').forEach((b) => b.addEventListener('click', () => openImportModal('upcoming')));
       document.querySelectorAll('[data-empty-new-rdv]').forEach((b) => b.addEventListener('click', () => { document.getElementById('apptForm').classList.remove('hidden'); document.getElementById('inApptClient').focus(); }));
       document.querySelectorAll('[data-appt-pay]').forEach((sel) => sel.addEventListener('change', () => { const a = appState.appointments.find((x) => x.id === sel.dataset.apptPay); if (a) { a.paymentMethod = sel.value; saveState(); } }));
@@ -2526,7 +2893,7 @@
       document.querySelectorAll('[data-add-day]').forEach((b) => b.addEventListener('click', () => { appState.refusals.push({ id: Date.now() + Math.random(), day: b.dataset.addDay }); appState.isDemo = false; saveState(); renderAll(); showToast(`+1 refus (${b.dataset.addDay})`); }));
       document.querySelectorAll('[data-del-week]').forEach((b) => b.addEventListener('click', () => { const w = appState.weeks.find((x) => String(x.id) === b.dataset.delWeek); if (!w) return; const snap = snapshotState(); if (document.getElementById('inEditId').value === b.dataset.delWeek) clearEditMode(); appState.weeks = appState.weeks.filter((x) => String(x.id) !== b.dataset.delWeek); saveState(); renderAll(); showToast(`${w.label} supprimée`, snap); }));
       document.querySelectorAll('[data-edit-week]').forEach((b) => b.addEventListener('click', () => { const w = appState.weeks.find((x) => String(x.id) === b.dataset.editWeek); if (!w) return; const t = getWeekTotals(w); const wf = document.getElementById('weekForm'); wf.classList.remove('hidden'); document.getElementById('inEditId').value = w.id; document.getElementById('inWeekLabel').value = w.label; document.getElementById('inWeekCa').value = Math.round(t.ca); document.getElementById('inWeekHours').value = Number(t.hours.toFixed(1)); document.getElementById('inWeekProd').value = Math.round(t.prod); document.getElementById('btnSubmitWeek').textContent = 'Mettre à jour'; document.getElementById('btnCancelEdit').classList.remove('hidden'); wf.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inWeekCa').focus(); }));
-      document.querySelectorAll('[data-cli-sms]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliSms); if (!c) return; copyTextSafe(buildRelanceSmsText(c.name), `SMS copié pour ${c.name.split(' ')[0]}`); }));
+      document.querySelectorAll('[data-cli-sms]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliSms); if (!c) return; const st = getClientRecontactState(c, getUpcomingClientNamesSet()); copyTextSafe(buildRelanceSmsText(c.name, st.isLost), `SMS copié pour ${c.name.split(' ')[0]}`); }));
       document.querySelectorAll('[data-cli-book]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliBook); if (!c) return; activeTab = 'rdv'; rdvSubTab = 'queue'; renderAll(); const af = document.getElementById('apptForm'); af.classList.remove('hidden'); document.getElementById('inApptClient').value = c.name; if (c.favoriteServiceId) document.getElementById('inApptService').value = c.favoriteServiceId; document.getElementById('inApptDate').value = todayIso(); af.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
       document.querySelectorAll('[data-cli-edit]').forEach((b) => b.addEventListener('click', () => openClientForm(b.dataset.cliEdit)));
       document.querySelectorAll('[data-cli-del]').forEach((b) => b.addEventListener('click', () => { const c = appState.clients.find((x) => x.id === b.dataset.cliDel); if (!c) return; const snap = snapshotState(); if (document.getElementById('inCliId').value === b.dataset.cliDel) document.getElementById('clientForm').classList.add('hidden'); appState.clients = appState.clients.filter((x) => x.id !== b.dataset.cliDel); saveState(); renderAll(); showToast(`Fiche « ${c.name} » supprimée`, snap); }));
@@ -2544,7 +2911,7 @@
       document.querySelectorAll('[data-check-id]').forEach((cb) => cb.addEventListener('change', () => { const it = appState.checklist.find((x) => x.id === cb.dataset.checkId); if (it) { it.done = cb.checked; saveState(); renderAll(); } }));
     }
 
-    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliBirthday').value = existing ? (existing.birthday || '') : ''; document.getElementById('inCliReferrer').value = existing ? (existing.referredBy || '') : ''; document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">- Choisir -</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
+    function openClientForm(cliId) { const f = document.getElementById('clientForm'); f.classList.remove('hidden'); const existing = cliId ? appState.clients.find((x) => x.id === cliId) : null; document.getElementById('cliFormTitle').textContent = existing ? `Modifier ${existing.name}` : 'Ajouter une cliente'; document.getElementById('inCliId').value = existing ? existing.id : ''; document.getElementById('inCliName').value = existing ? existing.name : ''; document.getElementById('inCliContact').value = existing ? (existing.contact || '') : ''; document.getElementById('inCliBirthday').value = existing ? (existing.birthday || '') : ''; document.getElementById('inCliReferrer').value = existing ? (existing.referredBy || '') : ''; document.getElementById('inCliRhythm').value = String((existing && existing.rhythmWeeks) || 3); document.getElementById('inCliNotes').value = existing ? (existing.notes || '') : ''; document.getElementById('inCliFavSvc').innerHTML = `<option value="">- Choisir -</option>` + appState.services.map((sv) => `<option value="${sv.id}" ${existing && existing.favoriteServiceId === sv.id ? 'selected' : ''}>${esc(sv.name)}</option>`).join(''); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inCliName').focus(); }
     function updateSvcCostPreview() { const manual = document.getElementById('inSvcManualProd').value; if (manual !== '' && !isNaN(Number(manual))) { document.getElementById('svcPreviewCost').textContent = `Coût produits fixé : ${fmtDec(Number(manual))}`; return; } let tot = 0; document.querySelectorAll('input[name="svcProd"]:checked').forEach((cb) => { const p = appState.inventory.find((x) => x.id === cb.value), sel = document.querySelector(`[data-svc-dose="${cb.value}"]`); tot += getProductUnitCost(p) * (sel ? Number(sel.value) : 1); }); document.getElementById('svcPreviewCost').textContent = `Coût produits calculé : ${fmtDec(tot)}`; }
     function openServiceForm(svcId) { const f = document.getElementById('serviceForm'); f.classList.remove('hidden'); const existing = svcId ? appState.services.find((x) => x.id === svcId) : null; document.getElementById('svcFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter une prestation'; document.getElementById('inSvcId').value = existing ? existing.id : ''; document.getElementById('inSvcName').value = existing ? existing.name : ''; document.getElementById('inSvcPrice').value = existing ? existing.price : ''; document.getElementById('inSvcMin').value = existing ? existing.minutes : ''; document.getElementById('inSvcManualProd').value = existing && existing.manualProdCost !== null && existing.manualProdCost !== undefined ? existing.manualProdCost : ''; const recMap = new Map((existing ? (existing.recipe || []) : [{ productId: 'p_gel', qty: 1 }, { productId: 'p_base', qty: 1 }, { productId: 'p_color', qty: 1 }, { productId: 'p_limes', qty: 1 }, { productId: 'p_hygiene', qty: 1 }]).map((r) => [r.productId, r.qty])); document.getElementById('svcProductsCheckboxes').innerHTML = appState.inventory.map((p) => { const checked = recMap.has(p.id), qty = recMap.get(p.id) || 1; return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs" style="background:#FFFFFF; border:1px solid #E6DCCB;"><label class="flex items-center gap-2 cursor-pointer min-w-0"><input type="checkbox" name="svcProd" value="${p.id}" ${checked ? 'checked' : ''} class="cursor-pointer shrink-0" /><span class="truncate">${esc(p.name)} (${fmtDec(getProductUnitCost(p))})</span></label><select data-svc-dose="${p.id}" class="dore-input px-2 py-1 rounded-lg text-xs tabular-nums shrink-0">${[0.5, 1, 1.5, 2].map((d) => `<option value="${d}" ${Number(qty) === d ? 'selected' : ''}>${String(d).replace('.', ',')}×</option>`).join('')}</select></div>`; }).join(''); document.querySelectorAll('input[name="svcProd"], [data-svc-dose]').forEach((el) => el.addEventListener('change', updateSvcCostPreview)); updateSvcCostPreview(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inSvcName').focus(); }
     function openProdForm(prodId) { const f = document.getElementById('prodForm'); f.classList.remove('hidden'); const existing = prodId ? appState.inventory.find((x) => x.id === prodId) : null; document.getElementById('prodFormTitle').textContent = existing ? `Modifier « ${existing.name} »` : 'Ajouter un produit au stock'; document.getElementById('inProdId').value = existing ? existing.id : ''; document.getElementById('inProdName').value = existing ? existing.name : ''; document.getElementById('inProdPrice').value = existing ? existing.price : ''; document.getElementById('inProdPoses').value = existing ? existing.posesPerUnit : ''; document.getElementById('inProdStock').value = existing ? existing.stockPoses : ''; document.getElementById('inProdAlert').value = existing ? (existing.alertAt || 5) : 5; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('inProdName').focus(); }
@@ -2649,9 +3016,10 @@
     const TOUR_PAGE_LABELS = { rdv: 'Aujourd’hui', clientes: 'Clientes', studio: 'Mon studio', croissance: 'Croissance', reglages: 'Réglages' };
     const TOUR_STEPS_BY_PAGE = {
       rdv: [
-        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : vrai tarif horaire (cible ≥ 52 €/h), net mensuel après charges, refus + liste d’attente et Feux verts d’embauche.', tip: 'Tout se recalcule instantanément dès que tu valides un RDV ou modifies une charge.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre tes RDV du jour, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) - sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « RDV » et tu valides ta journée en 10 secondes.' },
-        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Valider un RDV, Agenda & SMS J-1', body: 'Bascule entre Liste et Agenda pour voir tes journées et envoyer un SMS J-1 en 1 tap. Choisis le paiement (CB, Espèces, Virement) et touche Valider ; les demandes reçues depuis /reserver.html apparaissent juste au-dessus.', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
+        { tab: 'rdv', subTab: 'queue', selector: '#topKpiSection', title: 'Tes 4 indicateurs vitaux', body: 'En haut de l’accueil : CA du mois face à ton objectif (2 500 €), vrai tarif horaire, net mensuel estimé et Feux verts + refus.', tip: 'Tout se recalcule instantanément dès que tu encaisses une cliente ou valides un RDV.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#quickActionsRow', title: 'Encaisser en 3 touches & Raccourcis', body: 'Touche « Encaisser une cliente » pour enregistrer une pose en 3 secondes (Cliente, Prestation + option, Wero / Espèces / PayPal / Chèque / CB) - ou ajoute un RDV / une cliente en 1 tap.', tip: 'Chaque encaissement met automatiquement à jour ton CA, ton stock, la fiche cliente et ton Livre des recettes.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#rdvSubNav', title: '4 vues calmes, 1 seul écran', body: 'Bascule librement entre ton Planning, ta Liste d’attente, ton Suivi €/h et ton espace Fiscalité (URSSAF, seuils TVA, Livre, PDF & achats) - sans jamais te noyer sous une page trop longue.', tip: 'Au quotidien, tu restes sur « Planning » avec tes rappels SMS de demain en haut.' },
+        { tab: 'rdv', subTab: 'queue', selector: '#cardRdvQueue', title: 'Calendrier, Planning, SMS J-1 & Validation', body: 'Navigue sur tout le calendrier mois par mois, envoie tes rappels SMS J-1 en 1 tap et valide chaque rendez-vous (Wero, Espèces, PayPal, Chèque, CB, Virement).', tip: 'Tout valider encaisse le CA, décrémente les flacons en stock, met à jour la fidélité clientes et le Livre des recettes !' },
         { tab: 'rdv', subTab: 'queue', selector: '#cwSummaryBox', title: 'Résumé semaine, Modifier une pose & Clôturer', body: 'Ajoute une pose express (+ Sans RDV), ou ouvre « Détail » pour Modifier (prestation, prix, durée, paiement), imprimer en PDF ou Retirer une pose déjà validée. Le dimanche soir, touche « Clôturer semaine ».', tip: 'Modifier ou retirer une pose réajuste automatiquement le stock, la fiche cliente et le Livre des recettes.' },
         { tab: 'rdv', subTab: 'waitlist', selector: '#cardRefusalsWaitlist', title: 'Liste d’attente & Refus auto-comptés', body: 'Inscris ici chaque cliente qui veut un créneau complet (+ Liste d’attente) - ou reçois-les depuis ta page /reserver.html : ça ajoute automatiquement +1 refus pour ton Feu vert #2 et prépare le SMS créneau libre.', tip: 'Les boutons +1 Lun…Sam en dessous servent pour les refus rapides sans coordonnées.' },
         { tab: 'rdv', subTab: 'history', selector: '#cardHourlyHistory', title: 'Courbe horaire €/h & Historique', body: 'Compare semaine après semaine ton vrai tarif horaire à la ligne verte (52 €/h) et surveille la pastille verte qui vérifie que tes produits restent ≤ 10 % du CA.', tip: 'Tu peux aussi saisir ou corriger une ancienne semaine manuellement avec + Saisir semaine.' },
@@ -3365,8 +3733,108 @@
       document.getElementById('impPreviewSection').classList.add('hidden');
     });
 
+    // ==================== 3-TAP QUICK CASH MODAL (ENCAISSER UNE CLIENTE) ====================
+    function getQuickCashBasePrice() {
+      const sv = appState.services.find((x) => x.id === qcState.serviceId) || appState.services[0];
+      const opt = QUICK_OPTIONS.find((x) => x.id === qcState.optionId) || QUICK_OPTIONS[0];
+      return (sv ? Number(sv.price || 0) : 0) + (opt ? Number(opt.price || 0) : 0);
+    }
+    function renderQuickCashModal() {
+      const svcs = (appState.services || []).filter((s) => s.id !== 's_art');
+      if (!svcs.some((s) => s.id === qcState.serviceId) && svcs[0]) qcState.serviceId = svcs[0].id;
+      document.getElementById('qcServiceGrid').innerHTML = svcs.map((sv) => {
+        const act = sv.id === qcState.serviceId;
+        return `<button type="button" data-qc-svc="${sv.id}" class="p-2.5 rounded-2xl text-left cursor-pointer transition min-w-0" style="background:${act ? '#FFFCEE' : '#FAF7F2'}; border:1.5px solid ${act ? '#A87A1C' : '#E7DDD4'};">
+          <div class="font-semibold leading-snug truncate" style="color:#2E251F;">${esc(sv.name)}</div>
+          <div class="text-[11px] tabular-nums mt-0.5" style="color:${act ? '#7E5A10' : '#786B5E'};">${fmt(sv.price)} · ${sv.minutes} min</div>
+        </button>`;
+      }).join('');
+      document.getElementById('qcOptionRow').innerHTML = QUICK_OPTIONS.map((o) => {
+        const act = o.id === qcState.optionId;
+        return `<button type="button" data-qc-opt="${o.id}" class="touch-btn px-3 py-1.5 rounded-full font-semibold cursor-pointer" style="background:${act ? '#2E251F' : '#F6F1EC'}; color:${act ? '#FFFCEE' : '#5C4A33'}; border:1px solid ${act ? '#2E251F' : '#E5D9C5'};">${esc(o.name)}${o.price > 0 ? ' +' + o.price + ' €' : ''}</button>`;
+      }).join('');
+      document.getElementById('qcPayGrid').innerHTML = PAYMENT_METHODS.map((pm) => {
+        const act = pm === qcState.pay;
+        return `<button type="button" data-qc-pay="${pm}" class="touch-btn py-2 px-2 rounded-xl font-semibold cursor-pointer" style="background:${act ? '#2E251F' : '#FAF7F2'}; color:${act ? '#FFFCEE' : '#5C4A33'}; border:1.5px solid ${act ? '#2E251F' : '#E7DDD4'};">${esc(pm)}</button>`;
+      }).join('');
+      const finalPrice = Math.max(0, getQuickCashBasePrice() + Number(qcState.adjust || 0));
+      document.getElementById('qcPrice').value = finalPrice;
+      document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(finalPrice)} (${qcState.pay})`;
+
+      document.querySelectorAll('[data-qc-svc]').forEach((b) => b.addEventListener('click', () => { qcState.serviceId = b.dataset.qcSvc; qcState.adjust = 0; renderQuickCashModal(); }));
+      document.querySelectorAll('[data-qc-opt]').forEach((b) => b.addEventListener('click', () => { qcState.optionId = b.dataset.qcOpt; renderQuickCashModal(); }));
+      document.querySelectorAll('[data-qc-pay]').forEach((b) => b.addEventListener('click', () => { qcState.pay = b.dataset.qcPay; renderQuickCashModal(); }));
+    }
+    function openQuickCashModal(prefillClient) {
+      qcState = { serviceId: 's_gel', optionId: 'naturel', adjust: 0, pay: DEFAULT_PAY };
+      document.getElementById('qcClient').value = prefillClient || '';
+      document.getElementById('qcDate').value = todayIso();
+      if (prefillClient) {
+        const cli = appState.clients.find((c) => norm(c.name) === norm(prefillClient));
+        if (cli && cli.favoriteServiceId) qcState.serviceId = cli.favoriteServiceId;
+      }
+      renderQuickCashModal();
+      openModalById('quickCashModal');
+    }
+    document.getElementById('btnOpenQuickCash').addEventListener('click', () => openQuickCashModal(''));
+    const btnRailQc = document.getElementById('btnRailQuickCash'); if (btnRailQc) btnRailQc.addEventListener('click', () => openQuickCashModal(''));
+    document.getElementById('btnCloseQuickCash').addEventListener('click', () => closeModalById('quickCashModal'));
+    document.getElementById('qcClient').addEventListener('change', (e) => {
+      const cli = appState.clients.find((c) => norm(c.name) === norm(e.target.value));
+      if (cli && cli.favoriteServiceId && appState.services.some((s) => s.id === cli.favoriteServiceId)) {
+        qcState.serviceId = cli.favoriteServiceId;
+        qcState.adjust = 0;
+        renderQuickCashModal();
+      }
+    });
+    document.getElementById('qcPrice').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('btnSubmitQuickCash').textContent = `Encaisser ${fmt(v)} (${qcState.pay})`;
+    });
+    document.querySelectorAll('[data-qc-adj]').forEach((b) => b.addEventListener('click', () => {
+      const delta = Number(b.dataset.qcAdj || 0);
+      qcState.adjust = delta === 0 ? 0 : (Number(qcState.adjust || 0) + delta);
+      renderQuickCashModal();
+    }));
+    document.getElementById('quickCashForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sv = appState.services.find((x) => x.id === qcState.serviceId) || appState.services[0];
+      const opt = QUICK_OPTIONS.find((x) => x.id === qcState.optionId) || QUICK_OPTIONS[0];
+      if (!sv) return;
+      const clientName = document.getElementById('qcClient').value.trim();
+      const dateIso = document.getElementById('qcDate').value || todayIso();
+      const finalPrice = Math.max(0, Number(document.getElementById('qcPrice').value) || 0);
+      const finalMin = Number(sv.minutes || 60) + (opt ? Number(opt.minutes || 0) : 0);
+      const desc = sv.name + (opt && opt.id !== 'naturel' ? ` + ${opt.name}` : '');
+      const pay = qcState.pay || DEFAULT_PAY;
+      const snap = snapshotState();
+      const recipe = (sv.recipe || []).map((r) => ({ ...r }));
+      if (opt && opt.id === 'art') recipe.push({ productId: 'p_art', qty: 1 });
+      const prodCost = getServiceProdCost(sv) + (opt && opt.id === 'art' ? 0.6 : 0);
+      const entryId = Date.now() + Math.random();
+      appState.currentWeek.entries.push({ id: entryId, serviceId: sv.id, name: desc, clientName, date: dateIso, price: finalPrice, minutes: finalMin, paymentMethod: pay, prodCost, recipe });
+      consumeRecipe(recipe);
+      if (clientName) recordClientVisit(clientName, sv.id, finalPrice, dateIso);
+      recordLedgerEntry({ entryId, date: dateIso, clientName: clientName || 'Cliente comptoir', description: desc, amount: finalPrice, paymentMethod: pay });
+      appState.isDemo = false;
+      closeModalById('quickCashModal');
+      saveState(); renderAll();
+      showToast(`Encaissé : ${clientName || 'Cliente'} · ${fmt(finalPrice)} (${pay})`, snap);
+    });
+
     // ==================== GENERAL UI EVENTS ====================
-    document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.nav-btn, .nav-btn-rail').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    const btnOpenTutoRail = document.getElementById('btnOpenTutoRail'); if (btnOpenTutoRail) btnOpenTutoRail.addEventListener('click', () => startVisualTour('page'));
+    document.getElementById('btnQuickNewRdv').addEventListener('click', () => {
+      rdvSubTab = 'queue'; renderAll();
+      const f = document.getElementById('apptForm'); f.classList.remove('hidden');
+      document.getElementById('inApptDate').value = todayIso();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('inApptClient').focus();
+    });
+    document.getElementById('btnQuickNewClient').addEventListener('click', () => { switchTab('clientes'); openClientForm(null); });
+    document.getElementById('btnToggleTomorrowRem').addEventListener('click', () => { tomorrowRemExpanded = !tomorrowRemExpanded; renderAll(); });
+    document.getElementById('btnGoClientesRelance').addEventListener('click', () => { clientFilter = 'relance'; switchTab('clientes'); });
     document.querySelectorAll('.rdv-sub-btn').forEach((btn) => btn.addEventListener('click', () => { rdvSubTab = btn.dataset.rdvSub; renderAll(); }));
     document.querySelectorAll('.rdv-view-btn').forEach((btn) => btn.addEventListener('click', () => { rdvViewMode = btn.dataset.rdvView; renderAll(); }));
     document.querySelectorAll('.rdv-period-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -3514,7 +3982,7 @@
     document.getElementById('btnValidateAll').addEventListener('click', () => { const ids = appState.appointments.filter((a) => a.status === 'pending').map((a) => a.id); if (!ids.length) return; const snap = snapshotState(); ids.forEach((id) => validateAppointment(id, true)); saveState(); renderAll(); showToast(`${ids.length} RDV validé${ids.length > 1 ? 's' : ''} · CA, stocks, clientes & livre à jour !`, snap); });
     document.getElementById('btnToggleNewAppt').addEventListener('click', () => { document.getElementById('apptForm').classList.toggle('hidden'); document.getElementById('inApptClient').focus(); });
     document.getElementById('btnCancelApptForm').addEventListener('click', () => document.getElementById('apptForm').classList.add('hidden'));
-    document.getElementById('apptForm').addEventListener('submit', (e) => { e.preventDefault(); const clientName = document.getElementById('inApptClient').value.trim(), serviceId = document.getElementById('inApptService').value, date = document.getElementById('inApptDate').value || todayIso(), time = document.getElementById('inApptTime').value || '10:00', paymentMethod = document.getElementById('inApptPay').value || 'CB'; if (!clientName || !serviceId) return; appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, paymentMethod, extraArt: false, status: 'pending' }); e.target.reset(); document.getElementById('inApptDate').value = todayIso(); document.getElementById('apptForm').classList.add('hidden'); saveState(); renderAll(); showToast(`RDV ajouté pour ${clientName}`); });
+    document.getElementById('apptForm').addEventListener('submit', (e) => { e.preventDefault(); const clientName = document.getElementById('inApptClient').value.trim(), serviceId = document.getElementById('inApptService').value, date = document.getElementById('inApptDate').value || todayIso(), time = document.getElementById('inApptTime').value || '10:00', paymentMethod = document.getElementById('inApptPay').value || DEFAULT_PAY; if (!clientName || !serviceId) return; appState.appointments.push({ id: 'a_' + Date.now(), uid: '', clientName, serviceId, date, time, paymentMethod, extraArt: false, status: 'pending' }); e.target.reset(); document.getElementById('inApptDate').value = todayIso(); document.getElementById('apptForm').classList.add('hidden'); saveState(); renderAll(); showToast(`RDV ajouté pour ${clientName}`); });
     document.getElementById('btnToggleQuickPose').addEventListener('click', () => document.getElementById('quickPoseDrawer').classList.toggle('hidden'));
     document.getElementById('btnToggleValidatedList').addEventListener('click', () => { document.getElementById('validatedPosesDrawer').classList.toggle('hidden'); renderAll(); });
     document.getElementById('btnUndoPose').addEventListener('click', undoLastPose);
@@ -3546,7 +4014,7 @@
     document.getElementById('btnCloseCliForm').addEventListener('click', () => document.getElementById('clientForm').classList.add('hidden'));
     document.getElementById('inClientSearch').addEventListener('input', (e) => { clientSearch = e.target.value; renderAll(); });
     document.querySelectorAll('.cli-filter-btn').forEach((b) => b.addEventListener('click', () => { clientFilter = b.dataset.cliFilter; renderAll(); }));
-    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, birthday = (document.getElementById('inCliBirthday').value || '').trim(), referredBy = (document.getElementById('inCliReferrer').value || '').trim(), notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.birthday = birthday; c.referredBy = referredBy; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, birthday, referredBy, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
+    document.getElementById('clientForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('inCliId').value, name = document.getElementById('inCliName').value.trim(), contact = document.getElementById('inCliContact').value.trim(), favoriteServiceId = document.getElementById('inCliFavSvc').value, birthday = (document.getElementById('inCliBirthday').value || '').trim(), referredBy = (document.getElementById('inCliReferrer').value || '').trim(), rhythmWeeks = Math.max(2, Number(document.getElementById('inCliRhythm').value) || 3), notes = document.getElementById('inCliNotes').value.trim(); if (!name) return; if (id) { const c = appState.clients.find((x) => x.id === id); if (c) { c.name = name; c.contact = contact; c.favoriteServiceId = favoriteServiceId; c.birthday = birthday; c.referredBy = referredBy; c.rhythmWeeks = rhythmWeeks; c.notes = notes; } showToast(`Fiche de ${name} mise à jour`); } else { appState.clients.push({ id: 'c_' + Date.now(), name, contact, favoriteServiceId, birthday, referredBy, rhythmWeeks, notes, visits: 0, noShows: 0, totalSpent: 0, lastVisit: '' }); showToast(`${name} ajoutée`); } document.getElementById('clientForm').classList.add('hidden'); saveState(); renderAll(); });
     document.getElementById('btnExportClientsCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = appState.clients.map((c) => { const fav = appState.services.find((x) => x.id === c.favoriteServiceId); return `${safe(c.name)};${safe(c.contact)};${safe(fav ? fav.name : '')};${c.visits};${Math.round(c.totalSpent)};${c.lastVisit || ''};${safe(c.referredBy || '')};${safe(c.notes)}`; }).join('\n'); downloadFile('studio-dore-clientes.csv', '\uFEFFCliente;Contact;Prestation_Habituelle;Visites;CA_Cumule;Derniere_Visite;Parrainee_Par;Notes\n' + rows, 'text/csv;charset=utf-8'); showToast('Carnet clientes exporté'); });
     document.getElementById('btnToggleAddService').addEventListener('click', () => openServiceForm(null));
     document.getElementById('btnCloseSvcForm').addEventListener('click', () => document.getElementById('serviceForm').classList.add('hidden'));
@@ -3561,7 +4029,7 @@
     document.getElementById('btnSyncSimu').addEventListener('click', () => { const m = getMetrics(); if (m.avgHourly > 0) { const c = Math.min(65, Math.max(36, Math.round(m.avgHourly))); document.getElementById('sim2Price').value = c; document.getElementById('sim1Price').value = Math.min(75, Math.max(35, c)); document.getElementById('sim1Min').value = 60; renderSimulators(m); showToast(`Simulateurs alignés (${c} €/h)`); } else showToast('Valide au moins 1 RDV'); });
     ['inPubLeads', 'inPubSpend', 'inCashReserve'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { const v = Math.max(0, Number(e.target.value) || 0); if (id === 'inPubLeads') appState.pubLeads = v; if (id === 'inPubSpend') appState.pubSpend = v; if (id === 'inCashReserve') appState.cashReserve = v; saveState(); renderAll(); }));
     ['sim1Price', 'sim1Min', 'sim1Poses', 'sim2Contract', 'sim2Price', 'sim2Occ', 'sim3Days', 'sim3Pupils', 'sim3Fee', 'sim3RoomCost', 'sim3MatCost'].forEach((id) => { document.getElementById(id).addEventListener('input', () => renderSimulators(getMetrics())); document.getElementById(id).addEventListener('change', () => renderSimulators(getMetrics())); });
-    ['setStatus', 'setUrssafFreq', 'setAcreMode', 'setVersementLib', 'setCfeMonthly', 'setTvaFreq', 'setEurlSalaryNet', 'setEurlTnsRate', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setUrssafFreq') appState.settings.urssafFreq = e.target.value; if (id === 'setAcreMode') appState.settings.acreMode = e.target.value; if (id === 'setVersementLib') appState.settings.versementLib = e.target.checked; if (id === 'setCfeMonthly') appState.settings.cfeMonthly = Math.max(0, Number(e.target.value) || 0); if (id === 'setTvaFreq') appState.settings.tvaFreq = e.target.value; if (id === 'setEurlSalaryNet') appState.settings.eurlSalaryNet = Math.max(0, Number(e.target.value) || 0); if (id === 'setEurlTnsRate') appState.settings.eurlTnsRate = Math.min(65, Math.max(20, Number(e.target.value) || 45)); if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre fiscal enregistré'); }));
+    ['setStatus', 'setUrssafFreq', 'setAcreMode', 'setVersementLib', 'setCfeMonthly', 'setTvaFreq', 'setEurlSalaryNet', 'setEurlTnsRate', 'setCaGoalMonthly', 'setTargetHours', 'setTargetHourly', 'setBizName', 'setBizAddress', 'setBizSiret'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => { if (id === 'setStatus') appState.settings.status = e.target.value; if (id === 'setUrssafFreq') appState.settings.urssafFreq = e.target.value; if (id === 'setAcreMode') appState.settings.acreMode = e.target.value; if (id === 'setVersementLib') appState.settings.versementLib = e.target.checked; if (id === 'setCfeMonthly') appState.settings.cfeMonthly = Math.max(0, Number(e.target.value) || 0); if (id === 'setTvaFreq') appState.settings.tvaFreq = e.target.value; if (id === 'setEurlSalaryNet') appState.settings.eurlSalaryNet = Math.max(0, Number(e.target.value) || 0); if (id === 'setEurlTnsRate') appState.settings.eurlTnsRate = Math.min(65, Math.max(20, Number(e.target.value) || 45)); if (id === 'setCaGoalMonthly') appState.settings.caGoalMonthly = Math.max(100, Number(e.target.value) || 2500); if (id === 'setTargetHours') appState.settings.targetHours = Math.max(5, Number(e.target.value) || 20); if (id === 'setTargetHourly') appState.settings.targetHourly = Math.max(30, Number(e.target.value) || 52); if (id === 'setBizName') appState.settings.bizName = e.target.value.trim(); if (id === 'setBizAddress') appState.settings.bizAddress = e.target.value.trim(); if (id === 'setBizSiret') appState.settings.bizSiret = e.target.value.trim(); saveState(); renderAll(); showToast('Paramètre enregistré'); }));
     function downloadFile(fn, c, t) { const b = new Blob([c], { type: t }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u); }
     document.getElementById('btnExportJson').addEventListener('click', () => { downloadFile('studio-dore-sauvegarde.json', JSON.stringify(appState, null, 2), 'application/json'); showToast('Sauvegarde JSON téléchargée'); });
     document.getElementById('btnExportCsv').addEventListener('click', () => { const safe = (str) => String(str || '').replace(/;/g, ','); const rows = getAllActiveWeeks().map((w) => { const t = getWeekTotals(w); return `${safe(w.label)};${Math.round(t.ca)};${t.hours.toFixed(1)};${t.hours > 0 ? (t.ca / t.hours).toFixed(2) : '0'};${t.prod.toFixed(1)};${Math.round(calcWeekNet(t.ca, t.prod, appState.settings.status))}`; }).join('\n'); downloadFile('studio-dore-semaines.csv', '\uFEFFSemaine;CA_TTC;Heures_Poses;Tarif_Horaire;Produits;Net_Estime\n' + rows, 'text/csv;charset=utf-8'); showToast('Tableau Excel / CSV exporté'); });
@@ -3649,9 +4117,10 @@
       const payload = {
         studio_id: cfg.studioId,
         studio_name: (appState.settings.bizName || 'Le Studio Doré').split('-')[0].trim() || 'Le Studio Doré',
-        subtitle: `Prothésiste ongulaire · ${appState.settings.bizAddress || 'La Garde (Var)'}`,
+        subtitle: `Private Nails Studio · ${appState.settings.bizAddress || 'La Garde (Var)'}`,
         services: pubServices,
-        schedule: appState.bookingConfig || { openDays: [3, 5, 6], morningStart: 570, morningEnd: 750, afternoonStart: 840, afternoonEnd: 1125, stepMin: 30, daysAhead: 21 },
+        options: DEFAULT_PUBLIC_OPTIONS,
+        schedule: appState.bookingConfig || { openDays: [3, 5], morningStart: 600, morningEnd: 1140, afternoonStart: 1140, afternoonEnd: 1140, stepMin: 30, daysAhead: 42 },
         busy_slots: busySlots,
         updated_at: new Date().toISOString()
       };
@@ -3679,7 +4148,7 @@
         appState.appointments.push({
           id: 'web_' + Date.now(), uid: 'web_' + req.id, clientName: req.client_name, clientPhone: req.client_phone,
           serviceId: firstSvcId || '', date: req.requested_date || todayIso(), time: req.requested_time || '10:00',
-          customMinutes: Number(req.total_minutes || 60), paymentMethod: 'CB', extraArt: hasArt, status: 'pending'
+          customMinutes: Number(req.total_minutes || 60), paymentMethod: DEFAULT_PAY, extraArt: hasArt, status: 'pending'
         });
         const existingCli = appState.clients.find((c) => norm(c.name) === norm(req.client_name));
         if (existingCli) { if (!existingCli.contact && req.client_phone) existingCli.contact = req.client_phone; }

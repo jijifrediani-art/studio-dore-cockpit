@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="./config.js"></script>
   <style>
     :root {
@@ -629,6 +629,23 @@
               });
               state.slotHolds.push({ slot_date: reqDate, start_min: state.selectedSlotMin, end_min: state.selectedSlotMin + Math.max(15, minutes) });
             }
+            // Non-blocking instant email alert hook (activates automatically once Resend secret is configured on notify-booking Edge Function)
+            sbClient.functions.invoke("notify-booking", {
+              body: {
+                request_id: reqId || "",
+                studio_id: STUDIO_ID,
+                request_type: payload.request_type,
+                client_name: nom,
+                client_phone: tel,
+                client_note: note,
+                service_label: serviceLabel,
+                options_label: optionsLabel,
+                total_price: price,
+                requested_date: reqDate,
+                requested_time: reqTime,
+                preferred_day: prefDay
+              }
+            }).catch(() => {});
           }
           const dMap = { Lun: "Lundi", Mar: "Mardi", Mer: "Mercredi", Jeu: "Jeudi", Ven: "Vendredi", Sam: "Samedi" };
           state.confirmation = {

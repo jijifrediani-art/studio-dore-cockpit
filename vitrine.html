@@ -17,10 +17,17 @@
     "@context": "https://schema.org",
     "@type": "NailSalon",
     "name": "Le Studio Doré",
+    "url": "https://jijifrediani-art.github.io/studio-dore-cockpit/vitrine.html",
     "description": "Studio privé de prothésie ongulaire à La Garde (Var), proche Campus universitaire. Spécialiste en beige, nude, milky, babyboomer, gel, semi-permanent et feuilles d’or.",
     "telephone": "+33626049112",
-    "priceRange": "€€",
-    "image": "https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg",
+    "priceRange": "25€ - 80€",
+    "paymentAccepted": "CB, Espèces, Virement",
+    "currenciesAccepted": "EUR",
+    "image": [
+      "https://jijifrediani-art.github.io/studio-dore-cockpit/img/logo-studio-dore.jpg",
+      "https://jijifrediani-art.github.io/studio-dore-cockpit/img/galerie-1-milky-pearl.jpg",
+      "https://jijifrediani-art.github.io/studio-dore-cockpit/img/galerie-2-amande-nude.jpg"
+    ],
     "sameAs": ["https://www.instagram.com/le_studio_dore/"],
     "address": {
       "@type": "PostalAddress",
@@ -29,10 +36,45 @@
       "addressRegion": "Var",
       "addressCountry": "FR"
     },
-    "areaServed": ["La Garde", "La Valette-du-Var", "Toulon", "Le Pradet", "Hyères", "Solliès-Toucas"],
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 43.1247,
+      "longitude": 6.0117
+    },
+    "areaServed": [
+      { "@type": "City", "name": "La Garde" },
+      { "@type": "City", "name": "La Valette-du-Var" },
+      { "@type": "City", "name": "Toulon" },
+      { "@type": "City", "name": "Le Pradet" },
+      { "@type": "City", "name": "Hyères" },
+      { "@type": "City", "name": "Solliès-Toucas" }
+    ],
     "openingHoursSpecification": [
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Friday"], "opens": "10:00", "closes": "19:00" }
-    ]
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Prestations prothésie ongulaire Le Studio Doré",
+      "itemListElement": [
+        { "@type": "Offer", "price": "35", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Semi-permanent" } },
+        { "@type": "Offer", "price": "45", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Gel (pose ou remplissage)" } },
+        { "@type": "Offer", "price": "80", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Forfait mains et pieds gel" } },
+        { "@type": "Offer", "price": "35", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Pédicure" } },
+        { "@type": "Offer", "price": "25", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Manucure" } }
+      ]
+    },
+    "potentialAction": {
+      "@type": "ReserveAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://jijifrediani-art.github.io/studio-dore-cockpit/reserver.html",
+        "actionPlatform": ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"]
+      },
+      "result": {
+        "@type": "Reservation",
+        "name": "Rendez-vous onglerie Le Studio Doré La Garde"
+      }
+    }
   }
   </script>
   <script type="application/ld+json">
@@ -50,7 +92,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@300..700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="./config.js"></script>
   <style>
     :root {
@@ -361,7 +403,7 @@
           <div class="hero-meta">
             <span id="heroHoursText">Sur rendez-vous · Mercredi &amp; Vendredi (10 h - 19 h)</span>
             <span>·</span>
-            <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20je%20souhaiterais%20un%20renseignement%20pour%20une%20pose%20au%20Studio%20Dor%C3%A9%20%E2%9C%A8">Envoyer un SMS</a>
+            <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20je%20souhaiterais%20un%20renseignement%20pour%20une%20pose%20au%20Studio%20Dor%C3%A9.">Envoyer un SMS</a>
           </div>
         </div>
 
@@ -463,19 +505,30 @@
             <h3>Parraine une copine : −10 % pour vous deux</h3>
             <p>À chaque nouvelle cliente qui vient de ta part, vous profitez toutes les deux de <strong>−10 % sur votre pose</strong> - en plus de ta <strong>carte fidélité 10 poses</strong> suivie automatiquement à chaque visite !</p>
             <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
-              <a href="sms:?&body=Coucou%20!%20Je%20te%20recommande%20ma%20proth%C3%A9siste%20ongulaire%20Le%20Studio%20Dor%C3%A9%20%C3%A0%20La%20Garde%20(sp%C3%A9cialiste%20en%20beige%20%E2%9C%A8)%20%E2%80%94%20si%20tu%20viens%20de%20ma%20part%20on%20a%20toutes%20les%20deux%20-10%20%25%20!%20https%3A%2F%2Fjijifrediani-art.github.io%2Fstudio-dore-cockpit%2Fvitrine.html" class="btn btn-primary btn-sm">Inviter une copine par SMS</a>
+              <a href="sms:?&body=Coucou%20!%20Je%20te%20recommande%20ma%20proth%C3%A9siste%20ongulaire%20Le%20Studio%20Dor%C3%A9%20%C3%A0%20La%20Garde%20(sp%C3%A9cialiste%20en%20beige)%20:%20si%20tu%20viens%20de%20ma%20part%20on%20a%20toutes%20les%20deux%20-10%20%25%20!%20https%3A%2F%2Fjijifrediani-art.github.io%2Fstudio-dore-cockpit%2Fvitrine.html" class="btn btn-primary btn-sm">Inviter une copine par SMS</a>
               <a href="./reserver.html" class="btn btn-outline btn-sm">Offrir une carte cadeau</a>
             </div>
           </div>
 
           <div class="info-card" style="justify-content:space-between;">
             <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="stars-row" aria-label="5 étoiles sur 5"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="pillar-num">AVIS GOOGLE · LA GARDE</span>
+                <div class="stars-row" aria-label="Note 5 sur 5" style="display:inline-flex; gap:3px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="#c59b57" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="#c59b57" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="#c59b57" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="#c59b57" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="#c59b57" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                </div>
+              </div>
               <h3 style="margin:0;">Votre avis compte énormément</h3>
-              <p style="margin:0; font-size:14px; color:var(--muted);">Déjà venue au Studio Doré à La Garde ? Un petit mot (ou une photo de votre pose !) aide énormément le studio à grandir près du Campus.</p>
+              <p style="margin:0; font-size:14px; color:var(--muted);">Déjà venue au Studio Doré à La Garde ? Un petit mot ou une photo de votre pose aide les nouvelles clientes de La Garde, Toulon, La Valette et Hyères à découvrir le studio.</p>
+              <div id="googleReviewsList" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
             </div>
             <div id="googleReviewActionWrap" style="display:flex; flex-wrap:wrap; gap:8px; padding-top:6px;">
               <a id="btnGoogleReviewLink" href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">Partager un avis / taguer @le_studio_dore ↗</a>
+              <a id="btnGoogleMapsLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="display:none;">Fiche Google Maps ↗</a>
             </div>
           </div>
         </div>
@@ -525,6 +578,7 @@
             <h3>Venir au Studio Doré</h3>
             <div class="info-line"><span>Ville</span><strong>La Garde (83130), Var</strong></div>
             <div class="info-line"><span>Secteur</span><strong>Proche Campus universitaire</strong></div>
+            <div class="info-line"><span>Zone desservie</span><strong>La Garde, Toulon, La Valette, Le Pradet, Hyères</strong></div>
             <div class="info-line"><span>Ouverture</span><strong id="infoHoursVal">Mercredi &amp; Vendredi · 10 h - 19 h</strong></div>
             <div class="info-line"><span>Accueil</span><strong>Sur rendez-vous uniquement</strong></div>
             <p style="margin:4px 0 0; font-size:12.5px; color:var(--muted);">L’adresse précise et les indications de stationnement sont envoyées par SMS dès la confirmation de votre rendez-vous.</p>
@@ -536,7 +590,7 @@
             <p style="margin:0; font-size:14px; color:var(--muted);">Envoyez une photo d’inspiration par SMS ou en message privé sur Instagram avant votre rendez-vous.</p>
             <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
               <a href="tel:+33626049112" class="btn btn-gold num" style="width:100%;">Appeler · 06 26 04 91 12</a>
-              <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20j%E2%80%99aimerais%20un%20renseignement%20pour%20un%20rendez-vous%20au%20Studio%20Dor%C3%A9%20%E2%9C%A8" class="btn btn-outline" style="width:100%;">Envoyer un SMS</a>
+              <a href="sms:+33626049112?&body=Bonjour%20Jade%2C%20j%E2%80%99aimerais%20un%20renseignement%20pour%20un%20rendez-vous%20au%20Studio%20Dor%C3%A9." class="btn btn-outline" style="width:100%;">Envoyer un SMS</a>
               <a href="https://www.instagram.com/le_studio_dore/" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%;">Instagram · @le_studio_dore ↗</a>
             </div>
           </div>
@@ -634,11 +688,25 @@
     lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lb.classList.contains("open")) closeLb(); });
 
-    // Live catalog fetch from Supabase (+ optional Google Reviews URL from config.js)
+    // Live catalog fetch from Supabase (+ optional Google Reviews & Maps URL from config.js)
     const cfg = window.STUDIO_DORE_CONFIG || {};
     if (cfg.googleReviewsUrl) {
       const grBtn = document.getElementById("btnGoogleReviewLink");
-      if (grBtn) { grBtn.href = cfg.googleReviewsUrl; grBtn.textContent = "Laisser un avis 5 étoiles sur Google ↗"; }
+      if (grBtn) { grBtn.href = cfg.googleReviewsUrl; grBtn.textContent = "Laisser un avis sur Google ↗"; }
+    }
+    if (cfg.googleMapsUrl) {
+      const gmBtn = document.getElementById("btnGoogleMapsLink");
+      if (gmBtn) { gmBtn.href = cfg.googleMapsUrl; gmBtn.style.display = "inline-flex"; }
+    }
+    if (Array.isArray(cfg.googleReviews) && cfg.googleReviews.length) {
+      const revBox = document.getElementById("googleReviewsList");
+      if (revBox) {
+        revBox.innerHTML = cfg.googleReviews.slice(0, 3).map((r) => `
+          <div style="padding:10px 12px; border-radius:14px; background:var(--surface-2); border:1px solid #efe7de; font-size:13px;">
+            <div style="font-weight:600; color:var(--ink);">${esc(r.author || "Cliente vérifiée")}</div>
+            <div style="color:var(--muted); margin-top:2px;">« ${esc(r.text || "")} »</div>
+          </div>`).join("");
+      }
     }
     if (cfg.supabaseUrl && cfg.supabasePublishableKey && window.supabase) {
       const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);

@@ -21,6 +21,8 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body.embedded-in-hub .hub-only-hide { display: none !important; }
+    body.embedded-in-hub header { padding-top: 6px !important; padding-bottom: 4px !important; }
+    body.embedded-in-hub header .border-b { padding-bottom: 6px !important; }
     html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
     .font-grace { font-family: "Cormorant Garamond", Georgia, serif; }
     .font-soft { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -39,9 +41,9 @@
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
     .safe-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-    .safe-aura-fab { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-    .safe-toast { bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+    .safe-aura-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); right: 10px; }
+    .safe-toast { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) {
       .safe-page-pad { padding-bottom: 5.5rem; }
       .safe-aura-fab { bottom: 24px; right: 24px; }
@@ -75,8 +77,8 @@
       50% { box-shadow: 0 0 0 9999px rgba(46, 37, 31, 0.56), 0 0 0 5px rgba(244, 224, 181, 1), 0 0 34px 8px rgba(197, 155, 87, 0.65); }
     }
     .aura-orb-btn {
-      width: 50px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
       position: fixed;
       display: flex;
@@ -91,26 +93,26 @@
     .aura-orb-btn:active { transform: scale(0.94); }
     .aura-halo {
       position: absolute;
-      inset: -6px;
+      inset: -5px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(236, 205, 146, 0.58) 0%, rgba(197, 155, 87, 0.24) 48%, rgba(197, 155, 87, 0) 74%);
+      background: radial-gradient(circle, rgba(236, 205, 146, 0.56) 0%, rgba(197, 155, 87, 0.22) 48%, rgba(197, 155, 87, 0) 74%);
       animation: auraBreathe 3.4s ease-in-out infinite;
       pointer-events: none;
     }
     .aura-cotton {
       position: relative;
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       border-radius: 9999px;
       background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #FFFBF2 24%, #F6E2B8 54%, #D9B06A 82%, #BA8F49 100%);
-      box-shadow: 0 10px 24px -6px rgba(158, 120, 59, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.92), inset 0 -4px 10px rgba(176, 129, 54, 0.35), 0 0 18px 2px rgba(235, 204, 146, 0.65);
+      box-shadow: 0 8px 20px -6px rgba(158, 120, 59, 0.52), inset 0 2px 8px rgba(255, 255, 255, 0.92), inset 0 -4px 8px rgba(176, 129, 54, 0.35), 0 0 14px 2px rgba(235, 204, 146, 0.62);
       display: flex;
       align-items: center;
       justify-content: center;
     }
     @media (min-width: 640px) {
-      .aura-orb-btn { width: 58px; height: 58px; }
-      .aura-cotton { width: 50px; height: 50px; }
+      .aura-orb-btn { width: 52px; height: 52px; }
+      .aura-cotton { width: 46px; height: 46px; }
     }
     .aura-sparkle { animation: auraTwinkle 2.6s ease-in-out infinite; }
     .aura-sparkle-2 { animation: auraTwinkle 3.1s ease-in-out 0.9s infinite; }
@@ -470,7 +472,7 @@
               <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;"></button>
               <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">? Guide visuel</button>
             </div>
-            <h1 class="font-grace text-[26px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
+            <h1 class="hub-only-hide font-grace text-[26px] sm:text-4xl font-medium tracking-tight leading-none" style="color:#2E251F;">
               Ton espace <em class="italic font-normal" style="color:#9E783B;">dirigeante</em>
             </h1>
           </div>
@@ -495,18 +497,18 @@
 
     <!-- Global Banners & KPIs: Always shown on Desktop; on Mobile shown ONLY on Home (Rendez-vous) so secondary tabs open straight above the fold -->
     <div id="homeOverviewWrap" class="space-y-3 sm:space-y-5 min-w-0">
-      <div id="demoBanner" class="hidden dore-champagne px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-2xl flex items-center justify-between gap-2 text-xs min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
+      <div id="demoBanner" class="hidden dore-champagne px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
           <span class="px-2 py-0.5 rounded-full font-semibold shrink-0" style="background:#FFFFFF; color:#9E783B;">Démo</span>
-          <span class="truncate font-medium" style="color:#5C4F43;">Exemples pré-remplis</span>
+          <span class="font-medium leading-snug" style="color:#5C4F43;">Exemples pré-remplis</span>
         </div>
         <button id="btnClearToReal" type="button" class="touch-btn px-3.5 py-1.5 text-xs font-medium rounded-full cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Mes vrais chiffres</button>
       </div>
 
       <div id="vatAlertBanner" class="hidden px-4 sm:px-5 py-3 rounded-2xl text-xs leading-relaxed min-w-0" style="background:#FBF2E1; border:1px solid #EBD3A8; color:#7A4E16;"></div>
 
-      <div id="lowStockBanner" class="hidden px-3.5 sm:px-5 py-2 rounded-2xl flex items-center justify-between gap-2 text-xs min-w-0" style="background:#FDF7EB; border:1px solid #E8D2A6; color:#7B581E;">
-        <span id="lowStockText" class="min-w-0 truncate"></span>
+      <div id="lowStockBanner" class="hidden px-3.5 sm:px-5 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs min-w-0" style="background:#FDF7EB; border:1px solid #E8D2A6; color:#7B581E;">
+        <span id="lowStockText" class="min-w-0 flex-1 leading-snug"></span>
         <button id="btnGoStock" type="button" class="touch-btn px-3 py-1 rounded-full font-medium cursor-pointer shrink-0" style="background:#FFFFFF; color:#9E783B; border:1px solid #E6D2AD;">Voir stock</button>
       </div>
 
@@ -560,9 +562,9 @@
           <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 min-w-0">
             <div class="flex flex-wrap items-center gap-2"><h2 class="font-grace text-2xl sm:text-[28px] font-medium tracking-tight leading-none">Planning et Rendez-vous</h2><span id="currentWeekPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style="background:#F5EFE6; color:#9E783B;"></span></div>
             <div id="rdvViewToggle" class="inline-flex p-0.5 rounded-full text-[11px] shrink-0" style="background:#F5EFE6; border:1px solid #EAE0D0;">
-              <button type="button" data-rdv-view="cal" class="rdv-view-btn px-3 py-1 rounded-full font-medium cursor-pointer transition">Calendrier</button>
-              <button type="button" data-rdv-view="agenda" class="rdv-view-btn px-3 py-1 rounded-full font-medium cursor-pointer transition">Planning</button>
-              <button type="button" data-rdv-view="list" class="rdv-view-btn px-3 py-1 rounded-full font-medium cursor-pointer transition">Liste</button>
+              <button type="button" data-rdv-view="cal" class="rdv-view-btn min-h-[32px] px-3 py-1 rounded-full font-medium cursor-pointer transition">Calendrier</button>
+              <button type="button" data-rdv-view="agenda" class="rdv-view-btn min-h-[32px] px-3 py-1 rounded-full font-medium cursor-pointer transition">Planning</button>
+              <button type="button" data-rdv-view="list" class="rdv-view-btn min-h-[32px] px-3 py-1 rounded-full font-medium cursor-pointer transition">Liste</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 max-w-full sm:shrink-0">
@@ -583,36 +585,39 @@
 
         <div id="rdvPeriodControls" class="space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="rdvPeriodPills" class="inline-flex flex-wrap p-0.5 rounded-xl text-[11px] gap-0.5" style="background:#F5EFE6; border:1px solid #EAE0D0;">
-              <button type="button" data-rdv-period="all" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">Tous</button>
-              <button type="button" data-rdv-period="today" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">Aujourd’hui</button>
-              <button type="button" data-rdv-period="week" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">Cette semaine</button>
-              <button type="button" data-rdv-period="month" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">Ce mois</button>
-              <button type="button" data-rdv-period="3months" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">3 prochains mois</button>
-              <button type="button" data-rdv-period="custom" class="rdv-period-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer transition">Personnalisée</button>
+            <div id="rdvPeriodPills" class="inline-flex flex-wrap p-1 rounded-xl text-[11px] gap-1" style="background:#F5EFE6; border:1px solid #EAE0D0;">
+              <button type="button" data-rdv-period="all" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">Tous</button>
+              <button type="button" data-rdv-period="today" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">Aujourd’hui</button>
+              <button type="button" data-rdv-period="week" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">Cette semaine</button>
+              <button type="button" data-rdv-period="month" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">Ce mois</button>
+              <button type="button" data-rdv-period="3months" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">3 prochains mois</button>
+              <button type="button" data-rdv-period="custom" class="rdv-period-btn min-h-[34px] px-2.5 py-1.5 rounded-lg font-medium cursor-pointer transition">Personnalisée</button>
             </div>
             <span id="rdvPeriodCount" class="text-[11px] font-medium tabular-nums" style="color:#786B5E;"></span>
           </div>
-          <div id="rdvCustomRangeBox" class="hidden flex flex-wrap items-center gap-2 text-xs">
-            <span style="color:#786B5E;">Du</span><input id="inRdvFrom" type="date" class="dore-input px-2.5 py-1.5 rounded-xl text-xs" style="background:#FFFFFF;" />
-            <span style="color:#786B5E;">au</span><input id="inRdvTo" type="date" class="dore-input px-2.5 py-1.5 rounded-xl text-xs" style="background:#FFFFFF;" />
+          <div id="rdvCustomRangeBox" class="hidden grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1"><span class="text-[11px] font-medium block" style="color:#786B5E;">Du</span><input id="inRdvFrom" type="date" class="dore-input w-full px-2.5 py-1.5 rounded-xl text-xs" style="background:#FFFFFF;" /></label>
+            <label class="space-y-1"><span class="text-[11px] font-medium block" style="color:#786B5E;">Au</span><input id="inRdvTo" type="date" class="dore-input w-full px-2.5 py-1.5 rounded-xl text-xs" style="background:#FFFFFF;" /></label>
           </div>
         </div>
 
         <div id="rdvCalView" class="space-y-3 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button id="btnNailCalPrev" type="button" class="touch-btn px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">&lsaquo;</button>
+              <button id="btnNailCalPrev" type="button" class="touch-btn min-w-[36px] min-h-[36px] rounded-full text-sm font-semibold cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">&lsaquo;</button>
               <strong id="nailCalTitle" class="font-grace text-xl capitalize min-w-[130px] text-center"></strong>
-              <button id="btnNailCalNext" type="button" class="touch-btn px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">&rsaquo;</button>
+              <button id="btnNailCalNext" type="button" class="touch-btn min-w-[36px] min-h-[36px] rounded-full text-sm font-semibold cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">&rsaquo;</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btnNailCalToday" type="button" class="touch-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:#FAF7F2; border:1px solid #E6DCCB;">Aujourd’hui</button>
-              <button id="btnNailCalAllMonth" type="button" class="hidden touch-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">Tout le mois</button>
+              <button id="btnNailCalToday" type="button" class="touch-btn min-h-[34px] px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:#FAF7F2; border:1px solid #E6DCCB;">Aujourd’hui</button>
+              <button id="btnNailCalAllMonth" type="button" class="hidden touch-btn min-h-[34px] px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:#FFFFFF; border:1px solid #E6DCCB;">Tout le mois</button>
             </div>
           </div>
           <div id="nailCalGrid" class="grid grid-cols-7 gap-1 text-center"></div>
-          <div id="nailCalDayHeader" class="text-xs font-semibold" style="color:#2E251F;"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="nailCalDayHeader" class="text-xs font-semibold" style="color:#2E251F;"></div>
+            <button id="btnNailCalQuickAdd" type="button" class="hidden touch-btn min-h-[32px] px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer" style="background:#2E251F; color:#FAF7F2;"></button>
+          </div>
         </div>
 
         <div id="pendingApptsList" class="space-y-2.5 min-w-0"></div>
@@ -1890,6 +1895,11 @@
           renderAll();
         }));
         document.getElementById('nailCalDayHeader').textContent = nailCalSelectedDay ? `Rendez-vous du ${fmtDateFr(nailCalSelectedDay)} (${pending.length})` : `Rendez-vous de ${mLabel} (${pending.length})`;
+        const nqAdd = document.getElementById('btnNailCalQuickAdd');
+        if (nqAdd) {
+          nqAdd.classList.toggle('hidden', !nailCalSelectedDay);
+          if (nailCalSelectedDay) nqAdd.textContent = `+ RDV le ${fmtDateFr(nailCalSelectedDay).slice(0, 5)}`;
+        }
         document.getElementById('btnNailCalAllMonth').classList.toggle('hidden', !nailCalSelectedDay);
       }
 
@@ -2562,13 +2572,13 @@
 
     // ==================== INTERACTIVE GUIDED TUTORIAL + 5-STEP ONBOARDING ====================
     const TUTO_STEPS = [
-      { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 4 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>Réglages Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 4 pilules séparent <strong>RDV</strong>, <strong>Attente</strong>, <strong>Suivi</strong> et <strong>Fiscalité</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
+      { tab: 'rdv', subTab: 'queue', badge: 'Accueil · Aujourd’hui', title: 'Les 4 chiffres clés & les 4 vues calmes', body: '<p>L’app est organisée en <strong>4 onglets simples</strong> (<em>Aujourd’hui, Clientes, Mon studio, Croissance</em>) + <strong>Réglages</strong> :</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Tarif horaire réel</strong> (cible La Garde : ≥ 52 €/h), <strong>Net mensuel</strong>, <strong>Refus + liste d’attente</strong> et <strong>Feux verts embauche</strong>.</li><li>Juste dessous, 4 pilules séparent <strong>RDV</strong>, <strong>Attente</strong>, <strong>Suivi</strong> et <strong>Fiscalité</strong> pour rester sur un écran calme.</li></ul>', tip: '<strong>Astuce :</strong> touche <em>? Guide</em> sur n’importe quelle page pour lancer le projecteur visuel lumineux !' },
       { tab: 'rdv', subTab: 'queue', badge: 'RDV · Agenda & /reserver', title: 'Demandes en ligne, Agenda, SMS J-1 & Validation', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Tes clientes réservent sur ta page <strong>/reserver.html</strong> → leurs demandes arrivent en direct ici : touche <strong>Confirmer</strong> (+ SMS) ou <strong>Refuser</strong>.</li><li>Bascule entre <strong>Liste</strong> et <strong>Agenda</strong> pour voir tes journées et envoyer un <strong>SMS J-1</strong> en 1 tap.</li><li>Touche <strong>Valider</strong> (ou <strong>Tout valider</strong>) : CA, stocks, fiche cliente, fidélité et Livre des recettes se mettent à jour ensemble.</li></ul>', tip: '<strong>Anti-erreur :</strong> ouvre <em>Détail</em> pour Modifier, imprimer en PDF ou Retirer une pose déjà validée.' },
       { tab: 'rdv', subTab: 'waitlist', badge: 'Attente & Refus', title: 'Liste d’attente prioritaire & refus auto-comptés', body: '<ul class="list-disc pl-4 space-y-1.5"><li>Les clientes sur ta page <strong>/reserver.html</strong> ou ajoutées via <strong>+ Liste d’attente</strong> comptent automatiquement <strong>+1 demande refusée</strong> sur le bon jour.</li><li>Si un RDV passe en <strong>Annulé</strong>, l’app t’alerte aussitôt → 1 tap <strong>SMS créneau</strong> puis <strong>Passer en RDV</strong> !</li></ul>', tip: '<strong>Zéro double saisie :</strong> importe aussi tes anciens RDV iPhone via <em>Synchro iPhone</em>.' },
-      { tab: 'rdv', subTab: 'fiscal', badge: 'Fiscalité Micro ↔ EURL', title: 'URSSAF BIC, Comparateur réel Micro/EURL & TVA CA3', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>En Micro BIC :</strong> déclarations URSSAF prêtes à recopier (<strong>21,98 %</strong> prestations / <strong>12,62 %</strong> ventes), case impôt <strong>5KP/5TB</strong> et suivi des 2 seuils TVA (<code>37 500 €</code> / <code>41 250 €</code>).</li><li><strong>Comparateur réel Micro vs EURL (IS) :</strong> teste ton vrai CA ou l’ajout d’une salariée et bascule en <strong>Mode EURL</strong> (TVA CA3 collectée − déductible, provisions TNS 45 % &amp; IS 15 %).</li><li><strong>Livre, PDF &amp; Achats :</strong> exporte ton <strong>Pack comptable HT/TVA/TTC</strong> en 1 clic !</li></ul>', tip: '<strong>Réglages :</strong> choisis Micro ou EURL et règle tes options dans <em>Réglages Réglages</em>.' },
+      { tab: 'rdv', subTab: 'fiscal', badge: 'Fiscalité Micro ↔ EURL', title: 'URSSAF BIC, Comparateur réel Micro/EURL & TVA CA3', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>En Micro BIC :</strong> déclarations URSSAF prêtes à recopier (<strong>21,98 %</strong> prestations / <strong>12,62 %</strong> ventes), case impôt <strong>5KP/5TB</strong> et suivi des 2 seuils TVA (<code>37 500 €</code> / <code>41 250 €</code>).</li><li><strong>Comparateur réel Micro vs EURL (IS) :</strong> teste ton vrai CA ou l’ajout d’une salariée et bascule en <strong>Mode EURL</strong> (TVA CA3 collectée − déductible, provisions TNS 45 % &amp; IS 15 %).</li><li><strong>Livre, PDF &amp; Achats :</strong> exporte ton <strong>Pack comptable HT/TVA/TTC</strong> en 1 clic !</li></ul>', tip: '<strong>Réglages :</strong> choisis Micro ou EURL et règle tes options dans <em>Réglages</em>.' },
       { tab: 'clientes', badge: 'Clientes · Fidélité', title: 'Carnet 100 % à toi, Fidélité 10 poses & Anniversaires', body: '<ul class="list-disc pl-4 space-y-1.5"><li>100 % propriété de Jade : visites, CA cumulé, <strong>jauge Fidélité (10e pose)</strong> et badge <strong>Anniversaire</strong> automatiques.</li><li>Filtre <strong>À relancer (&gt; 4 sem.)</strong> → touche <strong>Envoyer SMS</strong> (ou <strong>SMS Anniv.</strong>) pour un message déjà rédigé.</li></ul>', tip: '<strong>Export libre :</strong> télécharge tout ton fichier clientes en CSV à tout moment.' },
       { tab: 'studio', subTab: 'services', badge: 'Mon studio', title: 'Prestations, Stock et Charges fixes (avec TVA)', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Prestations :</strong> reliées en direct à ta page publique <code>/reserver.html</code> et classées par rentabilité €/h.</li><li><strong>Stock :</strong> alertes automatiques, liste fournisseur à copier, réassorts ajoutés au Carnet des achats.</li><li><strong>Charges fixes :</strong> loyer, RC Pro, tél., comptable avec pastille <strong>TVA 0 % / 20 %</strong> pour le calcul EURL.</li></ul>', tip: '<strong>Astuce :</strong> active/désactive une charge fixe pour tester son impact réel.' },
-      { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions !</li></ul>', tip: '<strong>Prête ?</strong> Partage ton lien <code>/reserver.html</code> en bio Instagram depuis <em>Réglages Réglages</em> !' }
+      { tab: 'croissance', subTab: 'feux', badge: 'Croissance & Aura', title: 'Feux verts, Simulateur & Aura hors-ligne', body: '<ul class="list-disc pl-4 space-y-1.5"><li><strong>Feux verts</strong> : 4 jauges objectives (≥ 52 €/h, ≥ 15 refus, ≥ 35 inscrites pub, ≥ 4 000 € trésorerie) + 4 sécurités La Garde.</li><li><strong>Simulateur</strong> : teste tes tarifs, ta 1re salariée (20 h / 24 h, 0 € loyer) et tes formations Var.</li><li><strong>Aura (boule dorée)</strong> : disponible sur toutes les pages, <strong>100 % hors-ligne</strong>, elle lit tes chiffres en direct et répond à toutes tes questions !</li></ul>', tip: '<strong>Prête ?</strong> Partage ton lien <code>/reserver.html</code> en bio Instagram depuis <em>Réglages</em> !' }
     ];
     const ONBOARDING_ITEMS = [
       { id: 'ob_login', title: '1. Me connecter à mon espace synchronisé', desc: 'Active la sauvegarde cloud temps réel iPhone ↔ PC.', btn: 'Se connecter', action: () => { closeTuto(); openModalById('authModal'); } },
@@ -2724,10 +2734,12 @@
         return;
       }
       const r = target.getBoundingClientRect();
+      const cardH = Math.min(card.offsetHeight || 220, vh - 28);
+      const cardW = card.offsetWidth || Math.min(vw - 24, 370);
       const pad = 6;
       const rLeft = Math.max(6, r.left - pad);
       const rWidth = Math.min(vw - 12, r.width + pad * 2);
-      const maxRingH = vw < 640 ? Math.min(r.height + pad * 2, Math.max(130, vh * 0.44)) : Math.min(r.height + pad * 2, vh - 120);
+      const maxRingH = vw < 640 ? Math.max(96, Math.min(r.height + pad * 2, vh - cardH - 42, vh * 0.42)) : Math.min(r.height + pad * 2, vh - 120);
       const rTop = Math.max(8, Math.min(vh - maxRingH - 12, r.top - pad));
       ring.style.display = 'block';
       ring.style.left = rLeft + 'px';
@@ -2738,22 +2750,26 @@
       beacon.style.display = 'block';
       const beaconTop = rTop > 38 ? (rTop - 30) : (rTop + 8);
       beacon.style.top = Math.max(8, beaconTop) + 'px';
-      beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + 8)) + 'px';
+      beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + rWidth - 116)) + 'px';
 
-      const cardH = Math.min(card.offsetHeight || 220, vh - 28);
-      const cardW = card.offsetWidth || Math.min(vw - 24, 370);
       if (vw < 640) {
         card.style.left = '12px';
         card.style.right = '12px';
         card.style.width = 'auto';
         const spaceBelow = vh - (rTop + maxRingH);
         const spaceAbove = rTop;
-        if (spaceBelow >= cardH + 14 || spaceBelow >= spaceAbove) {
-          card.style.top = 'auto';
-          card.style.bottom = '14px';
-        } else {
+        if (spaceBelow >= cardH + 14) {
+          card.style.top = (rTop + maxRingH + 10) + 'px';
           card.style.bottom = 'auto';
-          card.style.top = '12px';
+        } else if (spaceAbove >= cardH + 14) {
+          card.style.top = Math.max(10, rTop - cardH - 10) + 'px';
+          card.style.bottom = 'auto';
+        } else {
+          ring.style.top = '8px';
+          ring.style.height = Math.max(84, vh - cardH - 30) + 'px';
+          beacon.style.top = '14px';
+          card.style.top = 'auto';
+          card.style.bottom = '12px';
         }
       } else {
         card.style.right = 'auto';
@@ -2797,19 +2813,20 @@
       const target = document.querySelector(step.selector);
       if (target && !keepAuraVisible) {
         const blockPos = window.innerWidth < 640 ? 'start' : 'center';
-        target.scrollIntoView({ behavior: tabChanged ? 'instant' : 'smooth', block: blockPos });
+        target.scrollIntoView({ behavior: 'instant', block: blockPos });
       }
       requestAnimationFrame(positionTourSpotlight);
       clearTimeout(tourRepositionTimer);
-      tourRepositionTimer = setTimeout(positionTourSpotlight, 340);
+      tourRepositionTimer = setTimeout(positionTourSpotlight, 120);
     }
-    document.getElementById('btnCloseTour').addEventListener('click', closeVisualTour);
+    document.getElementById('btnCloseTour').addEventListener('click', (e) => { e.stopPropagation(); closeVisualTour(); });
     document.getElementById('tourBackdrop').addEventListener('click', closeVisualTour);
-    document.getElementById('btnTourPrev').addEventListener('click', () => { if (tourIdx > 0) { tourIdx--; showCurrentTourStep(); } });
-    document.getElementById('btnTourNext').addEventListener('click', () => { if (tourIdx < tourQueue.length - 1) { tourIdx++; showCurrentTourStep(); } else closeVisualTour(); });
-    document.getElementById('btnTourModePage').addEventListener('click', () => { tourMode = 'page'; tourQueue = buildTourQueue('page', activeTab); tourIdx = 0; showCurrentTourStep(); });
-    document.getElementById('btnTourModeFull').addEventListener('click', () => { tourMode = 'full'; tourQueue = buildTourQueue('full', activeTab); tourIdx = 0; showCurrentTourStep(); });
-    document.getElementById('btnTourOpenSteps').addEventListener('click', () => { closeVisualTour(); openTuto('steps'); });
+    document.getElementById('tourCard').addEventListener('click', (e) => e.stopPropagation());
+    document.getElementById('btnTourPrev').addEventListener('click', (e) => { e.stopPropagation(); if (tourIdx > 0) { tourIdx--; showCurrentTourStep(); } });
+    document.getElementById('btnTourNext').addEventListener('click', (e) => { e.stopPropagation(); if (tourIdx < tourQueue.length - 1) { tourIdx++; showCurrentTourStep(); } else closeVisualTour(); });
+    document.getElementById('btnTourModePage').addEventListener('click', (e) => { e.stopPropagation(); tourMode = 'page'; tourQueue = buildTourQueue('page', activeTab); tourIdx = 0; showCurrentTourStep(); });
+    document.getElementById('btnTourModeFull').addEventListener('click', (e) => { e.stopPropagation(); tourMode = 'full'; tourQueue = buildTourQueue('full', activeTab); tourIdx = 0; showCurrentTourStep(); });
+    document.getElementById('btnTourOpenSteps').addEventListener('click', (e) => { e.stopPropagation(); closeVisualTour(); openTuto('steps'); });
     window.addEventListener('resize', () => { if (tourActive) positionTourSpotlight(); });
     window.addEventListener('scroll', () => { if (tourActive) positionTourSpotlight(); }, { passive: true });
 
@@ -3045,7 +3062,7 @@
           build: () => ({
             title: 'Page publique /reserver.html, Agenda, SMS J-1 & Fidélité',
             html: `<ul>
-              <li><strong>Ta propre page de réservation (0 €/mois) :</strong> copie ton lien <code>/reserver.html</code> dans <em>Réglages Réglages</em> pour ta bio Instagram et ta fiche Google. Ta carte et tes horaires s’y synchronisent automatiquement !</li>
+              <li><strong>Ta propre page de réservation (0 €/mois) :</strong> copie ton lien <code>/reserver.html</code> dans <em>Réglages</em> pour ta bio Instagram et ta fiche Google. Ta carte et tes horaires s’y synchronisent automatiquement !</li>
               <li><strong>Zéro friction :</strong> chaque demande client arrive en direct dans <em>Aujourd’hui → RDV</em> (1 tap <strong>Confirmer + SMS</strong>). Et si un jour est complet, les clientes s’inscrivent en <strong>liste d’attente</strong> (+1 refus auto !).</li>
               <li><strong>Agenda, SMS J-1 &amp; Fidélité :</strong> bascule en vue <strong>Agenda</strong> pour envoyer tes rappels <strong>SMS J-1</strong> en 1 tap, et suis automatiquement les <strong>10 poses fidélité</strong> + <strong>anniversaires</strong> dans <em>Clientes</em> !</li>
             </ul>`,
@@ -3365,6 +3382,13 @@
     document.getElementById('btnNailCalNext').addEventListener('click', () => { nailCalMonth++; if (nailCalMonth > 11) { nailCalMonth = 0; nailCalYear++; } nailCalSelectedDay = ''; renderAll(); });
     document.getElementById('btnNailCalToday').addEventListener('click', () => { nailCalYear = new Date().getFullYear(); nailCalMonth = new Date().getMonth(); nailCalSelectedDay = todayIso(); renderAll(); });
     document.getElementById('btnNailCalAllMonth').addEventListener('click', () => { nailCalSelectedDay = ''; renderAll(); });
+    document.getElementById('btnNailCalQuickAdd').addEventListener('click', () => {
+      const f = document.getElementById('apptForm');
+      f.classList.remove('hidden');
+      document.getElementById('inApptDate').value = nailCalSelectedDay || todayIso();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('inApptClient').focus();
+    });
     document.getElementById('btnToggleKpis').addEventListener('click', () => {
       kpisHidden = !kpisHidden;
       try { localStorage.setItem(KPI_PREF_KEY, kpisHidden ? '1' : '0'); } catch (_) {}

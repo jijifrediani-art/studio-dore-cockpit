@@ -47,6 +47,9 @@
       -webkit-font-smoothing: antialiased; overflow-x: clip;
     }
     button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    @media (max-width: 639px) {
+      input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
+    }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
     .num { font-family: var(--f-chiffre); font-variant-numeric: tabular-nums; }
 

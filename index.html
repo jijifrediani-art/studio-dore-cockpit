@@ -602,7 +602,7 @@
         <button id="btnCloseTuto" type="button" aria-label="Fermer" class="w-10 h-10 flex items-center justify-center text-sm rounded-full cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">&times;</button>
       </div>
       <div class="px-4 sm:px-5 pt-3 flex items-center gap-2 shrink-0">
-        <button id="btnTutoTabGuide" type="button" class="touch-btn flex-1 py-2 text-xs font-medium rounded-full cursor-pointer transition">Visite guidée (7 étapes)</button>
+        <button id="btnTutoTabGuide" type="button" class="touch-btn flex-1 py-2 text-xs font-medium rounded-full cursor-pointer transition">Visite guidée (8 étapes)</button>
         <button id="btnTutoTabSteps" type="button" class="touch-btn flex-1 py-2 text-xs font-medium rounded-full cursor-pointer transition">Mes 5 premiers pas</button>
       </div>
       <div id="tutoGuidePane" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
@@ -4560,7 +4560,7 @@
           card.style.width = '370px';
           card.style.left = Math.max(16, Math.round((vw - 370) / 2)) + 'px';
         }
-        card.style.top = Math.max(12, rTop - cardH - 36) + 'px';
+        card.style.top = Math.max(12, rTop - cardH - 42) + 'px';
         cardAboveRing = true;
       } else if (isSidebar) {
         rLeft = Math.max(4, r.left);
@@ -4574,7 +4574,7 @@
         card.style.top = '72px';
       } else if (vw < 640) {
         const rawRingH = r.height + pad * 2;
-        maxRingH = Math.min(rawRingH, Math.max(56, usableH - cardH - 34), Math.round(usableH * 0.42));
+        maxRingH = Math.min(rawRingH, Math.max(56, usableH - cardH - 38), Math.round(usableH * 0.42));
         rTop = Math.max(8, Math.min(usableH - maxRingH - 8, r.top - pad));
         card.style.left = '12px';
         card.style.right = '12px';
@@ -4582,15 +4582,15 @@
         card.style.bottom = 'auto';
         const spaceBelow = usableH - (rTop + maxRingH);
         const spaceAbove = rTop;
-        if (spaceBelow >= cardH + 14) {
-          card.style.top = (rTop + maxRingH + 12) + 'px';
-        } else if (spaceAbove >= cardH + 14) {
-          card.style.top = Math.max(8, rTop - cardH - 12) + 'px';
+        if (spaceBelow >= cardH + 18) {
+          card.style.top = (rTop + maxRingH + 16) + 'px';
+        } else if (spaceAbove >= cardH + 18) {
+          card.style.top = Math.max(8, rTop - cardH - 16) + 'px';
           cardAboveRing = true;
         } else {
           rTop = 10;
-          maxRingH = Math.max(56, usableH - cardH - 30);
-          card.style.top = (rTop + maxRingH + 12) + 'px';
+          maxRingH = Math.max(56, usableH - cardH - 34);
+          card.style.top = (rTop + maxRingH + 16) + 'px';
         }
       } else {
         maxRingH = Math.min(r.height + pad * 2, usableH - 96);

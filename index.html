@@ -46,7 +46,6 @@
     body.embedded-in-hub .hub-only-hide { display: none !important; }
     body.embedded-in-hub .studio-sidebar { display: none !important; }
     body.embedded-in-hub .studio-content-shell { margin-left: 0 !important; }
-    body.embedded-in-hub .mobile-top-tabs { display: flex !important; }
     body.embedded-in-hub header { padding-top: 6px !important; padding-bottom: 4px !important; }
     body.embedded-in-hub header .border-b { padding-bottom: 6px !important; }
     html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; background-color: var(--bg); }
@@ -67,46 +66,105 @@
       input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
       .touch-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
     }
-    /* Safari-proof Sticky Top Tab Bar (visible on mobile/tablet & embedded Hub; NEVER pushed to page bottom) */
-    .mobile-top-tabs {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 36;
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Bulletproof Flex-Viewport App Shell for Mobile/Tablet & Embedded Hub:
+       Zero position:fixed bottom bar bug on iOS Safari or inside iframes! */
+    @media (max-width: 1023px) {
+      html, body { height: 100%; height: 100dvh; overflow: hidden !important; }
+      .studio-content-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .studio-scroll-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    html:has(body.embedded-in-hub), body.embedded-in-hub {
+      height: 100%; height: 100dvh; overflow: hidden !important;
+    }
+    body.embedded-in-hub .studio-content-shell {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body.embedded-in-hub .studio-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      background-color: var(--rail);
-      border-bottom: 1px solid #DFCEBC;
-      padding: 8px 12px;
-      width: 100%;
     }
-    .mobile-top-tabs::-webkit-scrollbar { display: none; }
-    .mobile-tab-pill {
+
+    /* Native-Feel Bottom Tab Bar (Flex Footer - Always Pinned at Screen Bottom) */
+    .mobile-bottom-tabs {
       flex: 0 0 auto;
-      min-height: 36px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--rail-texte);
-      background: rgba(255, 255, 255, 0.56);
-      border: 1px solid #DECDBB;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
+      z-index: 36;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
-      gap: 5px;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      gap: 4px;
+      width: 100%;
+      background-color: var(--rail);
+      border-top: 1px solid #DFCEBC;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px -12px rgba(42, 31, 24, 0.22);
     }
-    .mobile-tab-pill.is-active {
-      background-color: var(--ink);
-      color: var(--or-clair);
-      border-color: var(--ink);
+    .btab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--rail-texte);
+      min-height: 48px;
+      padding: 4px 2px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
+    .btab-btn.is-active {
+      background-color: rgba(255, 252, 238, 0.85);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .btab-btn.is-active svg { stroke: var(--or); }
+    .btab-cash-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 5px 4px;
+      border-radius: 14px;
+      background: var(--or-clair);
+      border: 1.5px solid #D6BD80;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      cursor: pointer;
+      box-shadow: 0 3px 10px -6px rgba(168, 122, 28, 0.45);
+    }
+    .btab-cash-btn:active { transform: scale(0.97); }
     .studio-sidebar { display: none; }
     @media (min-width: 1024px) {
       body:not(.embedded-in-hub) .studio-sidebar {
@@ -127,7 +185,7 @@
         margin-left: 244px;
       }
       body:not(.embedded-in-hub) .desktop-rail-hide,
-      body:not(.embedded-in-hub) .mobile-top-tabs {
+      body:not(.embedded-in-hub) .mobile-bottom-tabs {
         display: none !important;
       }
     }
@@ -164,13 +222,13 @@
     }
     .dore-cream-cta:hover { background: var(--or-clair-hover); border-color: var(--or); }
     .dore-cream-cta:active { transform: scale(0.99); }
-    .safe-aura-fab { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: 14px; }
-    .safe-toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
-    .safe-page-pad { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-    @media (min-width: 640px) {
-      .safe-page-pad { padding-bottom: 4.5rem; }
-      .safe-aura-fab { bottom: 24px; right: 24px; }
-      .safe-toast { bottom: 90px; }
+    .safe-aura-fab { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 10px; }
+    .safe-toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+    .safe-page-pad { padding-bottom: 112px; }
+    @media (min-width: 1024px) {
+      body:not(.embedded-in-hub) .safe-page-pad { padding-bottom: 104px; }
+      body:not(.embedded-in-hub) .safe-aura-fab { bottom: 20px; right: 20px; }
+      body:not(.embedded-in-hub) .safe-toast { bottom: 84px; }
     }
     .dore-surface { background-color: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 22px -14px rgba(42, 31, 24, 0.10); }
     .dore-ivory { background-color: var(--surface-2); border: 1px solid var(--border); }
@@ -328,6 +386,8 @@
     .aura-msg-body p + p { margin-top: 0.45rem; }
     .sub-pill-bar { background-color: #EFE8DC; border: 1px solid #E5DAC7; }
     @media print {
+      html, body, .studio-content-shell, .studio-scroll-area { height: auto !important; overflow: visible !important; }
+      #mobileBottomTabBar, .mobile-bottom-tabs { display: none !important; }
       body * { visibility: hidden !important; }
       body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet, body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet * { visibility: visible !important; }
       body:not(.printing-bilan):not(.printing-voucher) #invoicePrintSheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 28px 36px !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
@@ -416,7 +476,7 @@
               <strong class="font-grace text-xl font-medium leading-none" style="color:#2E251F;">Aura · Ta conseillère</strong>
               <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background:#EAF3EE; color:#2F6B54;">100 % hors-ligne</span>
             </div>
-            <div class="text-[11px] truncate mt-0.5" style="color:#786B5E;">Connectée en direct à tes chiffres &amp; ton plan La Garde</div>
+            <div class="text-[11px] leading-snug mt-0.5" style="color:#786B5E;">Connectée en direct à tes chiffres &amp; ton plan La Garde</div>
           </div>
         </div>
         <button id="btnCloseAura" type="button" aria-label="Fermer Aura" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer shrink-0" style="background:#FFFFFF; color:#786B5E; border:1px solid #E6DCCB;">&times;</button>
@@ -426,7 +486,7 @@
 
       <div id="auraMessages" class="p-4 overflow-y-auto space-y-3 flex-1 text-xs" style="background:#FCFBF8;"></div>
 
-      <div class="px-3.5 pt-2.5 pb-1.5 border-t border-[#EFE8DC] flex items-center gap-1.5 overflow-x-auto shrink-0" style="background:#FAF7F2;">
+      <div class="no-scrollbar px-3.5 pt-2.5 pb-1.5 border-t border-[#EFE8DC] flex items-center gap-1.5 overflow-x-auto shrink-0" style="background:#FAF7F2;">
         <button type="button" data-aura-q="Où j’en suis aujourd’hui ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#2E251F; color:#FAF7F2;">Où j’en suis ?</button>
         <button type="button" data-aura-q="Quelles sont mes prochaines étapes dans l’ordre ?" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FDF7EB; color:#9E783B; border:1px solid #E5CFA8;">Prochaines étapes</button>
         <button type="button" data-aura-q="Compare les alternatives : salariée, formation, location, pôle beauté" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0" style="background:#FFFFFF; color:#5C4F43; border:1px solid #E6DCCB;">Comparer chemins</button>
@@ -783,6 +843,49 @@
     </div>
   </div>
 
+  <!-- Mobile "Plus" Menu Sheet (Historique, Bilan, Stock, Bons, Croissance, Reglages) -->
+  <div id="moreNavSheet" data-backdrop-close="moreNavSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center p-0" style="background:rgba(42,31,24,0.48); backdrop-filter:blur(3px);">
+    <div class="dore-surface w-full max-w-lg rounded-t-3xl overflow-hidden" style="background:#FAF6F2; padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));">
+      <div class="px-5 pt-4 pb-3 border-b border-[#E7DDD4] flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:#7E5A10;">Le Studio Doré</div>
+          <h2 class="font-grace text-2xl font-semibold leading-tight" style="color:#2A1F18;">Tous mes espaces</h2>
+        </div>
+        <button id="btnCloseMoreSheet" type="button" aria-label="Fermer le menu" class="w-9 h-9 flex items-center justify-center rounded-full text-sm cursor-pointer" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;">&times;</button>
+      </div>
+      <div class="p-4 grid grid-cols-2 gap-2.5 text-xs">
+        <button type="button" data-more-tab="historique" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Historique</strong><span id="moreBadgeHist" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#5C4A33;"></span></div>
+          <span style="color:#6E6158;">Encaissements &amp; PDF</span>
+        </button>
+        <button type="button" data-more-tab="rdv" data-more-sub="fiscal" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Bilan &amp; Impôts</strong><span class="text-[10.5px] px-2 py-0.5 rounded-full font-semibold" style="background:#FFFCEE; color:#7E5A10; border:1px solid #E6D3A6;">URSSAF</span></div>
+          <span style="color:#6E6158;">TVA, Micro/EURL, PDF</span>
+        </button>
+        <button type="button" data-more-tab="studio" data-more-sub="stock" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Stock &amp; Prestas</strong><span id="moreBadgeStock" class="hidden text-[10.5px] px-2 py-0.5 rounded-full font-semibold" style="background:#FBF2E1; color:#9B5814;">Bas</span></div>
+          <span style="color:#6E6158;">Carte, flacons, charges</span>
+        </button>
+        <button type="button" data-more-tab="bons" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Bons cadeaux</strong><span id="moreBadgeBons" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#5C4A33;"></span></div>
+          <span style="color:#6E6158;">Cartes dorées &amp; soldes</span>
+        </button>
+        <button type="button" data-more-tab="croissance" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Développement</strong><span id="moreBadgeGo" class="text-[11px] px-2 py-0.5 rounded-full font-semibold num-mono" style="background:#ECE0D3; color:#5C4A33;"></span></div>
+          <span style="color:#6E6158;">Feux verts &amp; simulateurs</span>
+        </button>
+        <button type="button" data-more-tab="reglages" class="more-nav-card p-3.5 rounded-2xl text-left flex flex-col gap-1 cursor-pointer" style="background:#FFFFFF; border:1px solid #E7DDD4;">
+          <div class="flex items-center justify-between"><strong class="text-sm" style="color:#2A1F18;">Réglages</strong></div>
+          <span style="color:#6E6158;">Horaires, synchro, JSON</span>
+        </button>
+      </div>
+      <div class="px-4 pb-1 flex items-center gap-2 text-xs">
+        <button id="btnMoreOpenTour" type="button" class="touch-btn flex-1 py-2.5 px-3 rounded-xl font-semibold cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide visuel</button>
+        <a href="../jade-frediani/hub.html" class="hub-only-hide touch-btn flex-1 py-2.5 px-3 rounded-xl font-semibold text-center" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;">Hub Mannequin</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Desktop Calm Champagne Navigation Rail (Hidden on mobile & when embedded inside Hub) -->
   <aside id="studioSidebar" class="studio-sidebar hub-only-hide" aria-label="Navigation principale">
     <div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-[#DFCEBC]">
@@ -814,18 +917,19 @@
   </aside>
 
   <div class="studio-content-shell">
-  <header class="pt-3 pb-1.5 sm:pt-4 sm:pb-2 w-full" style="background:#F6F1EC;">
+  <div id="studioScrollArea" class="studio-scroll-area">
+  <header class="pt-2 pb-1.5 sm:pt-4 sm:pb-2 w-full" style="background:#F6F1EC;">
     <div class="max-w-5xl w-full mx-auto px-3.5 sm:px-8">
-      <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#E7DDD4]">
+      <div class="flex items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-[#E7DDD4]">
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-semibold transition min-h-[30px]" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
+            <a href="../jade-frediani/hub.html" class="hub-only-hide desktop-rail-hide inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-semibold transition min-h-[36px]" style="background:#2A1F18; color:#FFFCEE; text-decoration:none;" title="Retour au Hub unifié (Mannequin &amp; Ongles)">Hub</a>
             <span class="desktop-rail-hide inline-flex items-center gap-1.5 text-xs font-semibold" style="color:#7E5A10;">
               <img src="./img/logo-studio-dore-badge.jpg?v=24" alt="LS" class="w-6 h-6 rounded-md object-cover shrink-0" style="border:1px solid #D6BD80;" />
               Le Studio Doré
             </span>
             <span id="statusModePill" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full font-medium" style="background:#ECE0D3; color:#5C4A33;"></span>
-            <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium cursor-pointer transition min-h-[30px]" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;"></button>
+            <button id="cloudStatusBtn" type="button" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium cursor-pointer transition min-h-[36px]" style="background:#FFFFFF; color:#6E6158; border:1px solid #E7DDD4;"></button>
           </div>
           <div class="hub-only-hide flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <h1 class="font-grace text-[26px] sm:text-4xl font-semibold tracking-tight leading-none" style="color:#2A1F18;">
@@ -835,26 +939,12 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex desktop-rail-hide items-center gap-1 text-xs px-3 py-1.5 rounded-full font-semibold cursor-pointer transition" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
-          <button id="btnOpenTutoMobile" type="button" class="sm:hidden touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
+          <button id="btnOpenTutoDesktop" type="button" class="hidden sm:inline-flex desktop-rail-hide items-center gap-1 text-xs px-3 py-1.5 rounded-full font-semibold cursor-pointer transition min-h-[36px]" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
+          <button id="btnOpenTutoMobile" type="button" class="sm:hidden touch-btn px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer min-h-[36px]" style="background:#FFFCEE; color:#7E5A10; border:1px solid #D6BD80;">? Guide</button>
         </div>
       </div>
     </div>
   </header>
-
-  <!-- Safari-Proof Sticky Top Tab Bar (Always visible at top on Mobile/Tablet & inside Hub iframe) -->
-  <nav id="mobileTopTabBar" class="mobile-top-tabs" aria-label="Onglets Le Studio Doré">
-    <button type="button" data-tab="rdv" data-sub="queue" class="mobile-tab-pill nav-btn-top">Aujourd’hui</button>
-    <button id="btnTopQuickCash" type="button" class="mobile-tab-pill" style="background:#FFFCEE; color:#2A1F18; border-color:#D6BD80; font-weight:700;">Encaisser</button>
-    <button type="button" data-tab="agenda" class="mobile-tab-pill nav-btn-top">Agenda</button>
-    <button type="button" data-tab="clientes" class="mobile-tab-pill nav-btn-top">Clientes</button>
-    <button type="button" data-tab="historique" class="mobile-tab-pill nav-btn-top">Historique</button>
-    <button type="button" data-tab="rdv" data-sub="fiscal" class="mobile-tab-pill nav-btn-top">Bilan</button>
-    <button type="button" data-tab="studio" data-sub="stock" class="mobile-tab-pill nav-btn-top">Stock</button>
-    <button type="button" data-tab="bons" class="mobile-tab-pill nav-btn-top">Bons</button>
-    <button type="button" data-tab="croissance" class="mobile-tab-pill nav-btn-top">Croissance</button>
-    <button type="button" data-tab="reglages" class="mobile-tab-pill nav-btn-top">Réglages</button>
-  </nav>
 
   <main class="max-w-5xl w-full mx-auto px-3.5 pt-3 safe-page-pad sm:px-8 sm:pt-5 space-y-4 sm:space-y-6 min-w-0">
 
@@ -913,12 +1003,12 @@
     </div>
 
     <section id="tab-rdv" class="tab-panel space-y-4 sm:space-y-5 min-w-0">
-      <!-- Calm Sub-Navigation: Only 1 focused view at a time -->
-      <div id="rdvSubNav" class="sub-pill-bar p-1 rounded-2xl grid grid-cols-4 gap-1 text-[11px] sm:text-xs min-w-0">
-        <button type="button" data-rdv-sub="queue" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvQueue">RDV</button>
-        <button type="button" data-rdv-sub="waitlist" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvWait">Attente</button>
-        <button type="button" data-rdv-sub="history" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvHist">Suivi</button>
-        <button type="button" data-rdv-sub="fiscal" class="rdv-sub-btn touch-btn py-2 px-1.5 rounded-xl font-medium cursor-pointer transition truncate" id="btnSubRdvFiscal">Fiscalité</button>
+      <!-- Clean 2-pill switcher shown ONLY inside Bilan & Impots (fiscal / history) -->
+      <div id="rdvSubNav" class="hidden sub-pill-bar p-1 rounded-2xl grid grid-cols-2 gap-1 text-xs min-w-0">
+        <button type="button" data-rdv-sub="fiscal" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-semibold cursor-pointer transition truncate" id="btnSubRdvFiscal">Bilan &amp; Impôts</button>
+        <button type="button" data-rdv-sub="history" class="rdv-sub-btn touch-btn py-2 px-2 rounded-xl font-semibold cursor-pointer transition truncate" id="btnSubRdvHist">Courbe €/h &amp; Semaines</button>
+        <button type="button" data-rdv-sub="queue" class="hidden rdv-sub-btn" id="btnSubRdvQueue">Planning</button>
+        <button type="button" data-rdv-sub="waitlist" class="hidden rdv-sub-btn" id="btnSubRdvWait">Attente</button>
       </div>
 
       <div id="rdvPaneQueue" class="space-y-4 min-w-0">
@@ -1118,6 +1208,9 @@
       </div>
 
       <div id="rdvPaneWaitlist" class="hidden space-y-4 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <button id="btnWaitlistBackAgenda" type="button" class="touch-btn text-xs px-3.5 py-2 rounded-full font-semibold cursor-pointer" style="background:#FFFFFF; color:#5C4A33; border:1px solid #E7DDD4;">← Retour à l’Agenda</button>
+      </div>
       <div id="cardRefusalsWaitlist" class="dore-surface p-4 sm:p-6 rounded-3xl space-y-4 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div class="space-y-1 min-w-0">
@@ -1377,9 +1470,9 @@
           <div class="flex justify-end"><button type="submit" class="touch-btn px-5 py-2 rounded-full font-semibold cursor-pointer" style="background:#2A1F18; color:#FFFCEE;">Enregistrer la fiche</button></div>
         </form>
         <div id="clientsFilterRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0">
-          <div class="flex items-center gap-2 flex-1 min-w-0">
-            <input id="inClientSearch" type="text" placeholder="Rechercher nom, téléphone, note…" class="dore-input flex-1 min-w-0 px-4 py-2 rounded-full" />
-            <select id="selClientSort" aria-label="Trier les clientes" class="dore-input px-3 py-2 rounded-full font-semibold shrink-0">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 min-w-0">
+            <input id="inClientSearch" type="text" placeholder="Rechercher une cliente, tél., note…" class="dore-input flex-1 min-w-0 px-4 py-2.5 rounded-full" />
+            <select id="selClientSort" aria-label="Trier les clientes" class="dore-input min-h-[38px] px-3.5 py-2 rounded-full font-semibold shrink-0">
               <option value="recent">Dernière visite</option>
               <option value="name">Nom A-Z</option>
               <option value="spent">Meilleur CA</option>
@@ -1407,8 +1500,8 @@
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs min-w-0">
-          <select id="selHistMonth" aria-label="Filtrer par mois" class="dore-input px-3.5 py-2 rounded-full font-semibold shrink-0"></select>
-          <input id="inHistSearch" type="text" placeholder="Filtrer cliente, prestation, n°…" class="dore-input flex-1 min-w-0 px-4 py-2 rounded-full" />
+          <select id="selHistMonth" aria-label="Filtrer par mois" class="dore-input min-h-[40px] px-3.5 py-2 rounded-full font-semibold shrink-0"></select>
+          <input id="inHistSearch" type="text" placeholder="Filtrer cliente, prestation, n°…" class="dore-input min-h-[40px] flex-1 min-w-0 px-4 py-2 rounded-full" />
         </div>
 
         <div id="histPayFilterRow" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
@@ -1733,6 +1826,31 @@
   </main>
   </div>
 
+  <!-- Native-Feel Bulletproof Flex-Footer Bottom Navigation Bar (Zero iOS Safari position:fixed bug!) -->
+  <nav id="mobileBottomTabBar" class="mobile-bottom-tabs" aria-label="Navigation principale mobile">
+    <button type="button" data-tab="rdv" data-sub="queue" class="btab-btn nav-btn-bottom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Aujourd’hui</span>
+    </button>
+    <button type="button" data-tab="agenda" class="btab-btn nav-btn-bottom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Agenda</span>
+    </button>
+    <button id="btnTopQuickCash" type="button" class="btab-cash-btn" aria-label="Encaisser une cliente">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Encaisser</span>
+    </button>
+    <button type="button" data-tab="clientes" class="btab-btn nav-btn-bottom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.4 4.5 2.6 4.5 5.3"/></svg>
+      <span>Clientes</span>
+    </button>
+    <button id="btnOpenMoreDrawer" type="button" class="btab-btn" aria-label="Plus d'espaces">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+      <span>Plus</span>
+    </button>
+  </nav>
+  </div>
+
   <script>
     const STORAGE_KEY = 'studio_dore_cockpit_v4';
     const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
@@ -1888,7 +2006,8 @@
       if (typeof st.voucherSeq !== 'number' || isNaN(st.voucherSeq)) st.voucherSeq = st.vouchers.length;
       if (typeof st.invoiceSeq !== 'number' || isNaN(st.invoiceSeq)) st.invoiceSeq = st.ledger.length;
       if (!st.settings) st.settings = { status: 'micro', targetHours: 20, targetHourly: 52 };
-      if (!st.settings.bizName) st.settings.bizName = 'Le Studio Doré - Jade';
+      if (!st.settings.bizName) st.settings.bizName = 'Le Studio Doré · Jade';
+      else st.settings.bizName = String(st.settings.bizName).replace(/\s*\u2014\s*/g, ' · ').replace(/\s*\u2013\s*/g, ' - ');
       if (!st.settings.bizAddress) st.settings.bizAddress = 'La Garde (83130), Var';
       if (st.settings.bizSiret === undefined) st.settings.bizSiret = '';
       if (!st.settings.urssafFreq) st.settings.urssafFreq = 'monthly';
@@ -2230,16 +2349,16 @@
       const ht = isEurl ? (inv.amount / 1.2) : inv.amount, tva = isEurl ? (inv.amount - ht) : 0;
       const dateFull = inv.date ? inv.date.split('-').reverse().join('/') : todayIso().split('-').reverse().join('/');
       document.getElementById('invoicePrintSheet').innerHTML = `
-        <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#EAE0D0]">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#EAE0D0]">
           <div class="flex items-center gap-3 min-w-0">
             <img src="./img/logo-studio-dore-badge.jpg?v=24" alt="Logo Le Studio Doré" class="w-12 h-12 rounded-xl object-cover shrink-0" style="border:1px solid #D6BD80;" />
             <div class="space-y-0.5 min-w-0">
-              <div class="font-grace text-2xl font-medium" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré - Jade')}</div>
+              <div class="font-grace text-xl sm:text-2xl font-medium leading-tight" style="color:#2E251F;">${esc(s.bizName || 'Le Studio Doré · Jade')}</div>
               <div style="color:#786B5E;">${esc(s.bizAddress || 'La Garde (83130), Var')}</div>
               ${s.bizSiret ? `<div class="tabular-nums" style="color:#786B5E;">SIRET : ${esc(s.bizSiret)}</div>` : ''}
             </div>
           </div>
-          <div class="text-right space-y-0.5 shrink-0">
+          <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F2ECE1] shrink-0">
             <div class="text-[11px] uppercase tracking-wider font-semibold" style="color:#9E783B;">${isEurl ? 'Facture' : 'Note de prestation'}</div>
             <div class="font-semibold tabular-nums">N° ${esc(inv.number)}</div>
             <div class="tabular-nums" style="color:#786B5E;">Le ${esc(dateFull)}</div>
@@ -2456,7 +2575,7 @@
       if (lowItems.length > 0) { lowBanner.classList.remove('hidden'); document.getElementById('lowStockText').innerHTML = `<strong>Réassort (${lowItems.length}) :</strong> ${lowItems.map((p) => `${esc(p.name)} (~${p.stockPoses} p.)`).join(' · ')}`; } else lowBanner.classList.add('hidden');
 
       document.querySelectorAll('.nav-btn').forEach((btn) => { const act = btn.dataset.tab === activeTab; btn.style.backgroundColor = act ? '#2A1F18' : (btn.classList.contains('border') ? '#FFFFFF' : 'transparent'); btn.style.color = act ? '#FFFCEE' : '#6E6158'; });
-      document.querySelectorAll('.nav-btn-rail, .nav-btn-top').forEach((btn) => {
+      document.querySelectorAll('.nav-btn-rail, .nav-btn-bottom').forEach((btn) => {
         const t = btn.dataset.tab, sub = btn.dataset.sub || '';
         let act = false;
         if (t === 'rdv' && sub === 'queue') act = (activeTab === 'rdv' && rdvSubTab === 'queue');
@@ -2465,9 +2584,12 @@
         else act = (activeTab === t);
         btn.classList.toggle('is-active', act);
       });
+      const isSecondaryTab = ['historique', 'bons', 'studio', 'croissance', 'reglages'].includes(activeTab) || (activeTab === 'rdv' && (rdvSubTab === 'fiscal' || rdvSubTab === 'history'));
+      const moreBtn = document.getElementById('btnOpenMoreDrawer');
+      if (moreBtn) moreBtn.classList.toggle('is-active', isSecondaryTab);
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
       const rdvSubNavEl = document.getElementById('rdvSubNav');
-      if (rdvSubNavEl) rdvSubNavEl.classList.toggle('hidden', isHomeToday);
+      if (rdvSubNavEl) rdvSubNavEl.classList.toggle('hidden', !(activeTab === 'rdv' && (rdvSubTab === 'fiscal' || rdvSubTab === 'history')));
 
       const hDateEl = document.getElementById('headerTodayDate');
       if (hDateEl) hDateEl.textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -2482,6 +2604,10 @@
       const rBadgeBo = document.getElementById('railBadgeBons'); if (rBadgeBo) rBadgeBo.textContent = String(activeVouchCount);
       const rBadgeStk = document.getElementById('railBadgeStock'); if (rBadgeStk) rBadgeStk.classList.toggle('hidden', lowItems.length === 0);
       const rBadgeGo = document.getElementById('railBadgeGo'); if (rBadgeGo) rBadgeGo.textContent = `${m.goCount}/4`;
+      const mHist = document.getElementById('moreBadgeHist'); if (mHist) mHist.textContent = String((appState.ledger || []).length);
+      const mBons = document.getElementById('moreBadgeBons'); if (mBons) mBons.textContent = String(activeVouchCount);
+      const mStk = document.getElementById('moreBadgeStock'); if (mStk) mStk.classList.toggle('hidden', lowItems.length === 0);
+      const mGo = document.getElementById('moreBadgeGo'); if (mGo) mGo.textContent = `${m.goCount}/4`;
       document.getElementById('btnSubRdvQueue').textContent = pendingAllCount > 0 ? `Planning (${pendingAllCount})` : 'Planning';
       const kpiSec = document.getElementById('topKpiSection');
       if (kpiSec) kpiSec.classList.toggle('hidden', kpisHidden);
@@ -2519,7 +2645,7 @@
       const kpiTCa = document.getElementById('kpiTodayCa'); if (kpiTCa) kpiTCa.textContent = fmt(todayCaSum);
       const kpiTCaS = document.getElementById('kpiTodayCaSub'); if (kpiTCaS) kpiTCaS.textContent = plural(todayCliCnt, 'cliente', 'clientes') + (todayLed.length ? ` · ${todayLed.length} enc.` : '');
       const kpiTCash = document.getElementById('kpiTodayCash'); if (kpiTCash) kpiTCash.textContent = fmt(todayCashSum);
-      const kpiTCashS = document.getElementById('kpiTodayCashSub'); if (kpiTCashS) kpiTCashS.textContent = todayCashSum > 0 ? 'À mettre de côté pour le dépôt' : 'Aucune espèce aujourd’hui';
+      const kpiTCashS = document.getElementById('kpiTodayCashSub'); if (kpiTCashS) kpiTCashS.textContent = todayCashSum > 0 ? 'À déposer' : 'Aucune espèce';
       const kpiTRel = document.getElementById('kpiTodayRelance'); if (kpiTRel) kpiTRel.textContent = String(recTopCnt);
       const kpiTRelS = document.getElementById('kpiTodayRelanceSub'); if (kpiTRelS) kpiTRelS.textContent = lostTopCnt > 0 ? `${plural(lostTopCnt, 'cliente perdue', 'clientes perdues')} (> 45 j)` : 'Aucune cliente en retard';
       const mCaTitle = document.getElementById('topMonthCaTitle'); if (mCaTitle) mCaTitle.textContent = new Date().toLocaleDateString('fr-FR', { month: 'long' });
@@ -2571,7 +2697,7 @@
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <span class="px-2.5 py-1.5 rounded-xl font-bold num-mono shrink-0" style="background:#FFFFFF; color:${isDone ? '#2F7A4A' : '#7E5A10'}; border:1px solid ${isDone ? '#B4D7C0' : '#E6D3A6'};">${esc(a.time || '-')}</span>
                 <div class="min-w-0">
-                  <button type="button" data-open-appt-detail="${a.id}" class="font-bold text-sm truncate block text-left hover:underline cursor-pointer" style="background:none; border:0; padding:0; color:#2A1F18;">${esc(a.clientName)}</button>
+                  <button type="button" data-open-appt-detail="${a.id}" class="font-bold text-sm truncate block text-left hover:underline cursor-pointer py-1" style="background:none; border:0; color:#2A1F18;">${esc(a.clientName)}</button>
                   <div class="text-[11.5px] truncate" style="color:#6E6158;">${esc(sv ? sv.name : 'Pose')}${a.extraArt ? ' + Art' : ''} · <span class="num-mono">${dur} min · ${fmt(price)}</span></div>
                 </div>
               </div>
@@ -3232,20 +3358,23 @@
         const p1 = monIso.split('-').map(Number), p2 = allWeekDays[6].split('-').map(Number);
         const wkItems = allWeekDays.flatMap((d) => (byDate.get(d) || []).filter((x) => x.status !== 'noshow'));
         const wkCa = wkItems.reduce((s, a) => { const sv = appState.services.find((x) => x.id === a.serviceId); return s + (a.paidAmount !== undefined ? Number(a.paidAmount) : ((sv ? Number(sv.price) : 0) + (a.extraArt ? 10 : 0))); }, 0);
-        document.getElementById('tsRangeLabel').textContent = `Semaine du ${String(p1[2]).padStart(2, '0')}/${String(p1[1]).padStart(2, '0')} au ${String(p2[2]).padStart(2, '0')}/${String(p2[1]).padStart(2, '0')}`;
+        const dStartStr = `${String(p1[2]).padStart(2, '0')}/${String(p1[1]).padStart(2, '0')}`, dEndStr = `${String(p2[2]).padStart(2, '0')}/${String(p2[1]).padStart(2, '0')}`;
+        document.getElementById('tsRangeLabel').textContent = window.innerWidth < 640 ? `${dStartStr} - ${dEndStr}` : `Semaine du ${dStartStr} au ${dEndStr}`;
         document.getElementById('tsDaySummaryPill').textContent = `${wkItems.length} RDV · ${fmt(wkCa)}`;
         const heads = days.map((iso) => {
           const p = iso.split('-').map(Number), dObj = new Date(p[0], p[1] - 1, p[2]);
           const cnt = (byDate.get(iso) || []).filter((x) => x.status !== 'noshow').length;
           const isT = iso === todayIso();
-          return `<button type="button" data-ts-jumpday="${iso}" class="py-2.5 px-2 text-center border-b border-r border-[#E7DDD4] cursor-pointer" style="background:${isT ? '#FFFCEE' : '#FAF6F2'};">
-            <div class="text-[11px] font-semibold uppercase" style="color:#6E6158;">${dShort[dObj.getDay()]} <span class="num-mono" style="color:#2A1F18;">${p[2]}</span></div>
-            <div class="text-[10.5px] font-semibold num-mono mt-0.5" style="color:${cnt > 0 ? '#7E5A10' : '#9E9187'};">${cnt > 0 ? cnt + ' RDV' : 'Libre'}</div>
+          return `<button type="button" data-ts-jumpday="${iso}" class="py-2 px-1 text-center border-b border-r border-[#E7DDD4] cursor-pointer min-w-0" style="background:${isT ? '#FFFCEE' : '#FAF6F2'};">
+            <div class="text-[11px] font-semibold uppercase truncate" style="color:#6E6158;">${dShort[dObj.getDay()]} <span class="num-mono" style="color:#2A1F18;">${p[2]}</span></div>
+            <div class="text-[10.5px] font-semibold num-mono mt-0.5 truncate" style="color:${cnt > 0 ? '#7E5A10' : '#9E9187'};">${cnt > 0 ? cnt + ' RDV' : 'Libre'}</div>
           </button>`;
         }).join('');
-        const colMinW = days.length <= 2 ? '130px' : '126px';
-        const gridMinW = days.length <= 2 ? '100%' : `${50 + days.length * 130}px`;
-        host.innerHTML = `<div class="ts-wrap ts-week-scroll"><div class="ts-week-grid" style="grid-template-columns:50px repeat(${days.length}, minmax(${colMinW}, 1fr)); min-width:${gridMinW};">
+        const fitAllOnMobile = days.length <= 3;
+        const axisW = fitAllOnMobile ? '42px' : '50px';
+        const gridCols = fitAllOnMobile ? `${axisW} repeat(${days.length}, minmax(0, 1fr))` : `50px repeat(${days.length}, minmax(126px, 1fr))`;
+        const gridMinW = fitAllOnMobile ? '100%' : `${50 + days.length * 130}px`;
+        host.innerHTML = `<div class="ts-wrap ts-week-scroll"><div class="ts-week-grid" style="grid-template-columns:${gridCols}; min-width:${gridMinW};">
           <div class="border-b border-r border-[#E7DDD4]" style="background:#FAF6F2;"></div>${heads}
           ${renderHoursAxis()}${days.map(renderColSlots).join('')}
         </div></div>`;
@@ -3343,7 +3472,7 @@
             </div>
             ${activeVouchersAd.length > 0 ? `<div class="p-2.5 rounded-xl space-y-1" style="background:#FFFFFF; border:1px solid #E6D3A6;">
               <label class="block space-y-1"><span class="text-[11px] font-semibold block" style="color:#7E5A10;">Utiliser un bon cadeau actif</span>
-              <select id="adVoucherSel" class="dore-input w-full px-2.5 py-1.5 rounded-lg text-xs font-medium"><option value="">Aucun bon cadeau</option>${activeVouchersAd.map((v) => `<option value="${v.id}" ${v.id === adCashState.voucherId ? 'selected' : ''}>${esc(v.code)} · ${esc(v.recipientName)} (reste ${fmt(v.remaining)})</option>`).join('')}</select></label>
+              <select id="adVoucherSel" class="dore-input min-h-[40px] w-full px-3 py-2 rounded-lg text-xs font-medium"><option value="">Aucun bon cadeau</option>${activeVouchersAd.map((v) => `<option value="${v.id}" ${v.id === adCashState.voucherId ? 'selected' : ''}>${esc(v.code)} · ${esc(v.recipientName)} (reste ${fmt(v.remaining)})</option>`).join('')}</select></label>
               ${selVouchAd ? `<div class="text-[11px] font-semibold" style="color:#2F7A4A;">Déduit du bon : -${fmt(adDeduct)} · Reste à payer : ${fmt(adRest)} (solde bon après : ${fmt(Math.max(0, Number(selVouchAd.remaining) - adDeduct))})</div>` : ''}
             </div>` : ''}
             <div class="space-y-1">
@@ -3525,7 +3654,7 @@
         <div class="p-4 rounded-2xl space-y-3" style="background:#FAF6F2; border:1px solid #E7DDD4;">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <strong class="text-sm">Suivi, préférences &amp; fidélité</strong>
-            <label class="flex items-center gap-1.5 text-xs"><span style="color:#6E6158;">Rythme :</span><select id="cdRhythmSel" class="dore-input px-2.5 py-1 rounded-full font-semibold">${[2, 3, 4, 5, 6].map((w) => `<option value="${w}" ${Number(c.rhythmWeeks || 3) === w ? 'selected' : ''}>${w} semaines</option>`).join('')}</select></label>
+            <label class="flex items-center gap-1.5 text-xs"><span style="color:#6E6158;">Rythme :</span><select id="cdRhythmSel" class="dore-input min-h-[38px] px-3 py-1.5 rounded-full font-semibold">${[2, 3, 4, 5, 6].map((w) => `<option value="${w}" ${Number(c.rhythmWeeks || 3) === w ? 'selected' : ''}>${w} semaines</option>`).join('')}</select></label>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
             <div><span class="block" style="color:#6E6158;">Prestation fav.</span><strong>${esc(fav ? fav.name : 'Non définie')}</strong></div>
@@ -3726,9 +3855,9 @@
       const remTotal = activeV.reduce((a, v) => a + Number(v.remaining || 0), 0);
       const issuedTotal = allV.reduce((a, v) => a + Number(v.amount || 0), 0);
       document.getElementById('voucherStatsStrip').innerHTML = `
-        <div class="p-3.5 rounded-2xl" style="background:#FFFCEE; border:1px solid #E6D3A6;"><div class="text-[11px]" style="color:#7E5A10;">Bons actifs</div><div class="text-lg font-bold num-mono mt-0.5">${activeV.length} · ${fmt(remTotal)}</div></div>
-        <div class="p-3.5 rounded-2xl" style="background:#E8F3EC; border:1px solid #B4D7C0;"><div class="text-[11px]" style="color:#2F7A4A;">Utilisés</div><div class="text-lg font-bold num-mono mt-0.5" style="color:#2F7A4A;">${usedV.length}</div></div>
-        <div class="p-3.5 rounded-2xl" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px]" style="color:#6E6158;">Total émis</div><div class="text-lg font-bold num-mono mt-0.5">${fmt(issuedTotal)}</div></div>`;
+        <div class="p-3 rounded-2xl min-w-0" style="background:#FFFCEE; border:1px solid #E6D3A6;"><div class="text-[11px] truncate" style="color:#7E5A10;">Bons actifs (${activeV.length})</div><div class="text-base sm:text-lg font-bold num-mono whitespace-nowrap mt-0.5">${fmt(remTotal)}</div></div>
+        <div class="p-3 rounded-2xl min-w-0" style="background:#E8F3EC; border:1px solid #B4D7C0;"><div class="text-[11px] truncate" style="color:#2F7A4A;">Utilisés</div><div class="text-base sm:text-lg font-bold num-mono whitespace-nowrap mt-0.5" style="color:#2F7A4A;">${usedV.length}</div></div>
+        <div class="p-3 rounded-2xl min-w-0" style="background:#FAF6F2; border:1px solid #E7DDD4;"><div class="text-[11px] truncate" style="color:#6E6158;">Total émis</div><div class="text-base sm:text-lg font-bold num-mono whitespace-nowrap mt-0.5">${fmt(issuedTotal)}</div></div>`;
 
       document.querySelectorAll('.vouch-filter-btn').forEach((b) => {
         const act = b.dataset.vouchFilter === voucherFilter;
@@ -4004,8 +4133,9 @@
         const f = document.getElementById('agendaNewApptForm'); f.classList.remove('hidden');
         if (dt) document.getElementById('inAgDate').value = dt;
         if (tm) document.getElementById('inAgTime').value = tm;
-        f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        f.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById('inAgClient').focus();
+        showToast(`Nouveau RDV pré-rempli : ${fmtDateFr(dt)} à ${tm}`);
       }));
       document.querySelectorAll('[data-hist-pay]').forEach((b) => b.addEventListener('click', () => { histPayFilter = b.dataset.histPay; renderHistoriqueTab(); bindDynamicEvents(); }));
       document.querySelectorAll('[data-del-ledger]').forEach((b) => b.addEventListener('click', () => {
@@ -4222,6 +4352,8 @@
         if (activeTab === 'croissance' && subTab) croissanceSubTab = subTab;
       }
       renderAll();
+      const sa = document.getElementById('studioScrollArea');
+      if (sa) sa.scrollTop = 0;
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     function openTuto(initialTab) { tutoTab = initialTab || 'guide'; openModalById('tutoModal'); renderTuto(); }
@@ -4371,42 +4503,33 @@
         return;
       }
       const r = target.getBoundingClientRect();
-      const cardH = Math.min(card.offsetHeight || 220, vh - 28);
+      const cardH = Math.min(card.offsetHeight || 225, vh - 36);
       const cardW = card.offsetWidth || Math.min(vw - 24, 370);
       const pad = 6;
       const rLeft = Math.max(6, r.left - pad);
       const rWidth = Math.min(vw - 12, r.width + pad * 2);
-      const maxRingH = vw < 640 ? Math.max(96, Math.min(r.height + pad * 2, vh - cardH - 42, vh * 0.42)) : Math.min(r.height + pad * 2, vh - 120);
-      const rTop = Math.max(8, Math.min(vh - maxRingH - 12, r.top - pad));
-      ring.style.display = 'block';
-      ring.style.left = rLeft + 'px';
-      ring.style.top = rTop + 'px';
-      ring.style.width = rWidth + 'px';
-      ring.style.height = maxRingH + 'px';
-
-      beacon.style.display = 'block';
-      const beaconTop = rTop > 38 ? (rTop - 30) : (rTop + 8);
-      beacon.style.top = Math.max(8, beaconTop) + 'px';
-      beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + rWidth - 116)) + 'px';
+      const bottomSafe = vw < 1024 ? 76 : 16;
+      const usableH = Math.max(280, vh - bottomSafe);
+      let maxRingH = vw < 640 ? Math.max(84, Math.min(r.height + pad * 2, usableH - cardH - 36, usableH * 0.40)) : Math.min(r.height + pad * 2, vh - 120);
+      let rTop = Math.max(8, Math.min(usableH - maxRingH - 12, r.top - pad));
 
       if (vw < 640) {
         card.style.left = '12px';
         card.style.right = '12px';
         card.style.width = 'auto';
-        const spaceBelow = vh - (rTop + maxRingH);
+        const spaceBelow = usableH - (rTop + maxRingH);
         const spaceAbove = rTop;
-        if (spaceBelow >= cardH + 14) {
-          card.style.top = (rTop + maxRingH + 10) + 'px';
+        if (spaceBelow >= cardH + 16) {
+          card.style.top = (rTop + maxRingH + 12) + 'px';
           card.style.bottom = 'auto';
-        } else if (spaceAbove >= cardH + 14) {
-          card.style.top = Math.max(10, rTop - cardH - 10) + 'px';
+        } else if (spaceAbove >= cardH + 16) {
+          card.style.top = Math.max(8, rTop - cardH - 12) + 'px';
           card.style.bottom = 'auto';
         } else {
-          ring.style.top = '8px';
-          ring.style.height = Math.max(84, vh - cardH - 30) + 'px';
-          beacon.style.top = '14px';
-          card.style.top = 'auto';
-          card.style.bottom = '12px';
+          rTop = 10;
+          maxRingH = Math.max(80, usableH - cardH - 30);
+          card.style.top = (rTop + maxRingH + 12) + 'px';
+          card.style.bottom = 'auto';
         }
       } else {
         card.style.right = 'auto';
@@ -4420,6 +4543,17 @@
         card.style.top = cTop + 'px';
         card.style.left = cLeft + 'px';
       }
+
+      ring.style.display = 'block';
+      ring.style.left = rLeft + 'px';
+      ring.style.top = rTop + 'px';
+      ring.style.width = rWidth + 'px';
+      ring.style.height = maxRingH + 'px';
+
+      beacon.style.display = 'block';
+      const beaconTop = rTop > 38 ? (rTop - 30) : (rTop + 8);
+      beacon.style.top = Math.max(8, beaconTop) + 'px';
+      beacon.style.left = Math.min(vw - 124, Math.max(12, rLeft + rWidth - 116)) + 'px';
     }
     function showCurrentTourStep() {
       const step = tourQueue[tourIdx];
@@ -4470,6 +4604,8 @@
     document.getElementById('btnTourOpenSteps').addEventListener('click', (e) => { e.stopPropagation(); closeVisualTour(); openTuto('steps'); });
     window.addEventListener('resize', () => { if (tourActive) positionTourSpotlight(); });
     window.addEventListener('scroll', () => { if (tourActive) positionTourSpotlight(); }, { passive: true });
+    const saTourEl = document.getElementById('studioScrollArea');
+    if (saTourEl) saTourEl.addEventListener('scroll', () => { if (tourActive) positionTourSpotlight(); }, { passive: true });
 
     // ==================== COMPANION AI « AURA » (100% OFFLINE LOCAL ADVISOR) ====================
     function getJadeLiveStatus() {
@@ -4502,7 +4638,7 @@
 
       const strip = document.getElementById('auraPulseStrip');
       if (!strip) return;
-      strip.innerHTML = `<div class="min-w-0 flex-1"><div class="font-semibold truncate" style="color:#2E251F;">${esc(st.phase)}</div><div class="truncate" style="color:#786B5E;">Feux verts ${st.m.goCount}/4 · Sécurités ${st.doneChecks.length}/4 · ${plural(st.activeWl.length, 'en attente', 'en attente')}</div></div><button type="button" id="btnAuraGuidePage" class="px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer shrink-0" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Guider « ${esc(TOUR_PAGE_LABELS[activeTab] || 'cette page')} » </button>`;
+      strip.innerHTML = `<div class="min-w-0 flex-1 space-y-0.5"><div class="font-semibold leading-snug" style="color:#2E251F;">${esc(st.phase)}</div><div class="leading-snug" style="color:#786B5E;">Feux verts ${st.m.goCount}/4 · Sécurités ${st.doneChecks.length}/4 · ${plural(st.activeWl.length, 'en attente', 'en attente')}</div></div><button type="button" id="btnAuraGuidePage" class="px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer shrink-0" style="background:#FDF7EB; color:#8A6225; border:1px solid #E5CFA8;">Guider « ${esc(TOUR_PAGE_LABELS[activeTab] || 'cette page')} » </button>`;
       document.getElementById('btnAuraGuidePage').addEventListener('click', () => startVisualTour('page'));
     }
 
@@ -5138,10 +5274,22 @@
     });
 
     // ==================== GENERAL UI EVENTS ====================
-    document.querySelectorAll('.nav-btn, .nav-btn-rail, .nav-btn-top').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn, .nav-btn-rail, .nav-btn-bottom').forEach((btn) => btn.addEventListener('click', () => {
+      closeModalById('moreNavSheet');
       switchTab(btn.dataset.tab, btn.dataset.sub || undefined);
-      if (btn.classList.contains('nav-btn-top')) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }));
+    const btnOpenMore = document.getElementById('btnOpenMoreDrawer');
+    if (btnOpenMore) btnOpenMore.addEventListener('click', () => openModalById('moreNavSheet'));
+    const btnCloseMore = document.getElementById('btnCloseMoreSheet');
+    if (btnCloseMore) btnCloseMore.addEventListener('click', () => closeModalById('moreNavSheet'));
+    const btnMoreTour = document.getElementById('btnMoreOpenTour');
+    if (btnMoreTour) btnMoreTour.addEventListener('click', () => { closeModalById('moreNavSheet'); startVisualTour('page'); });
+    document.querySelectorAll('[data-more-tab]').forEach((b) => b.addEventListener('click', () => {
+      closeModalById('moreNavSheet');
+      switchTab(b.dataset.moreTab, b.dataset.moreSub || undefined);
+    }));
+    const btnWlBack = document.getElementById('btnWaitlistBackAgenda');
+    if (btnWlBack) btnWlBack.addEventListener('click', () => switchTab('agenda'));
     const kpiRelCard = document.getElementById('kpiTodayRelanceCard');
     if (kpiRelCard) kpiRelCard.addEventListener('click', () => {
       const el = document.getElementById('cardRecontactHome');
